@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from 'astro'
 import { Layout } from 'virtual:rillova/components'
 import Article from '../components/pages/Article.astro'
-import Fallback from '../components/pages/Fallback.astro'
+import CategoryPage from '../components/pages/CategoryPage.astro'
+import Home from '../components/pages/Home.astro'
+import ProductReview from '../components/pages/ProductReview.astro'
 import Selection from '../components/pages/Selection.astro'
 import { pageContext, site } from '../lib/context'
 import { absolute, pageJsonLd } from '../lib/jsonld'
@@ -23,8 +25,20 @@ const { page, t } = ctx
 const data = site()
 
 const home = data.pages.find((p) => p.page.type === 'home' && p.page.locale === page.locale)
+// Fil d'Ariane : accueil → catégorie (pour un test de produit) → page.
+const productCategory =
+  page.type === 'product' ? data.products.get(page.product)?.category : undefined
+const categoryPage = productCategory
+  ? data.pages.find(
+      (p) =>
+        p.page.type === 'category' &&
+        p.page.category === productCategory &&
+        p.page.locale === page.locale,
+    )
+  : undefined
 const trail = [
   ...(home && page.type !== 'home' ? [{ name: t.home, path: home.path }] : []),
+  ...(categoryPage ? [{ name: categoryPage.page.title, path: categoryPage.path }] : []),
   { name: page.title, path: routed.path },
 ]
 const alternates = (data.translations.get(page.translationKey) ?? [])
@@ -50,9 +64,13 @@ const minutes = readingMinutes(page)
 >
   {page.type === 'roundup' || page.type === 'budget' || page.type === 'comparison' ? (
     <Selection ctx={ctx} trail={trail} minutes={minutes} />
-  ) : page.type === 'guide' || page.type === 'page' || page.type === 'legal' ? (
-    <Article ctx={ctx} trail={trail} minutes={minutes} />
+  ) : page.type === 'product' ? (
+    <ProductReview ctx={ctx} trail={trail} minutes={minutes} />
+  ) : page.type === 'category' ? (
+    <CategoryPage ctx={ctx} trail={trail} />
+  ) : page.type === 'home' ? (
+    <Home ctx={ctx} />
   ) : (
-    <Fallback ctx={ctx} trail={trail} />
+    <Article ctx={ctx} trail={trail} minutes={minutes} />
   )}
 </Layout>

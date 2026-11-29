@@ -2,11 +2,32 @@
   "contractVersion": 1,
   "name": "Foulée Futée",
   "domain": "https://demo.rillova.com",
-  "locales": { "default": "fr-FR", "others": [] },
+  "locales": {
+    "default": "fr-FR",
+    "others": []
+  },
   "model": "budget",
-  "theme": { "id": "aurora", "settings": { "colors.primary": "#0f766e" } },
+  "theme": {
+    "id": "aurora",
+    "settings": {
+      "colors.primary": "#0f766e"
+    }
+  },
   "navigation": {
-    "fr-FR": [{ "label": "Montres à moins de 200 €", "page": "montres-moins-200" }]
+    "fr-FR": [
+      {
+        "label": "Montres de running",
+        "page": "montres-running"
+      },
+      {
+        "label": "Moins de 200 €",
+        "page": "montres-moins-200"
+      },
+      {
+        "label": "Guide d'achat",
+        "page": "choisir-sa-montre"
+      }
+    ]
   },
   "programs": [
     {
@@ -20,7 +41,10 @@
     }
   ],
   "analytics": {},
-  "affiliateDisclosure": { "footer": true, "topOfPage": false },
+  "affiliateDisclosure": {
+    "footer": true,
+    "topOfPage": false
+  },
   "authors": ["camille-durand"],
   "legal": {
     "publisher": "Démo SAS",

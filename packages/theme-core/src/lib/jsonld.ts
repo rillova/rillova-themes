@@ -123,7 +123,14 @@ export function pageJsonLd(
     case 'budget':
     case 'comparison':
     case 'category': {
-      const items = 'items' in page ? [...page.items].sort((a, b) => a.rank - b.rank) : []
+      // Catégorie : ses produits dans l'ordre du catalogue ; sélections : par rang.
+      const items =
+        'items' in page
+          ? [...page.items].sort((a, b) => a.rank - b.rank)
+          : (site.categories.get(page.category)?.products ?? []).map((product, index) => ({
+              product,
+              rank: index + 1,
+            }))
       graph.push({
         '@type': 'ItemList',
         name: page.title,

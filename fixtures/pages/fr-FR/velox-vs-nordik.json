@@ -1,0 +1,45 @@
+{
+  "id": "velox-vs-nordik",
+  "type": "comparison",
+  "locale": "fr-FR",
+  "translationKey": "velox-vs-nordik",
+  "slug": "velox-pace-3-vs-nordik-ignite-2",
+  "title": "Velox Pace 3 ou Nordik Ignite 2 : laquelle choisir ?",
+  "metaTitle": "Velox Pace 3 vs Nordik Ignite 2 : le comparatif",
+  "metaDescription": "Autonomie, écran, poids et prix : notre comparatif de la Velox Pace 3 et de la Nordik Ignite 2 pour bien choisir.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-22",
+  "updatedAt": "2026-11-29",
+  "summary": "La **Velox Pace 3** pour l'autonomie, la **Nordik Ignite 2** pour l'écran et le quotidien.",
+  "quickPicks": [],
+  "comparisonTable": {
+    "columns": [
+      { "kind": "price" },
+      { "kind": "attribute", "attribute": "autonomie-gps" },
+      { "kind": "attribute", "attribute": "ecran-amoled" },
+      { "kind": "attribute", "attribute": "poids" }
+    ]
+  },
+  "items": [
+    {
+      "product": "velox-pace-3",
+      "rank": 1,
+      "review": [{ "type": "paragraph", "text": "Imbattable sur l'autonomie." }],
+      "verdict": "Pour le trail et les longues distances."
+    },
+    {
+      "product": "nordik-ignite-2",
+      "rank": 2,
+      "review": [{ "type": "paragraph", "text": "Plus agréable au poignet au quotidien." }],
+      "verdict": "Pour une seule montre, du sport au bureau."
+    }
+  ],
+  "useCases": [],
+  "buyingCriteria": [],
+  "faq": [],
+  "verdict": "Choisissez la Velox pour courir longtemps, la Nordik pour la porter tous les jours.",
+  "winnerByUseCase": [
+    { "useCase": "Trail et ultra", "product": "velox-pace-3", "reason": "38 h de GPS." },
+    { "useCase": "Au quotidien", "product": "nordik-ignite-2", "reason": "Écran AMOLED lisible." }
+  ]
+}

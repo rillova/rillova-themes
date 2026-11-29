@@ -1,0 +1,39 @@
+{
+  "id": "altura-run-55",
+  "type": "product",
+  "locale": "fr-FR",
+  "translationKey": "altura-run-55",
+  "slug": "altura-run-55",
+  "title": "Test de l'Altura Run 55 : la montre simple pour débuter",
+  "metaTitle": "Test Altura Run 55 : avis, autonomie et prix",
+  "metaDescription": "Notre test complet de l'Altura Run 55 : précision du GPS, autonomie réelle, confort, points forts et points faibles.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-21",
+  "updatedAt": "2026-11-29",
+  "product": "altura-run-55",
+  "intro": "Une montre GPS légère et sans fioritures, pensée pour celles et ceux qui commencent à courir.",
+  "review": [
+    { "type": "heading", "level": 2, "text": "Prise en main" },
+    {
+      "type": "paragraph",
+      "text": "Cinq boutons, des menus courts : on lance une sortie en **moins de dix secondes**."
+    },
+    { "type": "heading", "level": 2, "text": "Précision du GPS" },
+    {
+      "type": "paragraph",
+      "text": "Sur notre boucle de 10 km, l'écart avec la distance réelle est resté sous 1 %."
+    }
+  ],
+  "testMethod": "Portée six semaines, sur route et sur piste, comparée à une montre de référence sur les mêmes sorties.",
+  "alternatives": [
+    { "product": "velox-pace-3", "reason": "Pour deux fois plus d'autonomie." },
+    { "product": "nordik-ignite-2", "reason": "Pour un écran AMOLED et un usage au quotidien." }
+  ],
+  "verdict": "Le meilleur point de départ pour courir avec une montre GPS sans se perdre dans les réglages.",
+  "faq": [
+    {
+      "question": "Est-elle étanche ?",
+      "answer": "Oui, elle supporte la pluie et la douche, mais pas la plongée."
+    }
+  ]
+}

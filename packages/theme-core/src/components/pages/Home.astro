@@ -1,0 +1,75 @@
+---
+import type { Page } from '../../schemas'
+import type { PageContext } from '../../lib/context'
+import { ProductCard } from 'virtual:rillova/components'
+import Inline from '../Inline.astro'
+import PageCard from '../PageCard.astro'
+import RichContent from '../RichContent.astro'
+
+/** Accueil : accroche, introduction, catégories, sélections et produits mis en avant. */
+type Home = Extract<Page, { type: 'home' }>
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const page = ctx.page as Home
+const { site, locale, market, t } = ctx
+const routed = (id: string) => site.pages.find((p) => p.page.id === id && p.page.locale === locale)
+const categoryPages = page.featured.categories.flatMap((id) => {
+  const found = site.pages.find(
+    (p) => p.page.type === 'category' && p.page.category === id && p.page.locale === locale,
+  )
+  return found ? [found] : []
+})
+const pages = page.featured.pages.flatMap((id) => {
+  const found = routed(id)
+  return found ? [found] : []
+})
+const products = page.featured.products.flatMap((reference) => {
+  const product = site.products.get(reference)
+  return product && (product.offers[market]?.length ?? 0) > 0 ? [product] : []
+})
+const reviewOf = (reference: string) =>
+  site.pages.find(
+    (p) => p.page.type === 'product' && p.page.product === reference && p.page.locale === locale,
+  )
+---
+
+<section class="rl-hero">
+  <h1>{page.hero.title}</h1>
+  <p class="rl-lead">
+    <Inline text={page.hero.text} />
+  </p>
+</section>
+<div class="rl-article">
+  <RichContent ctx={ctx} blocks={page.intro} />
+</div>
+
+{categoryPages.length > 0 && (
+  <section aria-labelledby="rl-categories">
+    <h2 id="rl-categories">{t.featuredCategories}</h2>
+    <div class="rl-grid">
+      {categoryPages.map((p) => (
+        <PageCard routed={p} />
+      ))}
+    </div>
+  </section>
+)}
+{pages.length > 0 && (
+  <section aria-labelledby="rl-pages">
+    <h2 id="rl-pages">{t.featuredPages}</h2>
+    <div class="rl-grid">
+      {pages.map((p) => (
+        <PageCard routed={p} />
+      ))}
+    </div>
+  </section>
+)}
+{products.length > 0 && (
+  <section aria-labelledby="rl-products">
+    <h2 id="rl-products">{t.featuredProducts}</h2>
+    <div class="rl-grid">
+      {products.map((product) => (
+        <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+      ))}
+    </div>
+  </section>
+)}

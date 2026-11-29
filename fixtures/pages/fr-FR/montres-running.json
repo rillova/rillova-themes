@@ -1,0 +1,28 @@
+{
+  "id": "montres-running",
+  "type": "category",
+  "locale": "fr-FR",
+  "translationKey": "montres-running",
+  "slug": "montres-running",
+  "title": "Montres de running",
+  "metaTitle": "Montres de running : notre sélection et nos tests",
+  "metaDescription": "Toutes nos montres de running testées : autonomie, écran, poids et prix vérifiés pour choisir la bonne montre GPS.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "category": "montres-running",
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Une montre GPS mesure distance, allure et fréquence cardiaque. Voici celles que nous avons testées, de la plus simple à la plus complète."
+    }
+  ],
+  "sort": "rank",
+  "filters": ["autonomie-gps", "ecran-amoled"],
+  "faq": [
+    {
+      "question": "Quelle autonomie viser ?",
+      "answer": "Au moins 20 h de GPS pour préparer un marathon sereinement."
+    }
+  ]
+}

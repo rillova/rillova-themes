@@ -24,10 +24,10 @@ catégories, auteurs, plafond des pages budget, adresses uniques), injecte une r
 (`Layout`, `Header`, `Footer`, `ProductCard`, `ComparisonTable`, `OfferButtons`, `RatingBox`,
 `ProsCons`) ; les autres viennent de `theme-core`.
 
-État : gabarits complets pour top, budget, comparatif, guide, page libre et page légale ; accueil,
-catégorie et test produit en gabarit minimal (à compléter avec le premier thème). Avant la première
-publication npm : compiler `src/index.ts` en JavaScript (les composants `.astro` restent publiés
-tels quels).
+État : gabarits complets pour les neuf types de pages (accueil, catégorie, test produit,
+comparatif, top, budget, guide, page libre, page légale). Restent à faire : filtres interactifs des
+pages catégorie (îlot JavaScript optionnel), Lighthouse en CI, et, avant la première publication
+npm, compiler `src/index.ts` en JavaScript (les composants `.astro` restent publiés tels quels).
 
 Références (dépôt `rillova/rillova`) : `docs/theme-contract.md` (contrat v1),
 `docs/theme-reference.md` (bonnes pratiques et sources), `docs/quality-playbook.md`.

@@ -257,6 +257,78 @@ main.rl-container:focus {
   font-size: 1.05rem;
 }
 
+/* Accueil, test produit, cartes de page */
+.rl-hero {
+  padding-block: 2rem 1rem;
+  max-inline-size: 48rem;
+}
+
+.rl-lead {
+  font-size: 1.15em;
+  color: var(--rl-text-muted);
+}
+
+.rl-review-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: calc(var(--rl-space) * 1.5);
+  align-items: center;
+  margin-block: 1.5rem;
+}
+
+.rl-review-hero__image {
+  inline-size: 100%;
+  border-radius: var(--rl-radius);
+}
+
+.rl-specs dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rl-space);
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--rl-border);
+}
+
+.rl-specs dt {
+  color: var(--rl-text-muted);
+}
+
+.rl-specs dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+
+.rl-pagecard {
+  padding: 1.25rem;
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius);
+}
+
+.rl-pagecard h3 {
+  margin-block-start: 0;
+  font-size: 1.05rem;
+}
+
+.rl-pagecard p {
+  margin-block-end: 0;
+  color: var(--rl-text-muted);
+  font-size: 0.95rem;
+}
+
+.rl-winners div {
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--rl-border);
+}
+
+.rl-winners dt {
+  font-weight: 700;
+}
+
+.rl-winners dd {
+  margin: 0;
+}
+
 /* Produits d'une sélection */
 .rl-item {
   border-block-start: 1px solid var(--rl-border);
@@ -423,6 +495,11 @@ main.rl-container:focus {
   padding: 1rem 1.25rem;
   border-inline-start: 4px solid var(--rl-primary);
   background: var(--rl-surface);
+}
+
+.rl-callout h2 {
+  margin-block-start: 0;
+  font-size: 1.15rem;
 }
 
 .rl-callout--warning {

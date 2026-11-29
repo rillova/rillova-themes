@@ -1,0 +1,14 @@
+---
+import type { RoutedPage } from '../lib/site'
+
+/** Lien vers une autre page du site (accueil, articles liés) : titre et résumé. */
+type Props = { routed: RoutedPage }
+const { routed } = Astro.props
+---
+
+<article class="rl-pagecard">
+  <h3>
+    <a href={routed.path}>{routed.page.title}</a>
+  </h3>
+  <p>{routed.page.metaDescription}</p>
+</article>

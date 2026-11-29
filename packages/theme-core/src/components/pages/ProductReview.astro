@@ -1,0 +1,121 @@
+---
+import type { Page } from '../../schemas'
+import type { PageContext } from '../../lib/context'
+import { OfferButtons, ProductCard, ProsCons, RatingBox } from 'virtual:rillova/components'
+import { productName } from '../../lib/site'
+import AuthorBox from '../AuthorBox.astro'
+import Breadcrumb from '../Breadcrumb.astro'
+import Byline from '../Byline.astro'
+import Inline from '../Inline.astro'
+import ProductImage from '../ProductImage.astro'
+import RichContent from '../RichContent.astro'
+import SpecsTable from '../SpecsTable.astro'
+
+/**
+ * Test d'un produit : achat accessible dès le haut (image, note, offres datées), test, méthode de test
+ * (preuve de première main), caractéristiques, points forts / faibles, verdict, alternatives.
+ */
+type Review = Extract<Page, { type: 'product' }>
+type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
+const { ctx, trail, minutes } = Astro.props
+const page = ctx.page as Review
+const { site, market, language, fallback, t } = ctx
+const product = site.products.get(page.product)
+const available = (reference: string) => {
+  const found = site.products.get(reference)
+  return found && (found.offers[market]?.length ?? 0) > 0 ? found : undefined
+}
+const alternatives = page.alternatives.flatMap((alternative) => {
+  const found = available(alternative.product)
+  return found ? [{ ...alternative, data: found }] : []
+})
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<article class="rl-article">
+  <header class="rl-article__header">
+    <h1>{page.title}</h1>
+    <Byline ctx={ctx} minutes={minutes} />
+  </header>
+
+  {product && (
+    <section class="rl-review-hero" aria-label={productName(product, language, fallback)}>
+      <ProductImage
+        product={product}
+        language={language}
+        fallback={fallback}
+        priority
+        class="rl-review-hero__image"
+      />
+      <div class="rl-review-hero__body">
+        <RatingBox ctx={ctx} product={product} />
+        <OfferButtons ctx={ctx} product={product} />
+      </div>
+    </section>
+  )}
+
+  <p class="rl-lead">
+    <Inline text={page.intro} />
+  </p>
+  <RichContent ctx={ctx} blocks={page.review} />
+
+  {page.testMethod && (
+    <section class="rl-callout rl-callout--info" aria-labelledby="methode">
+      <h2 id="methode">{t.testMethod}</h2>
+      <p>
+        <Inline text={page.testMethod} />
+      </p>
+    </section>
+  )}
+
+  {product && product.attributes.length > 0 && (
+    <section aria-labelledby="caracteristiques">
+      <h2 id="caracteristiques">{t.keySpecs}</h2>
+      <SpecsTable ctx={ctx} product={product} />
+    </section>
+  )}
+
+  {product && <ProsCons ctx={ctx} product={product} />}
+
+  <section class="rl-final" aria-labelledby="verdict">
+    <h2 id="verdict">{t.ourVerdict}</h2>
+    <p>
+      <Inline text={page.verdict} />
+    </p>
+    {product && <OfferButtons ctx={ctx} product={product} limit={1} />}
+  </section>
+
+  {alternatives.length > 0 && (
+    <section aria-labelledby="alternatives">
+      <h2 id="alternatives">{t.alternatives}</h2>
+      <div class="rl-grid">
+        {alternatives.map((alternative) => (
+          <div class="rl-alternative">
+            <ProductCard ctx={ctx} product={alternative.data} />
+            <p>
+              <Inline text={alternative.reason} />
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {page.faq.length > 0 && (
+    <section aria-labelledby="faq">
+      <h2 id="faq">{t.faq}</h2>
+      <div class="rl-faq">
+        {page.faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>
+              <Inline text={item.answer} />
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <AuthorBox ctx={ctx} />
+</article>

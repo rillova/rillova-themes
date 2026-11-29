@@ -3,6 +3,7 @@ import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
 import { format } from '../i18n'
 import { formatDate, formatPrice } from '../lib/locale'
+import { productName } from '../lib/site'
 
 /**
  * Offres du marché de la page, de la moins chère à la plus chère : lien direct vers le marchand,
@@ -10,7 +11,9 @@ import { formatDate, formatPrice } from '../lib/locale'
  */
 type Props = { ctx: PageContext; product: Product; limit?: number }
 const { ctx, product, limit = 3 } = Astro.props
-const { market, locale, t } = ctx
+const { market, locale, language, fallback, t } = ctx
+// Nom du produit dans chaque lien : plusieurs « Voir l'offre » sur une page restent distinguables.
+const name = productName(product, language, fallback)
 const offers = [...(product.offers[market] ?? [])]
   .sort((a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity))
   .slice(0, limit)
@@ -27,7 +30,10 @@ const offers = [...(product.offers[market] ?? [])]
           target="_blank"
         >
           {format(t.seeOffer, { merchant: offer.merchant })}
-          <span class="rl-sr">{t.newTab}</span>
+          <span class="rl-sr">
+            {' '}
+            ({name}) {t.newTab}
+          </span>
         </a>
         <span class="rl-offer__meta">
           {offer.priceMinor !== undefined && (

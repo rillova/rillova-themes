@@ -13,6 +13,15 @@
     "title": "Bien choisir sa montre de running",
     "text": "Des sélections claires, des prix vérifiés."
   },
-  "intro": [{ "type": "paragraph", "text": "Retrouvez nos sélections par budget." }],
-  "featured": { "categories": ["montres-running"], "pages": ["montres-moins-200"], "products": [] }
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Nous testons les montres de running sur route et sur sentier, et vérifions les prix régulièrement."
+    }
+  ],
+  "featured": {
+    "categories": ["montres-running"],
+    "pages": ["montres-moins-200", "velox-vs-nordik", "choisir-sa-montre"],
+    "products": ["altura-run-55", "velox-pace-3"]
+  }
 }

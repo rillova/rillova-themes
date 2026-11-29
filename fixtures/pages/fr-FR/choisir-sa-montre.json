@@ -1,0 +1,28 @@
+{
+  "id": "choisir-sa-montre",
+  "type": "guide",
+  "locale": "fr-FR",
+  "translationKey": "choisir-sa-montre",
+  "slug": "comment-choisir-sa-montre-de-running",
+  "title": "Comment choisir sa montre de running",
+  "metaTitle": "Comment choisir sa montre de running : le guide",
+  "metaDescription": "GPS, autonomie, capteurs, écran : les critères qui comptent vraiment pour choisir une montre de running adaptée.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-23",
+  "updatedAt": "2026-11-29",
+  "content": [
+    { "type": "heading", "level": 2, "text": "L'autonomie avant tout" },
+    {
+      "type": "paragraph",
+      "text": "Visez au moins 20 h de GPS. Voir [notre sélection à moins de 200 €](/meilleur/montres-running-moins-200-euros/)."
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "text": "Un écran AMOLED consomme plus : comptez une autonomie réduite."
+    }
+  ],
+  "relatedProducts": ["altura-run-55", "velox-pace-3"],
+  "relatedPages": ["montres-moins-200"],
+  "faq": []
+}

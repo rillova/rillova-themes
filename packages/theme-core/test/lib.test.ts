@@ -43,8 +43,12 @@ describe('chargement du site', () => {
     const site = loadSite(FIXTURES)
     expect(site.pages.map((p) => p.path).sort()).toEqual([
       '/',
+      '/comparatif/velox-pace-3-vs-nordik-ignite-2/',
+      '/guides/comment-choisir-sa-montre-de-running/',
       '/meilleur/montres-running-moins-200-euros/',
       '/mentions-legales/',
+      '/montres-running/',
+      '/montres-running/altura-run-55/',
     ])
   })
   it('refuse un produit au-dessus du plafond d’une page budget', () => {

@@ -1,0 +1,74 @@
+---
+import type { Page } from '../../schemas'
+import type { PageContext } from '../../lib/context'
+import { ProductCard } from 'virtual:rillova/components'
+import { format } from '../../i18n'
+import { lowestPrice } from '../../lib/site'
+import Breadcrumb from '../Breadcrumb.astro'
+import Inline from '../Inline.astro'
+import RichContent from '../RichContent.astro'
+
+/**
+ * Catégorie : introduction puis tous ses produits disponibles sur le marché, triés au build (rang du
+ * catalogue, prix ou note) ; chaque carte mène au test du produit quand il existe.
+ */
+type Category = Extract<Page, { type: 'category' }>
+type Props = { ctx: PageContext; trail: { name: string; path: string }[] }
+const { ctx, trail } = Astro.props
+const page = ctx.page as Category
+const { site, market, locale, t } = ctx
+const category = site.categories.get(page.category)
+const products = (category?.products ?? []).flatMap((reference, index) => {
+  const product = site.products.get(reference)
+  return product && (product.offers[market]?.length ?? 0) > 0 ? [{ product, index }] : []
+})
+const sorted = products.sort((a, b) => {
+  if (page.sort === 'price') {
+    return (
+      (lowestPrice(a.product, market) ?? Infinity) - (lowestPrice(b.product, market) ?? Infinity)
+    )
+  }
+  if (page.sort === 'rating') {
+    return (b.product.rating?.overall ?? -1) - (a.product.rating?.overall ?? -1)
+  }
+  return a.index - b.index
+})
+const reviewOf = (reference: string) =>
+  site.pages.find(
+    (p) => p.page.type === 'product' && p.page.product === reference && p.page.locale === locale,
+  )
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<div class="rl-category">
+  <header class="rl-article__header">
+    <h1>{page.title}</h1>
+    <p class="rl-muted">{format(t.productCount, { count: sorted.length })}</p>
+  </header>
+  <div class="rl-article">
+    <RichContent ctx={ctx} blocks={page.intro} />
+  </div>
+  <section aria-labelledby="rl-all-products">
+    <h2 id="rl-all-products">{t.allProducts}</h2>
+    <div class="rl-grid">
+      {sorted.map(({ product }) => (
+        <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+      ))}
+    </div>
+  </section>
+  {page.faq.length > 0 && (
+    <section class="rl-article" aria-labelledby="faq">
+      <h2 id="faq">{t.faq}</h2>
+      <div class="rl-faq">
+        {page.faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>
+              <Inline text={item.answer} />
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+</div>

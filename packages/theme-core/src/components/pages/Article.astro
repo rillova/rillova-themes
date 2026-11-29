@@ -1,7 +1,9 @@
 ---
 import type { Page } from '../../schemas'
 import type { PageContext } from '../../lib/context'
+import { ProductCard } from 'virtual:rillova/components'
 import AuthorBox from '../AuthorBox.astro'
+import PageCard from '../PageCard.astro'
 import Breadcrumb from '../Breadcrumb.astro'
 import Byline from '../Byline.astro'
 import RichContent from '../RichContent.astro'
@@ -11,6 +13,21 @@ type Article = Extract<Page, { type: 'guide' | 'page' | 'legal' }>
 type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
 const { ctx, trail, minutes } = Astro.props
 const page = ctx.page as Article
+const { site, market, locale, t } = ctx
+const relatedProducts =
+  page.type === 'guide'
+    ? page.relatedProducts.flatMap((reference) => {
+        const product = site.products.get(reference)
+        return product && (product.offers[market]?.length ?? 0) > 0 ? [product] : []
+      })
+    : []
+const relatedPages =
+  page.type === 'guide'
+    ? page.relatedPages.flatMap((id) => {
+        const found = site.pages.find((p) => p.page.id === id && p.page.locale === locale)
+        return found ? [found] : []
+      })
+    : []
 ---
 
 <Breadcrumb ctx={ctx} trail={trail} />
@@ -20,5 +37,25 @@ const page = ctx.page as Article
     {page.type === 'guide' && <Byline ctx={ctx} minutes={minutes} />}
   </header>
   <RichContent ctx={ctx} blocks={page.content} />
+  {relatedProducts.length > 0 && (
+    <section aria-labelledby="produits-cites">
+      <h2 id="produits-cites">{t.relatedProducts}</h2>
+      <div class="rl-grid">
+        {relatedProducts.map((product) => (
+          <ProductCard ctx={ctx} product={product} />
+        ))}
+      </div>
+    </section>
+  )}
+  {relatedPages.length > 0 && (
+    <section aria-labelledby="a-lire">
+      <h2 id="a-lire">{t.relatedPages}</h2>
+      <div class="rl-grid">
+        {relatedPages.map((p) => (
+          <PageCard routed={p} />
+        ))}
+      </div>
+    </section>
+  )}
   {page.type === 'guide' && <AuthorBox ctx={ctx} />}
 </article>

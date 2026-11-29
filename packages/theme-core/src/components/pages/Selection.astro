@@ -50,6 +50,11 @@ const sections = [
     label: productName(item.data, language, fallback),
     show: true,
   })),
+  {
+    id: 'usages',
+    label: t.winnerByUseCase,
+    show: page.type === 'comparison' && page.winnerByUseCase.length > 0,
+  },
   { id: 'profils', label: t.useCases, show: page.useCases.length > 0 },
   { id: 'criteres', label: t.buyingCriteria, show: page.buyingCriteria.length > 0 },
   { id: 'faq', label: t.faq, show: page.faq.length > 0 },
