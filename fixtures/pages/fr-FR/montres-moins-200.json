@@ -1,0 +1,78 @@
+{
+  "id": "montres-moins-200",
+  "type": "budget",
+  "locale": "fr-FR",
+  "translationKey": "montres-moins-200",
+  "slug": "montres-running-moins-200-euros",
+  "title": "Les meilleures montres de running à moins de 200 €",
+  "metaTitle": "Meilleures montres de running à moins de 200 € (2026)",
+  "metaDescription": "Notre sélection de montres GPS de running à moins de 200 € : autonomie, écran, poids et pour qui chacune est faite.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "category": "montres-running",
+  "maxPrice": 20000,
+  "summary": "Pour débuter, l'**Altura Run 55** suffit ; pour les longues sorties, la **Velox Pace 3** tient 38 h en GPS.",
+  "quickPicks": [
+    {
+      "product": "altura-run-55",
+      "badge": "Meilleur choix",
+      "reason": "Simple, légère et fiable."
+    },
+    {
+      "product": "velox-pace-3",
+      "badge": "Meilleure autonomie",
+      "reason": "38 h de GPS pour 199 €."
+    }
+  ],
+  "comparisonTable": {
+    "columns": [
+      { "kind": "price" },
+      { "kind": "attribute", "attribute": "autonomie-gps" },
+      { "kind": "attribute", "attribute": "ecran-amoled" },
+      { "kind": "field", "field": "bestFor", "label": "Pour qui ?" }
+    ]
+  },
+  "items": [
+    {
+      "product": "altura-run-55",
+      "rank": 1,
+      "badge": "Meilleur choix",
+      "bestFor": "Débuter",
+      "review": [{ "type": "paragraph", "text": "Une montre simple pour se lancer." }],
+      "verdict": "Le meilleur point de départ."
+    },
+    {
+      "product": "velox-pace-3",
+      "rank": 2,
+      "badge": "Meilleure autonomie",
+      "bestFor": "Longues distances",
+      "review": [{ "type": "paragraph", "text": "Une autonomie hors norme à ce prix." }],
+      "verdict": "Pour les sorties longues et le trail."
+    },
+    {
+      "product": "nordik-ignite-2",
+      "rank": 3,
+      "bestFor": "Sport et quotidien",
+      "review": [{ "type": "paragraph", "text": "Un bel écran AMOLED pour le quotidien." }],
+      "verdict": "Pour qui veut une seule montre pour tout."
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Pour un débutant",
+      "products": ["altura-run-55"],
+      "text": "Peu de réglages, prise en main immédiate."
+    }
+  ],
+  "buyingCriteria": [
+    { "title": "Autonomie", "text": "Comptez au moins 20 h de GPS pour préparer un marathon." }
+  ],
+  "faq": [
+    {
+      "question": "Faut-il un écran AMOLED ?",
+      "answer": "Non, c'est un confort : il consomme plus de batterie."
+    }
+  ],
+  "verdict": "À moins de 200 €, l'Altura Run 55 est le meilleur choix pour la plupart des coureurs."
+}

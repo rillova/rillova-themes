@@ -1,0 +1,27 @@
+{
+  "name": "@rillova/theme-core",
+  "version": "0.1.0",
+  "description": "Socle commun des thèmes Rillova : contrat de données, routes, SEO, i18n, composants par défaut.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "exports": {
+    "./schemas": "./src/schemas/index.ts"
+  },
+  "files": [
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsx scripts/json-schema.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.0",
+    "vitest": "^5.1.1"
+  }
+}

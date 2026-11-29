@@ -1,0 +1,34 @@
+{
+  "contractVersion": 1,
+  "name": "Foulée Futée",
+  "domain": "https://demo.rillova.com",
+  "locales": { "default": "fr-FR", "others": [] },
+  "model": "budget",
+  "theme": { "id": "aurora", "settings": { "colors.primary": "#0f766e" } },
+  "navigation": {
+    "fr-FR": [{ "label": "Montres à moins de 200 €", "page": "montres-moins-200" }]
+  },
+  "programs": [
+    {
+      "id": "boutique-demo",
+      "name": "Boutique Démo",
+      "allowsImageCopy": false,
+      "allowsMerchantRatings": false,
+      "disclosure": {
+        "fr": "En tant que partenaire de Boutique Démo, nous percevons une commission sur les achats éligibles."
+      }
+    }
+  ],
+  "analytics": { "cloudflare": "demo-token" },
+  "affiliateDisclosure": { "footer": true, "topOfPage": false },
+  "authors": ["camille-durand"],
+  "legal": {
+    "publisher": "Démo SAS",
+    "address": "1 rue de l'Exemple, 75000 Paris",
+    "contact": "contact@demo.rillova.com",
+    "director": "Camille Durand",
+    "host": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis"
+  },
+  "social": [],
+  "pricesUpdatedAt": "2026-11-29"
+}

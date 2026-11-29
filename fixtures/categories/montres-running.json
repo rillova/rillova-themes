@@ -1,0 +1,11 @@
+{
+  "id": "montres-running",
+  "products": ["altura-run-55", "velox-pace-3", "nordik-ignite-2"],
+  "localizations": {
+    "fr": {
+      "name": "Montres de running",
+      "slug": "montres-running",
+      "description": "Montres GPS pour courir."
+    }
+  }
+}

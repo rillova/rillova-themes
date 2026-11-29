@@ -1,0 +1,58 @@
+{
+  "reference": "velox-pace-3",
+  "brand": "Velox",
+  "model": "Pace 3",
+  "category": "montres-running",
+  "images": [
+    {
+      "url": "/demo/velox-pace-3.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": { "fr": "Montre de running Velox Pace 3, vue de face" }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie-gps",
+      "type": "number",
+      "value": 38,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": { "fr": "Autonomie GPS" }
+    },
+    { "key": "ecran-amoled", "type": "boolean", "value": false, "label": { "fr": "Écran AMOLED" } },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 30,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": { "fr": "Poids" }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Velox Pace 3",
+      "slug": "velox-pace-3",
+      "description": "Montre GPS de démonstration, données fictives.",
+      "highlights": ["GPS précis"],
+      "pros": ["Bonne autonomie", "Interface simple"],
+      "cons": ["Bracelet basique"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/velox-pace-3",
+        "priceMinor": 19900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": { "overall": 8.5, "criteria": [{ "name": { "fr": "Autonomie" }, "score": 9 }] }
+}
