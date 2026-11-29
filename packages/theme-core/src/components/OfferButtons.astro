@@ -1,0 +1,48 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatDate, formatPrice } from '../lib/locale'
+
+/**
+ * Offres du marché de la page, de la moins chère à la plus chère : lien direct vers le marchand,
+ * toujours `rel="sponsored noopener"` (Google), prix daté (prix figés au build).
+ */
+type Props = { ctx: PageContext; product: Product; limit?: number }
+const { ctx, product, limit = 3 } = Astro.props
+const { market, locale, t } = ctx
+const offers = [...(product.offers[market] ?? [])]
+  .sort((a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity))
+  .slice(0, limit)
+---
+
+{offers.length > 0 && (
+  <ul class="rl-offers">
+    {offers.map((offer, index) => (
+      <li class="rl-offer">
+        <a
+          class:list={['rl-cta', index > 0 && 'rl-cta--secondary']}
+          href={offer.url}
+          rel="sponsored noopener"
+          target="_blank"
+        >
+          {format(t.seeOffer, { merchant: offer.merchant })}
+          <span class="rl-sr">{t.newTab}</span>
+        </a>
+        <span class="rl-offer__meta">
+          {offer.priceMinor !== undefined && (
+            <strong class="rl-price">
+              {formatPrice(offer.priceMinor, offer.currency, locale)}
+            </strong>
+          )}
+          <span>{t.availability[offer.availability]}</span>
+          {offer.priceCheckedAt && (
+            <span class="rl-muted">
+              {format(t.priceCheckedOn, { date: formatDate(offer.priceCheckedAt, locale) })}
+            </span>
+          )}
+        </span>
+      </li>
+    ))}
+  </ul>
+)}

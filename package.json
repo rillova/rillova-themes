@@ -8,7 +8,8 @@
   },
   "workspaces": [
     "packages/*",
-    "themes/*"
+    "themes/*",
+    "sites/*"
   ],
   "scripts": {
     "format": "prettier --write .",

@@ -1,0 +1,33 @@
+---
+import type { Product } from '../schemas'
+import { pick } from '../lib/locale'
+
+/**
+ * Image d'un produit, dimensions imposées (aucun décalage de mise en page). Mode « remote » : servie
+ * par le marchand, sans Referer, jamais téléchargée (certains programmes interdisent la copie).
+ */
+type Props = {
+  product: Product
+  language: string
+  fallback: string
+  priority?: boolean
+  sizes?: string
+  class?: string
+}
+const { product, language, fallback, priority = false, class: className } = Astro.props
+const image = product.images[0]
+---
+
+{image && (
+  <img
+    class={className}
+    src={image.url}
+    alt={pick(image.alt, language, fallback)}
+    width={image.width}
+    height={image.height}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    referrerpolicy={image.mode === 'remote' ? 'no-referrer' : undefined}
+  />
+)}

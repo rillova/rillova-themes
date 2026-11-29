@@ -1,0 +1,96 @@
+import { writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { AstroIntegration } from 'astro'
+import { securityHeaders } from './lib/headers'
+import { SiteDataError, loadSite } from './lib/site'
+
+/** Composants qu'un thème peut remplacer ; les autres viennent de theme-core (contrat §6). */
+export const OVERRIDABLE = [
+  'Layout',
+  'Header',
+  'Footer',
+  'ProductCard',
+  'ComparisonTable',
+  'OfferButtons',
+  'RatingBox',
+  'ProsCons',
+] as const
+export type ComponentName = (typeof OVERRIDABLE)[number]
+
+export type ThemeOptions = {
+  /** Dossier des données du site (site.config.json, products/, pages/…), relatif à la racine. */
+  dataDir?: string
+  /** Fourni par un thème : ses composants (chemins absolus ou spécificateurs de paquet). */
+  components?: Partial<Record<ComponentName, string>>
+  /** Feuilles de style du thème, chargées après celles de theme-core. */
+  styles?: string[]
+}
+
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
+/**
+ * Intégration Astro de Rillova : une ligne dans astro.config.mjs du site, et tout le reste est
+ * fourni (routes par type de page, SEO, JSON-LD, sitemap, robots.txt, llms.txt, en-têtes).
+ */
+export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegration {
+  let dataDir = ''
+  return {
+    name: '@rillova/theme-core',
+    hooks: {
+      'astro:config:setup': ({ config, updateConfig, injectRoute, logger }) => {
+        dataDir = resolve(fileURLToPath(config.root), options.dataDir ?? '.')
+        // Données validées dès le démarrage : une erreur arrête le build avec la liste complète.
+        let site
+        try {
+          site = loadSite(dataDir)
+        } catch (error) {
+          if (error instanceof SiteDataError) logger.error(error.message)
+          throw error
+        }
+
+        const components = Object.fromEntries(
+          OVERRIDABLE.map((name) => [
+            name,
+            options.components?.[name] ?? here(`./components/${name}.astro`),
+          ]),
+        )
+        const virtual: Record<string, string> = {
+          'virtual:rillova/options': `export const dataDir = ${JSON.stringify(dataDir)}`,
+          'virtual:rillova/components': OVERRIDABLE.map(
+            (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,
+          ).join('\n'),
+          'virtual:rillova/styles': [here('./styles/base.css'), ...(options.styles ?? [])]
+            .map((path) => `import ${JSON.stringify(path)}`)
+            .join('\n'),
+        }
+
+        updateConfig({
+          site: site.config.domain,
+          trailingSlash: 'always',
+          build: { format: 'directory', inlineStylesheets: 'never' },
+          vite: {
+            plugins: [
+              {
+                name: 'rillova-virtual-modules',
+                resolveId: (id: string) => (id in virtual ? `\0${id}` : undefined),
+                load: (id: string) =>
+                  id.startsWith('\0virtual:rillova/') ? virtual[id.slice(1)] : undefined,
+              },
+            ],
+          },
+        })
+
+        injectRoute({ pattern: '/[...path]', entrypoint: here('./routes/page.astro') })
+        injectRoute({ pattern: '/404', entrypoint: here('./routes/404.astro') })
+        injectRoute({ pattern: '/robots.txt', entrypoint: here('./routes/robots.txt.ts') })
+        injectRoute({ pattern: '/sitemap.xml', entrypoint: here('./routes/sitemap.xml.ts') })
+        injectRoute({ pattern: '/llms.txt', entrypoint: here('./routes/llms.txt.ts') })
+      },
+      'astro:build:done': ({ dir, logger }) => {
+        writeFileSync(new URL('_headers', dir), securityHeaders(loadSite(dataDir)))
+        logger.info('_headers écrit (CSP, HSTS, cache)')
+      },
+    },
+  }
+}

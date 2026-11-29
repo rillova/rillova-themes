@@ -1,0 +1,18 @@
+{
+  "id": "accueil",
+  "type": "home",
+  "locale": "fr-FR",
+  "translationKey": "accueil",
+  "slug": "",
+  "title": "Foulée Futée",
+  "metaTitle": "Foulée Futée : bien choisir sa montre de running",
+  "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "hero": {
+    "title": "Bien choisir sa montre de running",
+    "text": "Des sélections claires, des prix vérifiés."
+  },
+  "intro": [{ "type": "paragraph", "text": "Retrouvez nos sélections par budget." }],
+  "featured": { "categories": ["montres-running"], "pages": ["montres-moins-200"], "products": [] }
+}

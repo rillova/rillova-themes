@@ -1,0 +1,16 @@
+{
+  "id": "mentions-legales",
+  "type": "legal",
+  "locale": "fr-FR",
+  "translationKey": "mentions-legales",
+  "slug": "mentions-legales",
+  "title": "Mentions légales",
+  "metaTitle": "Mentions légales",
+  "metaDescription": "Éditeur, hébergeur et directeur de la publication du site Foulée Futée, site de démonstration de Rillova.",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "legalType": "notice",
+  "content": [
+    { "type": "paragraph", "text": "Site de démonstration édité par Démo SAS. Données fictives." }
+  ]
+}

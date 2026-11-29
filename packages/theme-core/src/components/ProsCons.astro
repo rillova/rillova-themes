@@ -1,0 +1,36 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+
+/** Points forts et points faibles du catalogue (jamais recopiés dans la page : toujours à jour). */
+type Props = { ctx: PageContext; product: Product; headingLevel?: 3 | 4 }
+const { ctx, product, headingLevel = 3 } = Astro.props
+const { language, fallback, t } = ctx
+const localized = product.localizations[language] ?? product.localizations[fallback]
+const Heading = `h${headingLevel}` as 'h3' | 'h4'
+---
+
+{localized && (localized.pros.length > 0 || localized.cons.length > 0) && (
+  <div class="rl-proscons">
+    {localized.pros.length > 0 && (
+      <div class="rl-proscons__col rl-proscons__col--pros">
+        <Heading>{t.pros}</Heading>
+        <ul>
+          {localized.pros.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {localized.cons.length > 0 && (
+      <div class="rl-proscons__col rl-proscons__col--cons">
+        <Heading>{t.cons}</Heading>
+        <ul>
+          {localized.cons.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+)}

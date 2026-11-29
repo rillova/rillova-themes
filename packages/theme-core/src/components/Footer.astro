@@ -1,0 +1,39 @@
+---
+import type { PageContext } from '../lib/context'
+import { pick } from '../lib/locale'
+
+/** Pied de page : mention d'affiliation (obligatoire, contrat §6), textes des programmes, liens légaux. */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, locale, language, fallback, t } = ctx
+const disclosures = site.config.programs
+  .map((program) => pick(program.disclosure, language, fallback))
+  .filter(Boolean)
+const legal = site.pages.filter((p) => p.page.type === 'legal' && p.page.locale === locale)
+const year = new Date().getUTCFullYear()
+---
+
+<footer class="rl-footer">
+  <div class="rl-container rl-footer__inner">
+    <div class="rl-disclosure">
+      <p>{t.affiliateDisclosure}</p>
+      {disclosures.map((text) => (
+        <p>{text}</p>
+      ))}
+    </div>
+    {legal.length > 0 && (
+      <nav aria-label={t.legalLinks}>
+        <ul class="rl-footer__links">
+          {legal.map((p) => (
+            <li>
+              <a href={p.path}>{p.page.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <p class="rl-footer__copy">
+      © {year} {site.config.legal.publisher}
+    </p>
+  </div>
+</footer>

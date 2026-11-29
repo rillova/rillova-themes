@@ -1,0 +1,18 @@
+{
+  "name": "rillova-demo-site",
+  "private": true,
+  "type": "module",
+  "description": "Site de démonstration : ce que contient le dépôt d'un utilisateur (configuration + données).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@rillova/theme-core": "*",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12"
+  }
+}

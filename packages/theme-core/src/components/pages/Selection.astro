@@ -1,0 +1,194 @@
+---
+import type { Page } from '../../schemas'
+import type { PageContext } from '../../lib/context'
+import {
+  ComparisonTable,
+  OfferButtons,
+  ProductCard,
+  ProsCons,
+  RatingBox,
+} from 'virtual:rillova/components'
+import { format } from '../../i18n'
+import { anchor } from '../../lib/inline'
+import { productName } from '../../lib/site'
+import AuthorBox from '../AuthorBox.astro'
+import Breadcrumb from '../Breadcrumb.astro'
+import Byline from '../Byline.astro'
+import Inline from '../Inline.astro'
+import ProductImage from '../ProductImage.astro'
+import RichContent from '../RichContent.astro'
+
+/**
+ * Top, budget, comparatif : résumé → choix rapides → tableau → une section par produit → profils →
+ * critères d'achat → FAQ → verdict (référentiel des thèmes §2). Un produit sans offre sur le marché
+ * de la page est retiré partout.
+ */
+type Selection = Extract<Page, { type: 'roundup' | 'budget' | 'comparison' }>
+type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
+const { ctx, trail, minutes } = Astro.props
+const page = ctx.page as Selection
+const { site, market, language, fallback, t } = ctx
+
+const product = (reference: string) => {
+  const found = site.products.get(reference)
+  return found && (found.offers[market]?.length ?? 0) > 0 ? found : undefined
+}
+const items = [...page.items]
+  .sort((a, b) => a.rank - b.rank)
+  .flatMap((item) => {
+    const found = product(item.product)
+    return found ? [{ ...item, data: found }] : []
+  })
+const quickPicks = page.quickPicks.flatMap((pick) => {
+  const found = product(pick.product)
+  return found ? [{ ...pick, data: found }] : []
+})
+const sections = [
+  { id: 'comparatif', label: t.comparison, show: !!page.comparisonTable },
+  ...items.map((item) => ({
+    id: anchor(productName(item.data, language, fallback)),
+    label: productName(item.data, language, fallback),
+    show: true,
+  })),
+  { id: 'profils', label: t.useCases, show: page.useCases.length > 0 },
+  { id: 'criteres', label: t.buyingCriteria, show: page.buyingCriteria.length > 0 },
+  { id: 'faq', label: t.faq, show: page.faq.length > 0 },
+  { id: 'verdict', label: t.ourVerdict, show: true },
+].filter((section) => section.show)
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<article class="rl-article">
+  <header class="rl-article__header">
+    <h1>{page.title}</h1>
+    <Byline ctx={ctx} minutes={minutes} />
+  </header>
+
+  <section class="rl-summary" aria-labelledby="rl-summary-title">
+    <h2 id="rl-summary-title">{t.summary}</h2>
+    <p>
+      <Inline text={page.summary} />
+    </p>
+  </section>
+
+  {quickPicks.length > 0 && (
+    <section aria-labelledby="rl-picks-title">
+      <h2 id="rl-picks-title">{t.quickPicks}</h2>
+      <div class="rl-grid">
+        {quickPicks.map((pick) => (
+          <ProductCard
+            ctx={ctx}
+            product={pick.data}
+            badge={pick.badge}
+            href={`#${anchor(productName(pick.data, language, fallback))}`}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <nav class="rl-toc" aria-labelledby="rl-toc-title">
+    <h2 id="rl-toc-title">{t.toc}</h2>
+    <ol>
+      {sections.map((section) => (
+        <li>
+          <a href={`#${section.id}`}>{section.label}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  {page.comparisonTable && (
+    <section aria-labelledby="comparatif">
+      <h2 id="comparatif">{t.comparison}</h2>
+      <ComparisonTable
+        ctx={ctx}
+        caption={page.title}
+        columns={page.comparisonTable.columns}
+        rows={items.map((item) => ({ product: item.data, bestFor: item.bestFor }))}
+      />
+    </section>
+  )}
+
+  {items.map((item, index) => {
+    const name = productName(item.data, language, fallback)
+    return (
+      <section class="rl-item" aria-labelledby={anchor(name)}>
+        <h2 id={anchor(name)}>
+          <span class="rl-rank">{format(t.rank, { rank: item.rank })}</span> {name}
+        </h2>
+        {item.badge && <p class="rl-badge">{item.badge}</p>}
+        <div class="rl-item__media">
+          <ProductImage
+            product={item.data}
+            language={language}
+            fallback={fallback}
+            priority={index === 0}
+            class="rl-item__image"
+          />
+          <RatingBox ctx={ctx} product={item.data} />
+        </div>
+        <RichContent ctx={ctx} blocks={item.review} />
+        <ProsCons ctx={ctx} product={item.data} />
+        <p class="rl-verdict">
+          <strong>{t.verdict} : </strong>
+          <Inline text={item.verdict} />
+        </p>
+        <OfferButtons ctx={ctx} product={item.data} />
+      </section>
+    )
+  })}
+
+  {page.useCases.length > 0 && (
+    <section aria-labelledby="profils">
+      <h2 id="profils">{t.useCases}</h2>
+      {page.useCases.map((useCase) => (
+        <div class="rl-usecase">
+          <h3>{useCase.title}</h3>
+          <p>
+            <Inline text={useCase.text} />
+          </p>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {page.buyingCriteria.length > 0 && (
+    <section aria-labelledby="criteres">
+      <h2 id="criteres">{t.buyingCriteria}</h2>
+      {page.buyingCriteria.map((criterion) => (
+        <div>
+          <h3>{criterion.title}</h3>
+          <p>
+            <Inline text={criterion.text} />
+          </p>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {page.faq.length > 0 && (
+    <section aria-labelledby="faq">
+      <h2 id="faq">{t.faq}</h2>
+      <div class="rl-faq">
+        {page.faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>
+              <Inline text={item.answer} />
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="rl-final" aria-labelledby="verdict">
+    <h2 id="verdict">{t.ourVerdict}</h2>
+    <p>
+      <Inline text={page.verdict} />
+    </p>
+  </section>
+
+  <AuthorBox ctx={ctx} />
+</article>

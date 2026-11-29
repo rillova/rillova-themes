@@ -1,0 +1,60 @@
+---
+import 'virtual:rillova/styles'
+import { Footer, Header } from 'virtual:rillova/components'
+import { serializeJsonLd } from '../lib/jsonld'
+import type { PageContext } from '../lib/context'
+
+/** Squelette HTML commun : <head> SEO complet, lien d'évitement, en-tête, contenu, pied de page. */
+type Props = {
+  ctx: PageContext
+  title: string
+  description: string
+  canonical: string
+  alternates: { hreflang: string; href: string }[]
+  jsonLd?: unknown
+  noindex?: boolean
+}
+const { ctx, title, description, canonical, alternates, jsonLd, noindex } = Astro.props
+const { t, locale, site } = ctx
+const lang = locale
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+    ))}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.config.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale.replace('-', '_')} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+    {site.config.analytics.cloudflare && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: site.config.analytics.cloudflare })}
+      />
+    )}
+  </head>
+  <body>
+    <a class="rl-skip" href="#contenu">
+      {t.skipLink}
+    </a>
+    <Header ctx={ctx} />
+    <main id="contenu" class="rl-container" tabindex="-1">
+      <slot />
+    </main>
+    <Footer ctx={ctx} />
+  </body>
+</html>

@@ -1,0 +1,123 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatNumber, formatPrice, pick } from '../lib/locale'
+import { lowestPrice, productName } from '../lib/site'
+
+/**
+ * Tableau comparatif calculé depuis le catalogue (caractéristiques typées, prix du marché). La
+ * meilleure valeur d'une colonne numérique est signalée (texte + style, jamais la couleur seule).
+ * Sur mobile : défilement horizontal, zone focalisable et nommée.
+ */
+type Column =
+  | { kind: 'price' }
+  | { kind: 'rating' }
+  | { kind: 'attribute'; attribute: string }
+  | { kind: 'field'; field: 'bestFor'; label: string }
+type Row = { product: Product; bestFor?: string }
+type Props = { ctx: PageContext; rows: Row[]; columns: Column[]; caption: string }
+const { ctx, rows, columns, caption } = Astro.props
+const { locale, language, market, fallback, t } = ctx
+
+const attributeOf = (product: Product, key: string) => product.attributes.find((a) => a.key === key)
+const header = (column: Column) => {
+  switch (column.kind) {
+    case 'price':
+      return t.price
+    case 'rating':
+      return t.rating
+    case 'field':
+      return column.label
+    case 'attribute': {
+      const sample = rows.map((r) => attributeOf(r.product, column.attribute)).find(Boolean)
+      return sample ? pick(sample.label, language, fallback) : column.attribute
+    }
+  }
+}
+/** Valeur numérique comparable d'une cellule (pour repérer la meilleure). */
+const numeric = (row: Row, column: Column): number | null => {
+  if (column.kind === 'price') return lowestPrice(row.product, market)
+  if (column.kind === 'rating') return row.product.rating?.overall ?? null
+  if (column.kind === 'attribute') {
+    const attribute = attributeOf(row.product, column.attribute)
+    return attribute?.type === 'number' ? attribute.value : null
+  }
+  return null
+}
+/** Sens du classement d'une colonne : prix le plus bas, note la plus haute, sinon selon le catalogue. */
+const higherIsBetter = (column: Column): boolean | undefined => {
+  if (column.kind === 'price') return false
+  if (column.kind === 'rating') return true
+  if (column.kind !== 'attribute') return undefined
+  for (const row of rows) {
+    const attribute = attributeOf(row.product, column.attribute)
+    if (attribute?.type === 'number' && attribute.higherIsBetter !== undefined) {
+      return attribute.higherIsBetter
+    }
+  }
+  return undefined
+}
+/** Meilleure valeur de chaque colonne (null si non classable ou moins de deux valeurs). */
+const best = columns.map((column) => {
+  const direction = higherIsBetter(column)
+  if (direction === undefined) return null
+  const values = rows.map((row) => numeric(row, column)).filter((v): v is number => v !== null)
+  if (values.length < 2) return null
+  return direction ? Math.max(...values) : Math.min(...values)
+})
+const cell = (row: Row, column: Column): string => {
+  switch (column.kind) {
+    case 'price': {
+      const price = lowestPrice(row.product, market)
+      const currency = row.product.offers[market]?.[0]?.currency ?? 'EUR'
+      return price === null ? '—' : formatPrice(price, currency, locale)
+    }
+    case 'rating': {
+      const score = row.product.rating?.overall
+      return score === undefined
+        ? '—'
+        : format(t.ratingOutOf, { score: formatNumber(score, locale) })
+    }
+    case 'field':
+      return row.bestFor ?? '—'
+    case 'attribute': {
+      const attribute = attributeOf(row.product, column.attribute)
+      if (!attribute) return '—'
+      if (attribute.type === 'boolean') return attribute.value ? t.yes : t.no
+      if (attribute.type === 'text') return pick(attribute.value, language, fallback)
+      return `${formatNumber(attribute.value, locale)}${attribute.unit ? ` ${attribute.unit}` : ''}`
+    }
+  }
+}
+---
+
+<div class="rl-table-scroll" role="region" aria-label={caption} tabindex="0">
+  <table class="rl-table">
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t.product}</th>
+        {columns.map((column) => (
+          <th scope="col">{header(column)}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{productName(row.product, language, fallback)}</th>
+          {columns.map((column, index) => {
+            const isBest = best[index] !== null && numeric(row, column) === best[index]
+            return (
+              <td class:list={[isBest && 'rl-best']}>
+                {cell(row, column)}
+                {isBest && <span class="rl-best__label">{t.bestValue}</span>}
+              </td>
+            )
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

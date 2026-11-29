@@ -1,0 +1,20 @@
+---
+import type { PageContext } from '../lib/context'
+
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, page, language, fallback, t } = ctx
+const author = page.author ? site.authors.get(page.author) : undefined
+const localized = author?.localizations[language] ?? author?.localizations[fallback]
+---
+
+{author && (
+  <aside class="rl-author" aria-labelledby="rl-author-title">
+    <h2 id="rl-author-title">{t.aboutAuthor}</h2>
+    <p class="rl-author__name">
+      {author.name}
+      {localized?.role && <span class="rl-muted"> · {localized.role}</span>}
+    </p>
+    {localized?.bio && <p>{localized.bio}</p>}
+  </aside>
+)}

@@ -1,0 +1,9 @@
+---
+import { renderInline } from '../lib/inline'
+
+/** Texte en ligne sûr : tout est échappé, seules les marques du contrat deviennent du HTML. */
+type Props = { text: string }
+const { text } = Astro.props
+---
+
+<Fragment set:html={renderInline(text)} />

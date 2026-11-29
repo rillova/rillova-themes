@@ -5,6 +5,7 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "exports": {
+    ".": "./src/index.ts",
     "./schemas": "./src/schemas/index.ts"
   },
   "files": [
@@ -12,7 +13,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && astro check",
     "test": "vitest run",
     "build": "tsx scripts/json-schema.ts"
   },
@@ -22,6 +23,11 @@
   "devDependencies": {
     "@types/node": "^24.19.4",
     "tsx": "^4.23.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "astro": "^7.4.13",
+    "@astrojs/check": "^0.9.12"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.13"
   }
 }

@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { Layout } from 'virtual:rillova/components'
+import Article from '../components/pages/Article.astro'
+import Fallback from '../components/pages/Fallback.astro'
+import Selection from '../components/pages/Selection.astro'
+import { pageContext, site } from '../lib/context'
+import { absolute, pageJsonLd } from '../lib/jsonld'
+import { readingMinutes } from '../lib/reading'
+import type { RoutedPage } from '../lib/site'
+
+/** Une route par page du site, au chemin calculé par theme-core (contrat §4). */
+export const getStaticPaths = (() =>
+  site().pages.map((routed) => ({
+    params: { path: routed.path === '/' ? undefined : routed.path.slice(1, -1) },
+    props: { routed },
+  }))) satisfies GetStaticPaths
+
+type Props = { routed: RoutedPage }
+const { routed } = Astro.props
+const ctx = pageContext(routed)
+const { page, t } = ctx
+const data = site()
+
+const home = data.pages.find((p) => p.page.type === 'home' && p.page.locale === page.locale)
+const trail = [
+  ...(home && page.type !== 'home' ? [{ name: t.home, path: home.path }] : []),
+  { name: page.title, path: routed.path },
+]
+const alternates = (data.translations.get(page.translationKey) ?? [])
+  .filter((p) => !p.page.noindex)
+  .map((p) => ({ hreflang: p.page.locale, href: absolute(data, p.path) }))
+const defaultVersion = (data.translations.get(page.translationKey) ?? []).find(
+  (p) => p.page.locale === data.config.locales.default,
+)
+if (alternates.length > 1 && defaultVersion) {
+  alternates.push({ hreflang: 'x-default', href: absolute(data, defaultVersion.path) })
+}
+const minutes = readingMinutes(page)
+---
+
+<Layout
+  ctx={ctx}
+  title={page.metaTitle}
+  description={page.metaDescription}
+  canonical={absolute(data, routed.path)}
+  alternates={alternates.length > 1 ? alternates : []}
+  jsonLd={pageJsonLd(data, routed, trail)}
+  noindex={page.noindex}
+>
+  {page.type === 'roundup' || page.type === 'budget' || page.type === 'comparison' ? (
+    <Selection ctx={ctx} trail={trail} minutes={minutes} />
+  ) : page.type === 'guide' || page.type === 'page' || page.type === 'legal' ? (
+    <Article ctx={ctx} trail={trail} minutes={minutes} />
+  ) : (
+    <Fallback ctx={ctx} trail={trail} />
+  )}
+</Layout>

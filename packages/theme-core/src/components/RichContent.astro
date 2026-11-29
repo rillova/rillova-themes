@@ -1,0 +1,162 @@
+---
+import type { RichContent } from '../schemas'
+import type { PageContext } from '../lib/context'
+import {
+  ComparisonTable,
+  OfferButtons,
+  ProductCard,
+  ProsCons,
+  RatingBox,
+} from 'virtual:rillova/components'
+import { anchor } from '../lib/inline'
+import Inline from './Inline.astro'
+
+/** Rendu des blocs de la liste blanche (contrat §5) ; un produit sans offre sur le marché est omis. */
+type Props = { ctx: PageContext; blocks: RichContent }
+const { ctx, blocks } = Astro.props
+const { site, market } = ctx
+const available = (reference: string) => {
+  const product = site.products.get(reference)
+  return product && (product.offers[market]?.length ?? 0) > 0 ? product : undefined
+}
+---
+
+{blocks.map((block) => {
+  switch (block.type) {
+    case 'heading': {
+      const Tag = `h${block.level}` as 'h2' | 'h3' | 'h4'
+      return <Tag id={anchor(block.text)}>{block.text}</Tag>
+    }
+    case 'paragraph':
+      return (
+        <p>
+          <Inline text={block.text} />
+        </p>
+      )
+    case 'list': {
+      const Tag = (block.ordered ? 'ol' : 'ul') as 'ol' | 'ul'
+      return (
+        <Tag>
+          {block.items.map((item) => (
+            <li>
+              <Inline text={item} />
+            </li>
+          ))}
+        </Tag>
+      )
+    }
+    case 'quote':
+      return (
+        <blockquote>
+          <p>
+            <Inline text={block.text} />
+          </p>
+          {block.cite && <cite>{block.cite}</cite>}
+        </blockquote>
+      )
+    case 'image':
+      return (
+        <figure>
+          <img
+            src={block.src}
+            alt={block.alt}
+            width={block.width}
+            height={block.height}
+            loading="lazy"
+            decoding="async"
+          />
+          {block.caption && <figcaption>{block.caption}</figcaption>}
+        </figure>
+      )
+    case 'table':
+      return (
+        <div
+          class="rl-table-scroll"
+          role="region"
+          aria-label={block.caption ?? block.header.join(', ')}
+          tabindex="0"
+        >
+          <table class="rl-table">
+            {block.caption && <caption>{block.caption}</caption>}
+            <thead>
+              <tr>
+                {block.header.map((cell) => (
+                  <th scope="col">{cell}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row) => (
+                <tr>
+                  {row.map((cell) => (
+                    <td>{cell && <Inline text={cell} />}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    case 'callout':
+      return (
+        <p class:list={['rl-callout', `rl-callout--${block.tone}`]}>
+          <Inline text={block.text} />
+        </p>
+      )
+    case 'productCard': {
+      const product = available(block.product)
+      return product && <ProductCard ctx={ctx} product={product} />
+    }
+    case 'productGrid':
+      return (
+        <div class="rl-grid">
+          {block.products.map((reference) => {
+            const product = available(reference)
+            return product && <ProductCard ctx={ctx} product={product} />
+          })}
+        </div>
+      )
+    case 'comparisonTable': {
+      const rows = block.products.flatMap((reference) => {
+        const product = available(reference)
+        return product ? [{ product }] : []
+      })
+      return (
+        <ComparisonTable
+          ctx={ctx}
+          rows={rows}
+          caption={ctx.t.comparison}
+          columns={[
+            ...(block.showPrice ? [{ kind: 'price' as const }] : []),
+            ...block.attributes.map((attribute) => ({ kind: 'attribute' as const, attribute })),
+          ]}
+        />
+      )
+    }
+    case 'ctaButton': {
+      const product = available(block.product)
+      return product && <OfferButtons ctx={ctx} product={product} limit={1} />
+    }
+    case 'prosCons': {
+      const product = site.products.get(block.product)
+      return product && <ProsCons ctx={ctx} product={product} />
+    }
+    case 'ratingBox': {
+      const product = site.products.get(block.product)
+      return product && <RatingBox ctx={ctx} product={product} />
+    }
+    case 'faq':
+      return (
+        <div class="rl-faq">
+          {block.items.map((item) => (
+            <details>
+              <summary>{item.question}</summary>
+              <p>
+                <Inline text={item.answer} />
+              </p>
+            </details>
+          ))}
+        </div>
+      )
+  }
+})}

@@ -1,0 +1,20 @@
+---
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatDate } from '../lib/locale'
+
+/** Auteur, date de mise à jour (fraîcheur visible) et temps de lecture. */
+type Props = { ctx: PageContext; minutes: number }
+const { ctx, minutes } = Astro.props
+const { site, page, locale, t } = ctx
+const author = page.author ? site.authors.get(page.author) : undefined
+---
+
+<p class="rl-byline">
+  {author && <span>{format(t.by, { name: author.name })}</span>}
+  <span>
+    {format(t.updatedOn, { date: '' })}
+    <time datetime={page.updatedAt}>{formatDate(page.updatedAt, locale)}</time>
+  </span>
+  <span>{format(t.readingTime, { minutes })}</span>
+</p>

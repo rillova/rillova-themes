@@ -1,0 +1,22 @@
+---
+import type { PageContext } from '../lib/context'
+
+type Props = { ctx: PageContext; trail: { name: string; path: string }[] }
+const { ctx, trail } = Astro.props
+---
+
+{trail.length > 1 && (
+  <nav class="rl-breadcrumb" aria-label={ctx.t.breadcrumb}>
+    <ol>
+      {trail.map((step, index) => (
+        <li>
+          {index < trail.length - 1 ? (
+            <a href={step.path}>{step.name}</a>
+          ) : (
+            <span aria-current="page">{step.name}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

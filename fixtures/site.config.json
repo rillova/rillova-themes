@@ -19,7 +19,7 @@
       }
     }
   ],
-  "analytics": { "cloudflare": "demo-token" },
+  "analytics": {},
   "affiliateDisclosure": { "footer": true, "topOfPage": false },
   "authors": ["camille-durand"],
   "legal": {

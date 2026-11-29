@@ -1,0 +1,24 @@
+---
+import type { Page } from '../../schemas'
+import type { PageContext } from '../../lib/context'
+import AuthorBox from '../AuthorBox.astro'
+import Breadcrumb from '../Breadcrumb.astro'
+import Byline from '../Byline.astro'
+import RichContent from '../RichContent.astro'
+
+/** Guide, page libre, page légale : un titre et du contenu riche. */
+type Article = Extract<Page, { type: 'guide' | 'page' | 'legal' }>
+type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
+const { ctx, trail, minutes } = Astro.props
+const page = ctx.page as Article
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<article class="rl-article">
+  <header class="rl-article__header">
+    <h1>{page.title}</h1>
+    {page.type === 'guide' && <Byline ctx={ctx} minutes={minutes} />}
+  </header>
+  <RichContent ctx={ctx} blocks={page.content} />
+  {page.type === 'guide' && <AuthorBox ctx={ctx} />}
+</article>

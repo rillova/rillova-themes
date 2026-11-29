@@ -1,0 +1,22 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { OfferButtons } from 'virtual:rillova/components'
+import { productName } from '../lib/site'
+import ProductImage from './ProductImage.astro'
+
+/** Carte d'un produit : image, nom, badge éventuel, meilleure offre du marché. */
+type Props = { ctx: PageContext; product: Product; badge?: string; href?: string }
+const { ctx, product, badge, href } = Astro.props
+const { language, fallback } = ctx
+const name = productName(product, language, fallback)
+---
+
+<article class="rl-card">
+  <ProductImage product={product} language={language} fallback={fallback} class="rl-card__image" />
+  <div class="rl-card__body">
+    {badge && <p class="rl-badge">{badge}</p>}
+    <h3 class="rl-card__title">{href ? <a href={href}>{name}</a> : name}</h3>
+    <OfferButtons ctx={ctx} product={product} limit={1} />
+  </div>
+</article>

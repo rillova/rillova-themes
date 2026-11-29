@@ -1,0 +1,13 @@
+---
+import type { PageContext } from '../../lib/context'
+import Breadcrumb from '../Breadcrumb.astro'
+
+/** Types de pages dont le gabarit détaillé arrive avec le premier thème (accueil, catégorie, test). */
+type Props = { ctx: PageContext; trail: { name: string; path: string }[] }
+const { ctx, trail } = Astro.props
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<article class="rl-article">
+  <h1>{ctx.page.title}</h1>
+</article>

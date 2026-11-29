@@ -10,7 +10,24 @@ Dépôt **privé** ; seuls les paquets publiés sur npm sont visibles (licence p
 packages/theme-core/   contrat de données (schémas Zod), routes, SEO, i18n, composants par défaut
 themes/<thème>/        un thème = présentation uniquement (composants, styles, réglages)
 fixtures/              données de démonstration fictives : tous les types de pages et de blocs
+sites/demo/            site de démonstration : exactement ce que contient le dépôt d'un utilisateur
+                       (astro.config.mjs d'une ligne + données), construit en CI
 ```
+
+## Fonctionnement
+
+`@rillova/theme-core` est une **intégration Astro**. Le site d'un utilisateur la déclare en une
+ligne ; elle valide toutes les données au démarrage (contrat + références croisées : produits,
+catégories, auteurs, plafond des pages budget, adresses uniques), injecte une route par page,
+`robots.txt`, `sitemap.xml` (variantes de langue), `llms.txt`, la page 404, et écrit `_headers`
+(CSP limitée aux origines réellement utilisées, HSTS). Un thème remplace les composants qu'il veut
+(`Layout`, `Header`, `Footer`, `ProductCard`, `ComparisonTable`, `OfferButtons`, `RatingBox`,
+`ProsCons`) ; les autres viennent de `theme-core`.
+
+État : gabarits complets pour top, budget, comparatif, guide, page libre et page légale ; accueil,
+catégorie et test produit en gabarit minimal (à compléter avec le premier thème). Avant la première
+publication npm : compiler `src/index.ts` en JavaScript (les composants `.astro` restent publiés
+tels quels).
 
 Références (dépôt `rillova/rillova`) : `docs/theme-contract.md` (contrat v1),
 `docs/theme-reference.md` (bonnes pratiques et sources), `docs/quality-playbook.md`.
@@ -30,7 +47,8 @@ elles sont vérifiées par Zod au build et **doivent être reproduites côté Ri
 ```
 npm install
 npm run format        # Prettier
-npm run typecheck
-npm test              # schémas : données de démonstration valides, cas dangereux refusés
-npm run build         # export des JSON Schema
+npm run typecheck     # TypeScript + astro check (composants)
+npm test              # schémas, chargement du site, rendu sûr, CSP
+npm run build         # export des JSON Schema + construction du site de démo
+npm run dev -w rillova-demo-site   # site de démonstration en local
 ```

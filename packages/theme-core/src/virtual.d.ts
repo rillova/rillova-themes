@@ -1,0 +1,17 @@
+declare module 'virtual:rillova/options' {
+  export const dataDir: string
+}
+
+declare module 'virtual:rillova/components' {
+  import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+  export const Layout: AstroComponentFactory
+  export const Header: AstroComponentFactory
+  export const Footer: AstroComponentFactory
+  export const ProductCard: AstroComponentFactory
+  export const ComparisonTable: AstroComponentFactory
+  export const OfferButtons: AstroComponentFactory
+  export const RatingBox: AstroComponentFactory
+  export const ProsCons: AstroComponentFactory
+}
+
+declare module 'virtual:rillova/styles' {}

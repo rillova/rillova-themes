@@ -1,0 +1,27 @@
+---
+import { Layout } from 'virtual:rillova/components'
+import { pageContext, site } from '../lib/context'
+
+const data = site()
+const home =
+  data.pages.find((p) => p.page.type === 'home' && p.page.locale === data.config.locales.default) ??
+  data.pages[0]
+if (!home) throw new Error('Aucune page dans le site')
+const ctx = pageContext(home)
+const { t } = ctx
+---
+
+<Layout
+  ctx={ctx}
+  title={`${t.notFoundTitle} · ${data.config.name}`}
+  description={t.notFoundText}
+  canonical={new URL('/404/', data.config.domain).href}
+  alternates={[]}
+  noindex
+>
+  <h1>{t.notFoundTitle}</h1>
+  <p>{t.notFoundText}</p>
+  <p>
+    <a href="/">{t.backHome}</a>
+  </p>
+</Layout>

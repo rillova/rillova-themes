@@ -1,0 +1,41 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatNumber, pick } from '../lib/locale'
+
+/** Avis éditorial : affiché seulement si l'utilisateur a saisi une note (jamais inventée). */
+type Props = { ctx: PageContext; product: Product }
+const { ctx, product } = Astro.props
+const { locale, language, fallback, t } = ctx
+const rating = product.rating
+---
+
+{rating && (rating.overall !== undefined || rating.criteria.length > 0) && (
+  <div class="rl-rating">
+    {rating.overall !== undefined && (
+      <p class="rl-rating__overall">
+        <span class="rl-rating__score" aria-hidden="true">
+          {formatNumber(rating.overall, locale)}
+        </span>
+        <span class="rl-sr">
+          {format(t.ratingOutOf, { score: formatNumber(rating.overall, locale) })}
+        </span>
+        <span aria-hidden="true">/10</span>
+      </p>
+    )}
+    {rating.criteria.length > 0 && (
+      <dl class="rl-rating__criteria">
+        {rating.criteria.map((criterion) => (
+          <div>
+            <dt>{pick(criterion.name, language, fallback)}</dt>
+            <dd>
+              <meter min="0" max="10" value={criterion.score} />
+              <span>{format(t.ratingOutOf, { score: formatNumber(criterion.score, locale) })}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+)}
