@@ -37,6 +37,7 @@ const lang = locale
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale.replace('-', '_')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     {jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     {site.config.analytics.cloudflare && (

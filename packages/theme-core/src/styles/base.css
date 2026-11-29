@@ -329,6 +329,67 @@ main.rl-container:focus {
   margin: 0;
 }
 
+/* Filtres d'une page catégorie */
+.rl-list {
+  padding: 0;
+  list-style: none;
+}
+
+.rl-filters fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--rl-space);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius);
+}
+
+.rl-filters legend {
+  font-weight: 700;
+  padding-inline: 0.25rem;
+}
+
+.rl-filters__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rl-space);
+}
+
+.rl-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.rl-filters select {
+  min-block-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--rl-border);
+  border-radius: calc(var(--rl-radius) * 0.6);
+  background: var(--rl-bg);
+  color: var(--rl-text);
+  font: inherit;
+}
+
+.rl-filters .rl-filters__check {
+  flex-direction: row;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.rl-filters__check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--rl-primary);
+}
+
+.rl-filters__status {
+  min-block-size: 1.5em;
+  color: var(--rl-text-muted);
+}
+
 /* Produits d'une sélection */
 .rl-item {
   border-block-start: 1px solid var(--rl-border);

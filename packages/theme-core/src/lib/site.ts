@@ -70,6 +70,9 @@ export function loadSite(dataDir: string): SiteData {
     )
   }
   const config = configResult.data
+  // Aperçus et tests : l'adresse réelle du serveur remplace le domaine (canonical, sitemap…).
+  const override = process.env.RILLOVA_SITE_URL
+  if (override) config.domain = new URL(override).origin
   const products = new Map(
     readDir(join(dataDir, 'products'), productSchema, problems).map((p) => [p.reference, p]),
   )

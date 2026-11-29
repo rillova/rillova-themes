@@ -28,6 +28,25 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  lighthouse:
+    name: Lighthouse (site de démonstration)
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Seuils : performance ≥ 95, accessibilité, bonnes pratiques et SEO = 100, sur chaque type de page.
+      - run: npm run lighthouse
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: lighthouse
+          path: .lighthouseci
+
   secrets:
     name: Détection de secrets
     runs-on: ubuntu-latest

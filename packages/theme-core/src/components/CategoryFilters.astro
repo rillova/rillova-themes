@@ -1,0 +1,189 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatNumber, formatPrice, pick } from '../lib/locale'
+import { lowestPrice } from '../lib/site'
+
+/**
+ * Filtres et tri d'une page catégorie, en amélioration progressive : le formulaire est masqué tant
+ * que le script n'est pas chargé, et la liste reste complète sans JavaScript. Les valeurs proposées
+ * sont celles des produits réellement listés (jamais de filtre qui ne donne rien).
+ */
+type Props = { ctx: PageContext; products: Product[]; filters: string[]; listId: string }
+const { ctx, products, filters, listId } = Astro.props
+const { locale, language, market, fallback, t } = ctx
+
+type Control =
+  | { kind: 'boolean'; key: string; label: string }
+  | {
+      kind: 'select'
+      key: string
+      label: string
+      options: { value: string; label: string }[]
+      mode: 'min' | 'max' | 'eq'
+    }
+
+const controls: Control[] = filters.flatMap((key): Control[] => {
+  const attributes = products.flatMap((p) => p.attributes.filter((a) => a.key === key))
+  const first = attributes[0]
+  if (!first) return []
+  const label = pick(first.label, language, fallback)
+  if (first.type === 'boolean') return [{ kind: 'boolean', key, label }]
+  if (first.type === 'text') {
+    const values = [
+      ...new Set(
+        attributes.map((a) => (a.type === 'text' ? pick(a.value, language, fallback) : '')),
+      ),
+    ]
+      .filter(Boolean)
+      .sort()
+    return values.length > 1
+      ? [
+          {
+            kind: 'select',
+            key,
+            label,
+            mode: 'eq',
+            options: values.map((v) => ({ value: v, label: v })),
+          },
+        ]
+      : []
+  }
+  const unit = first.type === 'number' && first.unit ? ` ${first.unit}` : ''
+  const higher = first.type === 'number' ? first.higherIsBetter !== false : true
+  const values = [...new Set(attributes.map((a) => (a.type === 'number' ? a.value : 0)))].sort(
+    (a, b) => a - b,
+  )
+  if (values.length < 2) return []
+  return [
+    {
+      kind: 'select',
+      key,
+      label,
+      mode: higher ? 'min' : 'max',
+      options: values.map((v) => ({
+        value: String(v),
+        label: format(higher ? t.atLeast : t.atMost, {
+          value: `${formatNumber(v, locale)}${unit}`,
+        }),
+      })),
+    },
+  ]
+})
+const prices = [
+  ...new Set(products.map((p) => lowestPrice(p, market)).filter((p): p is number => p !== null)),
+].sort((a, b) => a - b)
+const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ?? 'EUR'
+---
+
+<form class="rl-filters" data-rl-filters data-list={listId} hidden>
+  <fieldset>
+    <legend>{t.filters}</legend>
+    <div class="rl-filters__grid">
+      <label>
+        <span>{t.sortBy}</span>
+        <select name="sort">
+          <option value="rank">{t.sortRank}</option>
+          <option value="price">{t.sortPrice}</option>
+          <option value="rating">{t.sortRating}</option>
+        </select>
+      </label>
+      {prices.length > 1 && (
+        <label>
+          <span>{t.maxPrice}</span>
+          <select name="price" data-mode="max">
+            <option value="">{t.any}</option>
+            {prices.map((price) => (
+              <option value={price}>{formatPrice(price, currency, locale)}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {controls.map((control) =>
+        control.kind === 'boolean' ? (
+          <label class="rl-filters__check">
+            <input type="checkbox" name={`attr:${control.key}`} value="true" />
+            <span>{control.label}</span>
+          </label>
+        ) : (
+          <label>
+            <span>{control.label}</span>
+            <select name={`attr:${control.key}`} data-mode={control.mode}>
+              <option value="">{t.any}</option>
+              {control.options.map((option) => (
+                <option value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        ),
+      )}
+    </div>
+    <button type="reset" class="rl-cta rl-cta--secondary">
+      {t.resetFilters}
+    </button>
+  </fieldset>
+  <p
+    class="rl-filters__status"
+    role="status"
+    aria-live="polite"
+    data-template={t.resultsCount}
+    data-empty={t.noResults}
+  ></p>
+</form>
+
+<script>
+  /** Applique filtres et tri à la liste : masque les produits exclus, réordonne, annonce le résultat. */
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-rl-filters]')) {
+    const list = document.getElementById(form.dataset.list ?? '')
+    if (!list) continue
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > li')]
+    const status = form.querySelector<HTMLElement>('.rl-filters__status')
+    form.hidden = false
+
+    const apply = () => {
+      const data = new FormData(form)
+      const visible = items.filter((item) => {
+        for (const field of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')) {
+          if (field.name === 'sort') continue
+          const value =
+            field instanceof HTMLInputElement && field.type === 'checkbox'
+              ? field.checked
+                ? 'true'
+                : ''
+              : String(data.get(field.name) ?? '')
+          if (!value) continue
+          const own =
+            field.name === 'price'
+              ? item.dataset.price
+              : (item.getAttribute(`data-attr-${field.name.slice(5)}`) ?? undefined)
+          if (own === undefined || own === '') return false
+          const mode = field.dataset.mode ?? 'eq'
+          if (mode === 'min' && Number(own) < Number(value)) return false
+          if (mode === 'max' && Number(own) > Number(value)) return false
+          if (mode === 'eq' && own !== value) return false
+        }
+        return true
+      })
+      const sort = String(data.get('sort') ?? 'rank')
+      const key = (item: HTMLElement) =>
+        sort === 'price'
+          ? Number(item.dataset.price ?? Infinity)
+          : sort === 'rating'
+            ? -Number(item.dataset.rating ?? -1)
+            : Number(item.dataset.rank)
+      for (const item of [...items].sort((a, b) => key(a) - key(b))) {
+        item.hidden = !visible.includes(item)
+        list.append(item)
+      }
+      if (status) {
+        status.textContent =
+          visible.length === 0
+            ? (status.dataset.empty ?? '')
+            : (status.dataset.template ?? '').replace('{count}', String(visible.length))
+      }
+    }
+    form.addEventListener('change', apply)
+    form.addEventListener('reset', () => requestAnimationFrame(apply))
+  }
+</script>

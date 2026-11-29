@@ -1,0 +1,29 @@
+{
+  // Lancement local (Run and Debug). Le site de démo utilise theme-core compilé : la première
+  // configuration le compile avant de démarrer. Les composants .astro de theme-core se rechargent à
+  // chaud ; une modification de packages/theme-core/src/index.ts demande de relancer.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Site de démonstration (Astro)",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run build -w @rillova/theme-core && npm run dev -w rillova-demo-site -- --port 4400 --open"
+    },
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Tests theme-core (en continu)",
+      "cwd": "${workspaceFolder}/packages/theme-core",
+      "command": "npx vitest"
+    },
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Lighthouse (tous les types de pages)",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run lighthouse"
+    }
+  ]
+}

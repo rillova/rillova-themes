@@ -16,9 +16,11 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "lighthouse": "RILLOVA_SITE_URL=http://localhost:4517 npm run build && lhci autorun"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~5.9.3"

@@ -4,7 +4,9 @@ import type { PageContext } from '../../lib/context'
 import { ProductCard } from 'virtual:rillova/components'
 import { format } from '../../i18n'
 import { lowestPrice } from '../../lib/site'
+import { pick } from '../../lib/locale'
 import Breadcrumb from '../Breadcrumb.astro'
+import CategoryFilters from '../CategoryFilters.astro'
 import Inline from '../Inline.astro'
 import RichContent from '../RichContent.astro'
 
@@ -16,7 +18,7 @@ type Category = Extract<Page, { type: 'category' }>
 type Props = { ctx: PageContext; trail: { name: string; path: string }[] }
 const { ctx, trail } = Astro.props
 const page = ctx.page as Category
-const { site, market, locale, t } = ctx
+const { site, market, locale, language, fallback, t } = ctx
 const category = site.categories.get(page.category)
 const products = (category?.products ?? []).flatMap((reference, index) => {
   const product = site.products.get(reference)
@@ -32,6 +34,20 @@ const sorted = products.sort((a, b) => {
     return (b.product.rating?.overall ?? -1) - (a.product.rating?.overall ?? -1)
   }
   return a.index - b.index
+})
+/** Valeurs lues par le script de filtres (attributs data-*), calculées au build. */
+const dataAttributes = (product: (typeof sorted)[number]['product'], rank: number) => ({
+  'data-rank': rank,
+  'data-price': lowestPrice(product, market) ?? '',
+  'data-rating': product.rating?.overall ?? '',
+  ...Object.fromEntries(
+    product.attributes
+      .filter((a) => page.filters.includes(a.key))
+      .map((a) => [
+        `data-attr-${a.key}`,
+        a.type === 'text' ? pick(a.value, language, fallback) : String(a.value),
+      ]),
+  ),
 })
 const reviewOf = (reference: string) =>
   site.pages.find(
@@ -50,11 +66,21 @@ const reviewOf = (reference: string) =>
   </div>
   <section aria-labelledby="rl-all-products">
     <h2 id="rl-all-products">{t.allProducts}</h2>
-    <div class="rl-grid">
-      {sorted.map(({ product }) => (
-        <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+    {page.filters.length > 0 && sorted.length > 1 && (
+      <CategoryFilters
+        ctx={ctx}
+        products={sorted.map(({ product }) => product)}
+        filters={page.filters}
+        listId="rl-category-list"
+      />
+    )}
+    <ul class="rl-grid rl-list" id="rl-category-list">
+      {sorted.map(({ product }, index) => (
+        <li {...dataAttributes(product, index + 1)}>
+          <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
   {page.faq.length > 0 && (
     <section class="rl-article" aria-labelledby="faq">

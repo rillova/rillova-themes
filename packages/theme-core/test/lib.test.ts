@@ -100,3 +100,25 @@ describe('formats', () => {
     expect(formatPrice(1500, 'JPY', 'fr-FR').replace(/\s/g, ' ')).toBe('1 500 JPY')
   })
 })
+
+describe('garde-fou CSP du build', () => {
+  it('signale tout script, style ou gestionnaire en ligne, jamais le JSON-LD ni un script externe', async () => {
+    const { findInlineCode } = await import('../src/index')
+    const dir = mkdtempSync(join(tmpdir(), 'rillova-dist-'))
+    writeFileSync(
+      join(dir, 'ok.html'),
+      '<script type="application/ld+json">{"a":1}</script><script type="module" src="/a.js"></script>',
+    )
+    writeFileSync(
+      join(dir, 'ko.html'),
+      '<script>alert(1)</script><p style="color:red" onclick="x()">x</p>',
+    )
+    expect(findInlineCode(dir).sort()).toEqual(
+      [
+        'ko.html : <script> en ligne',
+        'ko.html : attribut style=""',
+        "ko.html : gestionnaire d'événement en ligne",
+      ].sort(),
+    )
+  })
+})

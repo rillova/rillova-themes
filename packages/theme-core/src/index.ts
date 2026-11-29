@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
@@ -27,7 +27,12 @@ export type ThemeOptions = {
   styles?: string[]
 }
 
-const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+/**
+ * Fichiers de theme-core (composants, routes, styles), toujours lus dans src/ : depuis la source en
+ * développement, depuis dist/index.js une fois compilé et publié.
+ */
+const SRC = new URL(import.meta.url.includes('/dist/') ? '../src/' : './', import.meta.url)
+const here = (path: string) => fileURLToPath(new URL(path, SRC))
 
 /**
  * Intégration Astro de Rillova : une ligne dans astro.config.mjs du site, et tout le reste est
@@ -70,6 +75,8 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
           trailingSlash: 'always',
           build: { format: 'directory', inlineStylesheets: 'never' },
           vite: {
+            // Scripts et styles toujours en fichiers : la CSP interdit tout ce qui est en ligne.
+            build: { assetsInlineLimit: 0 },
             plugins: [
               {
                 name: 'rillova-virtual-modules',
@@ -86,11 +93,42 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         injectRoute({ pattern: '/robots.txt', entrypoint: here('./routes/robots.txt.ts') })
         injectRoute({ pattern: '/sitemap.xml', entrypoint: here('./routes/sitemap.xml.ts') })
         injectRoute({ pattern: '/llms.txt', entrypoint: here('./routes/llms.txt.ts') })
+        injectRoute({ pattern: '/favicon.svg', entrypoint: here('./routes/favicon.svg.ts') })
       },
       'astro:build:done': ({ dir, logger }) => {
+        const inline = findInlineCode(fileURLToPath(dir))
+        if (inline.length > 0) {
+          throw new Error(
+            `Code en ligne interdit par la CSP (contrat §9) :\n- ${inline.join('\n- ')}`,
+          )
+        }
         writeFileSync(new URL('_headers', dir), securityHeaders(loadSite(dataDir)))
-        logger.info('_headers écrit (CSP, HSTS, cache)')
+        logger.info('_headers écrit (CSP, HSTS, cache) ; aucun script ni style en ligne')
       },
     },
   }
+}
+
+/**
+ * Pages contenant un script ou un style en ligne (hors données JSON-LD) : la CSP du site les
+ * bloquerait sans bruit, donc le build échoue plutôt que de publier une page cassée.
+ */
+export function findInlineCode(distDir: string): string[] {
+  const problems: string[] = []
+  const files = readdirSync(distDir, { recursive: true, encoding: 'utf8' }).filter((f) =>
+    f.endsWith('.html'),
+  )
+  for (const file of files) {
+    const html = readFileSync(resolve(distDir, file), 'utf8')
+    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      const [, attributes = '', body = ''] = match
+      if (!/\bsrc=/.test(attributes) && !/application\/ld\+json/.test(attributes) && body.trim()) {
+        problems.push(`${file} : <script> en ligne`)
+      }
+    }
+    if (/<style\b/.test(html)) problems.push(`${file} : <style> en ligne`)
+    if (/\sstyle="/.test(html)) problems.push(`${file} : attribut style=""`)
+    if (/\son[a-z]+="/.test(html)) problems.push(`${file} : gestionnaire d'événement en ligne`)
+  }
+  return problems
 }

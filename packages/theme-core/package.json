@@ -5,17 +5,22 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
     "./schemas": "./src/schemas/index.ts"
   },
   "files": [
+    "dist/index.js",
+    "dist/schemas",
     "src",
     "LICENSE"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && astro check",
     "test": "vitest run",
-    "build": "tsx scripts/json-schema.ts"
+    "build": "node scripts/bundle.mjs && tsx scripts/json-schema.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -25,7 +30,8 @@
     "tsx": "^4.23.0",
     "vitest": "^5.1.1",
     "astro": "^7.4.13",
-    "@astrojs/check": "^0.9.12"
+    "@astrojs/check": "^0.9.12",
+    "esbuild": "^0.28.2"
   },
   "peerDependencies": {
     "astro": "^7.4.13"

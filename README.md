@@ -24,10 +24,15 @@ catégories, auteurs, plafond des pages budget, adresses uniques), injecte une r
 (`Layout`, `Header`, `Footer`, `ProductCard`, `ComparisonTable`, `OfferButtons`, `RatingBox`,
 `ProsCons`) ; les autres viennent de `theme-core`.
 
-État : gabarits complets pour les neuf types de pages (accueil, catégorie, test produit,
-comparatif, top, budget, guide, page libre, page légale). Restent à faire : filtres interactifs des
-pages catégorie (îlot JavaScript optionnel), Lighthouse en CI, et, avant la première publication
-npm, compiler `src/index.ts` en JavaScript (les composants `.astro` restent publiés tels quels).
+État : gabarits complets pour les neuf types de pages, filtres et tri des pages catégorie
+(amélioration progressive : liste complète sans JavaScript), Lighthouse en CI (100 en
+accessibilité, bonnes pratiques et SEO ; performance ≥ 95). Le build **échoue** si une page contient
+un script, un style ou un gestionnaire d'événement en ligne (bloqués par la CSP).
+
+Publication : `src/index.ts` est compilé en `dist/index.js` (`npm run build`) ; les composants et
+modules qu'ils importent sont publiés en source, avec les JSON Schema du contrat (`dist/schemas`).
+Paquet vérifié par une installation depuis l'archive `npm pack` dans un projet vierge.
+`RILLOVA_SITE_URL` remplace le domaine du site au build (aperçus, tests).
 
 Références (dépôt `rillova/rillova`) : `docs/theme-contract.md` (contrat v1),
 `docs/theme-reference.md` (bonnes pratiques et sources), `docs/quality-playbook.md`.
@@ -50,5 +55,6 @@ npm run format        # Prettier
 npm run typecheck     # TypeScript + astro check (composants)
 npm test              # schémas, chargement du site, rendu sûr, CSP
 npm run build         # export des JSON Schema + construction du site de démo
-npm run dev -w rillova-demo-site   # site de démonstration en local
+npm run lighthouse    # Lighthouse sur chaque type de page (seuils de lighthouserc.cjs)
+npm run dev -w rillova-demo-site   # site de démonstration en local (après npm run build)
 ```
