@@ -5,13 +5,13 @@
   "translationKey": "accueil",
   "slug": "",
   "title": "Foulée Futée",
-  "metaTitle": "Foulée Futée : bien choisir sa montre de running",
+  "metaTitle": "Foulée Futée : bien choisir sa montre de running, sans se ruiner",
   "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-11-29",
   "hero": {
-    "title": "Bien choisir sa montre de running",
-    "text": "Des sélections claires, des prix vérifiés."
+    "title": "Bien choisir sa montre de running, sans se ruiner",
+    "text": "Nos sélections par budget, avec des prix vérifiés chaque semaine."
   },
   "intro": [
     {
@@ -21,7 +21,7 @@
   ],
   "featured": {
     "categories": ["montres-running"],
-    "pages": ["montres-moins-200", "velox-vs-nordik", "choisir-sa-montre"],
-    "products": ["altura-run-55", "velox-pace-3"]
+    "pages": ["montres-moins-150", "montres-moins-200"],
+    "products": ["brisa-lite", "pulse-air-2", "altura-run-55"]
   }
 }

@@ -10,7 +10,9 @@ Dépôt **privé** ; seuls les paquets publiés sur npm sont visibles (licence p
 packages/theme-core/   contrat de données (schémas Zod), routes, SEO, i18n, composants par défaut
 themes/<thème>/        un thème = présentation uniquement (composants, styles, réglages, palettes)
                        folio : éditorial premium, esprit grand magazine (Encre, Bordeaux, Marine, Nuit)
-fixtures/              données de démonstration fictives : tous les types de pages et de blocs
+fixtures/              données de démonstration fictives : catalogue commun (catalog/), pages
+                       communes (pages-common/) et un mini-site par modèle (sites/<modèle>/),
+                       assemblés par scripts/fixtures.mjs
 sites/demo/            site de démonstration : exactement ce que contient le dépôt d'un utilisateur
                        (astro.config.mjs d'une ligne + données), construit en CI
 ```
@@ -34,6 +36,11 @@ Publication : `src/index.ts` est compilé en `dist/index.js` (`npm run build`) ;
 modules qu'ils importent sont publiés en source, avec les JSON Schema du contrat (`dist/schemas`).
 Paquet vérifié par une installation depuis l'archive `npm pack` dans un projet vierge.
 `RILLOVA_SITE_URL` remplace le domaine du site au build (aperçus, tests).
+
+Modèles de sites (`model` de `site.config.json`) : l'accueil change selon le modèle (comparateur :
+comparatifs et classement ; budget : tranches de prix ; tops et guides : une page à la une puis une
+grille ; tests : derniers tests et mieux notés ; niche : un produit en vedette), à partir des mêmes
+données (`featured`). Chaque thème est vérifié sur les cinq.
 
 Réglages d'un thème : valeurs par défaut (`theme.settings.json`) → palette du manifeste
 (`rillova.theme.json`) → réglages de l'utilisateur (`site.config.json`). `theme-core` les écrit
@@ -62,6 +69,6 @@ npm run format        # Prettier
 npm run typecheck     # TypeScript + astro check (composants)
 npm test              # schémas, chargement du site, rendu sûr, CSP
 npm run build         # export des JSON Schema + construction du site de démo
-npm run lighthouse    # Lighthouse sur chaque type de page (seuils de lighthouserc.cjs)
-npm run dev -w rillova-demo-site   # site de démonstration en local (après npm run build)
+npm run lighthouse    # Lighthouse sur les cinq modèles de sites (seuils de lighthouserc.cjs)
+DEMO_MODEL=niche npm run dev -w rillova-demo-site   # site de démo d'un modèle (après npm run build)
 ```

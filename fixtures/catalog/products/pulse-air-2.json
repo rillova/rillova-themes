@@ -1,0 +1,81 @@
+{
+  "reference": "pulse-air-2",
+  "brand": "Pulse",
+  "model": "Air 2",
+  "category": "montres-running",
+  "images": [
+    {
+      "url": "/demo/pulse-air-2.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Montre de running Pulse Air 2, vue de face"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie-gps",
+      "type": "number",
+      "value": 18,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie GPS"
+      }
+    },
+    {
+      "key": "ecran-amoled",
+      "type": "boolean",
+      "value": true,
+      "label": {
+        "fr": "Écran AMOLED"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 34,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Pulse Air 2",
+      "slug": "pulse-air-2",
+      "description": "Montre GPS polyvalente, données fictives.",
+      "highlights": ["Écran AMOLED à ce prix"],
+      "pros": ["Écran AMOLED à ce prix", "Confortable"],
+      "cons": ["Application perfectible"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/pulse-air-2",
+        "priceMinor": 12900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 8.0,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 4.5
+      }
+    ]
+  }
+}

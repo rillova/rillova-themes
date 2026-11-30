@@ -1,0 +1,96 @@
+{
+  "locale": "fr-FR",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-24",
+  "updatedAt": "2026-11-29",
+  "id": "montres-moins-150",
+  "type": "budget",
+  "translationKey": "montres-moins-150",
+  "slug": "montres-running-moins-150-euros",
+  "title": "Les meilleures montres de running à moins de 150 €",
+  "metaTitle": "Meilleures montres de running à moins de 150 € (2026)",
+  "metaDescription": "Les montres GPS de running qui valent vraiment le coup sous 150 € : autonomie, écran, poids et notre verdict pour chacune.",
+  "category": "montres-running",
+  "maxPrice": 15000,
+  "summary": "Sous 150 €, la **Pulse Air 2** offre un écran AMOLED ; la **Brisa Lite** est imbattable pour débuter.",
+  "quickPicks": [
+    {
+      "product": "pulse-air-2",
+      "badge": "Meilleur choix",
+      "reason": "Un AMOLED à 129 €."
+    },
+    {
+      "product": "brisa-lite",
+      "badge": "Petit prix",
+      "reason": "99 € pour tout l'essentiel."
+    }
+  ],
+  "comparisonTable": {
+    "columns": [
+      {
+        "kind": "price"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "autonomie-gps"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "ecran-amoled"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "poids"
+      }
+    ]
+  },
+  "items": [
+    {
+      "product": "pulse-air-2",
+      "rank": 1,
+      "badge": "Meilleur choix",
+      "bestFor": "Polyvalence",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Le meilleur rapport qualité-prix de la tranche."
+        }
+      ],
+      "verdict": "La plus complète sous 150 €."
+    },
+    {
+      "product": "altura-run-55",
+      "rank": 2,
+      "bestFor": "Débuter",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Toujours une valeur sûre."
+        }
+      ],
+      "verdict": "Simple et précise."
+    },
+    {
+      "product": "brisa-lite",
+      "rank": 3,
+      "badge": "Petit prix",
+      "bestFor": "Petit budget",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "L'essentiel, sans superflu."
+        }
+      ],
+      "verdict": "Pour débuter sans se ruiner."
+    }
+  ],
+  "useCases": [],
+  "buyingCriteria": [
+    {
+      "title": "Écran",
+      "text": "Un AMOLED se lit mieux en plein soleil, au prix d'un peu d'autonomie."
+    }
+  ],
+  "faq": [],
+  "verdict": "Sous 150 €, la Pulse Air 2 est notre premier choix."
+}

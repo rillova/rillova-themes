@@ -15,6 +15,7 @@ import {
   siteConfig as siteConfigSchema,
 } from '../schemas'
 import { pick, splitLocale } from './locale'
+import { typeset } from './typography'
 
 /** Données d'un site, validées et reliées : chargées une seule fois par build. */
 export type SiteData = {
@@ -82,7 +83,9 @@ export function loadSite(dataDir: string): SiteData {
   const authors = new Map(
     readDir(join(dataDir, 'authors'), authorSchema, problems).map((a) => [a.id, a]),
   )
-  const rawPages = readDir(join(dataDir, 'pages'), pageSchema, problems)
+  const rawPages = readDir(join(dataDir, 'pages'), pageSchema, problems).map((page) =>
+    typeset(page, splitLocale(page.locale).language),
+  )
   const defaultLanguage = splitLocale(config.locales.default).language
   const locales = new Set([config.locales.default, ...config.locales.others])
   const programs = new Set(config.programs.map((p) => p.id))

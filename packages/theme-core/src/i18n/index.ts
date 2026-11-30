@@ -1,5 +1,8 @@
 import { en } from './en'
-import { type Dictionary, fr } from './fr'
+import { type Dictionary, fr as frRaw } from './fr'
+import { typeset } from '../lib/typography'
+
+const fr = typeset(frRaw, 'fr')
 
 const DICTIONARIES: Record<string, Dictionary> = { fr, en }
 

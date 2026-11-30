@@ -1,0 +1,74 @@
+{
+  "locale": "fr-FR",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-24",
+  "updatedAt": "2026-11-29",
+  "id": "meilleures-montres-trail",
+  "type": "roundup",
+  "translationKey": "meilleures-montres-trail",
+  "slug": "meilleures-montres-trail",
+  "title": "Les meilleures montres pour le trail",
+  "metaTitle": "Meilleures montres de trail : notre top 2026",
+  "metaDescription": "Autonomie, robustesse et précision en montagne : notre sélection des meilleures montres GPS pour le trail et l'ultra.",
+  "summary": "Pour l'ultra, la **Kora Trail X** tient 60 h ; la **Velox Pace 3** est l'alternative plus abordable.",
+  "quickPicks": [
+    {
+      "product": "kora-trail-x",
+      "badge": "Meilleur choix",
+      "reason": "60 h de GPS, robuste."
+    },
+    {
+      "product": "velox-pace-3",
+      "badge": "Meilleur rapport qualité-prix",
+      "reason": "38 h pour 199 €."
+    }
+  ],
+  "comparisonTable": {
+    "columns": [
+      {
+        "kind": "price"
+      },
+      {
+        "kind": "rating"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "autonomie-gps"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "poids"
+      }
+    ]
+  },
+  "items": [
+    {
+      "product": "kora-trail-x",
+      "rank": 1,
+      "badge": "Meilleur choix",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Pensée pour l'ultra."
+        }
+      ],
+      "verdict": "La référence pour les longues distances."
+    },
+    {
+      "product": "velox-pace-3",
+      "rank": 2,
+      "badge": "Meilleur rapport qualité-prix",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "L'autonomie sans le prix."
+        }
+      ],
+      "verdict": "Le meilleur compromis."
+    }
+  ],
+  "useCases": [],
+  "buyingCriteria": [],
+  "faq": [],
+  "verdict": "La Kora Trail X pour l'ultra, la Velox Pace 3 pour les sorties longues."
+}

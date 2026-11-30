@@ -24,7 +24,9 @@ describe('feuilles de style des thèmes', () => {
     const offending = css
       .split('\n')
       .filter((line) => !/box-shadow/.test(line))
-      .filter((line) => /#[0-9a-f]{3,8}\b|\b(white|black)\b|rgba?\(\s*\d/i.test(line))
+      .filter((line) =>
+        /#[0-9a-f]{3,8}\b|(?<![-\w])(white|black)(?![-\w])|rgba?\(\s*\d/i.test(line),
+      )
     expect(offending).toEqual([])
   })
 })

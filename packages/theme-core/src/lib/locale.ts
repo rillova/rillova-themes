@@ -14,6 +14,11 @@ export function pick(
   return values[language] ?? values[fallback] ?? Object.values(values)[0] ?? ''
 }
 
+/** Quantité avec son unité, jamais coupée en fin de ligne (« 20 h », « 38 g »). */
+export function formatQuantity(value: number, unit: string | undefined, locale: string): string {
+  return `${formatNumber(value, locale)}${unit ? `\u00A0${unit}` : ''}`
+}
+
 /** Montant décimal d'un prix en unités mineures, selon la devise (JPY : 0 décimale, EUR : 2). */
 export function minorToAmount(minor: number, currency: string): number {
   const digits =
@@ -22,10 +27,20 @@ export function minorToAmount(minor: number, currency: string): number {
   return minor / 10 ** digits
 }
 
-export function formatPrice(minor: number, currency: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(
-    minorToAmount(minor, currency),
-  )
+/** Prix mis en forme ; `round` : sans décimales pour un montant rond (« 150 € », plafonds). */
+export function formatPrice(
+  minor: number,
+  currency: string,
+  locale: string,
+  round = false,
+): string {
+  const amount = minorToAmount(minor, currency)
+  const whole = round && Number.isInteger(amount)
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
+  }).format(amount)
 }
 
 export function formatDate(date: string, locale: string): string {

@@ -3,14 +3,8 @@
  * seuils sur mobile (profil par défaut de Lighthouse) pour chaque type de page.
  */
 const PORT = 4517
-const pages = [
-  '/',
-  '/montres-running/',
-  '/montres-running/altura-run-55/',
-  '/meilleur/montres-running-moins-200-euros/',
-  '/comparatif/velox-pace-3-vs-nordik-ignite-2/',
-  '/guides/comment-choisir-sa-montre-de-running/',
-]
+// Pages auditées : LH_PAGES (liste séparée par des virgules, fournie par scripts/lighthouse.mjs).
+const pages = (process.env.LH_PAGES ?? '/').split(',')
 
 module.exports = {
   ci: {
@@ -27,8 +21,15 @@ module.exports = {
         'categories:accessibility': ['error', { minScore: 1 }],
         'categories:best-practices': ['error', { minScore: 1 }],
         'categories:seo': ['error', { minScore: 1 }],
+        // Core Web Vitals explicites : la note globale peut rester bonne malgré un décalage visible.
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
+        'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
+        'total-blocking-time': ['error', { maxNumericValue: 200 }],
       },
     },
-    upload: { target: 'filesystem', outputDir: '.lighthouseci' },
+    upload: {
+      target: 'filesystem',
+      outputDir: `.lighthouseci/${process.env.DEMO_MODEL ?? 'budget'}`,
+    },
   },
 }

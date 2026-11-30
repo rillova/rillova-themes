@@ -3,7 +3,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { author, category, pageSchema, product, siteConfig } from '../src/schemas'
 
-const FIXTURES = join(import.meta.dirname, '../../../fixtures')
+import { MODELS, assembleFixtures } from '../../../scripts/fixtures.mjs'
+
+const FIXTURES = assembleFixtures('budget')
 const read = (path: string) => JSON.parse(readFileSync(join(FIXTURES, path), 'utf8'))
 const files = (dir: string) => readdirSync(join(FIXTURES, dir)).map((name) => `${dir}/${name}`)
 
@@ -22,6 +24,12 @@ describe('les données de démonstration respectent le contrat', () => {
   })
   it.each(files('pages/fr-FR'))('%s', (path) => {
     expect(pageSchema.safeParse(read(path)).error).toBeUndefined()
+  })
+  it.each([...MODELS])('site %s : configuration et accueil', (model) => {
+    const dir = assembleFixtures(model)
+    const json = (path: string) => JSON.parse(readFileSync(join(dir, path), 'utf8'))
+    expect(siteConfig.safeParse(json('site.config.json')).error).toBeUndefined()
+    expect(pageSchema.safeParse(json('pages/fr-FR/accueil.json')).error).toBeUndefined()
   })
 })
 

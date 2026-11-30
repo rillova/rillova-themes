@@ -76,6 +76,18 @@ img {
   margin-inline: auto;
 }
 
+/* Pied de page en bas de l'écran, même sur une page courte. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+
+main.rl-container {
+  flex: 1 0 auto;
+}
+
 main.rl-container:focus {
   outline: none;
 }
@@ -165,19 +177,27 @@ main.rl-container:focus {
 }
 
 .rl-breadcrumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   padding: 0;
   margin-block: 1.5rem 0;
   list-style: none;
   font-size: 0.9rem;
+  line-height: 1.5rem;
+}
+
+.rl-breadcrumb li {
+  display: inline;
 }
 
 .rl-breadcrumb li + li::before {
-  content: '›';
-  margin-inline-end: 0.5rem;
+  content: '\00a0›\00a0';
+  margin-inline-start: 0.35rem;
   color: var(--rl-text-muted);
+}
+
+/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8). */
+.rl-breadcrumb a {
+  display: inline-block;
+  min-block-size: 1.5rem;
 }
 
 .rl-kicker {
@@ -342,6 +362,15 @@ main.rl-container:focus {
   margin: 0;
 }
 
+/* Filtres d'une page catégorie : seulement avec JavaScript (classe rl-js posée avant le rendu) */
+.rl-filters {
+  display: none;
+}
+
+.rl-js .rl-filters {
+  display: block;
+}
+
 /* Filtres d'une page catégorie */
 .rl-list {
   padding: 0;
@@ -366,6 +395,7 @@ main.rl-container:focus {
 .rl-filters__grid {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--rl-space);
 }
 
@@ -393,14 +423,157 @@ main.rl-container:focus {
 }
 
 .rl-filters__check input {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
   accent-color: var(--rl-primary);
 }
 
 .rl-filters__status {
   min-block-size: 1.5em;
   color: var(--rl-text-muted);
+}
+
+/* Accueil selon le modèle : aperçus de page, à la une, produit vedette, tranches de prix */
+.rl-teaser {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rl-teaser__media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--rl-radius);
+  background: var(--rl-surface);
+  overflow: hidden;
+}
+
+.rl-teaser__image {
+  inline-size: 60%;
+  block-size: 85%;
+  object-fit: contain;
+}
+
+.rl-teaser__kind,
+.rl-tier__label {
+  margin: 0;
+  color: var(--rl-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rl-teaser__title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.rl-teaser__title a {
+  color: var(--rl-text);
+  text-decoration: none;
+}
+
+.rl-teaser__title a:hover {
+  text-decoration: underline;
+}
+
+.rl-teaser__text {
+  margin: 0;
+  color: var(--rl-text-muted);
+  font-size: 0.95rem;
+}
+
+.rl-teaser__rating {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rl-magazine {
+  display: grid;
+  gap: calc(var(--rl-space) * 2);
+}
+
+@media (min-width: 64rem) {
+  .rl-magazine {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rl-magazine .rl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rl-teaser--feature .rl-teaser__title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.rl-spotlight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: calc(var(--rl-space) * 2);
+  align-items: center;
+  margin-block: 2rem;
+}
+
+.rl-spotlight__media {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  border-radius: var(--rl-radius);
+  background: var(--rl-surface);
+}
+
+.rl-spotlight__image {
+  inline-size: min(100%, 24rem);
+}
+
+.rl-spotlight__body h2 {
+  margin-block: 0.25rem 1rem;
+}
+
+.rl-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius);
+}
+
+.rl-tier__price {
+  margin: 0;
+  font-family: var(--rl-font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.rl-tier__best {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rl-tier__best p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.rl-tier__image {
+  inline-size: 5rem;
+  block-size: 5rem;
+  object-fit: contain;
+  border-radius: calc(var(--rl-radius) * 0.6);
+  background: var(--rl-surface);
+}
+
+.rl-tier .rl-cta {
+  align-self: flex-start;
+  margin-block-start: auto;
 }
 
 /* Produits d'une sélection */
@@ -517,6 +690,18 @@ main.rl-container:focus {
 .rl-table-scroll {
   overflow-x: auto;
   margin-block: 1rem;
+  /* Ombres sur les bords tant qu'il reste du contenu à faire défiler (CSS seul). */
+  background:
+    linear-gradient(to right, var(--rl-bg) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--rl-bg) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.18), transparent) left / 0.9rem 100%
+      no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.18), transparent) right / 0.9rem 100%
+      no-repeat scroll;
+}
+
+.rl-table-scroll .rl-table {
+  background: transparent;
 }
 
 .rl-table {
@@ -561,8 +746,33 @@ main.rl-container:focus {
 }
 
 .rl-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 2.75rem;
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+}
+
+.rl-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* « + » qui devient « − » à l'ouverture. */
+.rl-faq summary::after {
+  content: '';
+  flex: none;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+.rl-faq details[open] > summary::after {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
 }
 
 .rl-callout {
@@ -583,6 +793,55 @@ main.rl-container:focus {
 .rl-verdict {
   padding-inline-start: 1rem;
   border-inline-start: 4px solid var(--rl-primary);
+}
+
+/* Alternatives : la carte puis la raison, sans chevauchement. */
+.rl-alternative {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rl-alternative > :first-child {
+  flex: 1 0 auto;
+  block-size: auto;
+}
+
+.rl-alternative > p {
+  margin: 0;
+  color: var(--rl-text-muted);
+}
+
+/* Page introuvable */
+.rl-notfound {
+  max-inline-size: 40rem;
+  padding-block: 4rem 5rem;
+}
+
+.rl-notfound h1 {
+  margin-block: 0.5rem 1rem;
+}
+
+.rl-notfound__links {
+  margin-block-start: 3rem;
+}
+
+.rl-notfound__links h2 {
+  font-size: 1.1rem;
+}
+
+.rl-notfound__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-notfound__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

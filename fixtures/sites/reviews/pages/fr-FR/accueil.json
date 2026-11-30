@@ -1,0 +1,27 @@
+{
+  "id": "accueil",
+  "type": "home",
+  "locale": "fr-FR",
+  "translationKey": "accueil",
+  "slug": "",
+  "title": "Run Test",
+  "metaTitle": "Run Test : nos tests de montres de running",
+  "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "hero": {
+    "title": "Nos tests de montres de running",
+    "text": "Chaque montre portée des semaines, notée sur les mêmes critères."
+  },
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Nous testons les montres de running sur route et sur sentier, et vérifions les prix régulièrement."
+    }
+  ],
+  "featured": {
+    "categories": ["montres-running"],
+    "pages": ["altura-run-55", "velox-pace-3"],
+    "products": ["kora-trail-x", "altura-run-55", "pulse-air-2"]
+  }
+}

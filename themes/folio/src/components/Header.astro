@@ -2,8 +2,9 @@
 import type { PageContext } from '@rillova/theme-core/lib/context'
 
 /**
- * En-tête Folio : nom du site en serif, navigation sobre. Sur mobile, menu dépliant sans JavaScript
- * (<details>) ; une seule navigation est visible à la fois (l'autre est en display: none).
+ * En-tête Folio sur une ligne : nom du site en serif à gauche, onglets en petites capitales à droite,
+ * double filet en bas. Sur mobile : menu dépliant sans JavaScript (<details>). Une seule navigation
+ * est visible à la fois.
  */
 type Props = { ctx: PageContext }
 const { ctx } = Astro.props
@@ -17,13 +18,30 @@ const current = Astro.url.pathname
 ---
 
 <header class="folio-header">
-  <div class="rl-container folio-header__inner">
+  <div class="rl-container folio-masthead">
     <a class="folio-brand" href={home?.path ?? '/'}>
       {site.config.name}
     </a>
     {items.length > 0 && (
-      <>
-        <nav class="folio-nav folio-nav--desktop" aria-label={t.mainNav}>
+      <nav class="folio-nav" aria-label={t.mainNav}>
+        <ul>
+          {items.map((item) => (
+            <li>
+              <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    {items.length > 0 && (
+      <details class="folio-menu">
+        <summary>
+          <span class="folio-menu__icon" aria-hidden="true" />
+          Menu
+        </summary>
+        <nav class="folio-menu__panel" aria-label={t.mainNav}>
           <ul>
             {items.map((item) => (
               <li>
@@ -34,24 +52,7 @@ const current = Astro.url.pathname
             ))}
           </ul>
         </nav>
-        <details class="folio-menu">
-          <summary>
-            <span class="folio-menu__icon" aria-hidden="true" />
-            Menu
-          </summary>
-          <nav class="folio-nav" aria-label={t.mainNav}>
-            <ul>
-              {items.map((item) => (
-                <li>
-                  <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </details>
-      </>
+      </details>
     )}
   </div>
 </header>

@@ -1,7 +1,7 @@
 ---
 import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
-import { formatNumber, pick } from '../lib/locale'
+import { formatQuantity, pick } from '../lib/locale'
 
 /** Caractéristiques d'un produit, rangées par groupe (depuis le catalogue, toujours à jour). */
 type Props = { ctx: PageContext; product: Product }
@@ -15,7 +15,7 @@ for (const attribute of product.attributes) {
 const value = (attribute: Product['attributes'][number]) => {
   if (attribute.type === 'boolean') return attribute.value ? t.yes : t.no
   if (attribute.type === 'text') return pick(attribute.value, language, fallback)
-  return `${formatNumber(attribute.value, locale)}${attribute.unit ? ` ${attribute.unit}` : ''}`
+  return formatQuantity(attribute.value, attribute.unit, locale)
 }
 ---
 

@@ -1,0 +1,27 @@
+{
+  "id": "accueil",
+  "type": "home",
+  "locale": "fr-FR",
+  "translationKey": "accueil",
+  "slug": "",
+  "title": "Compare Run",
+  "metaTitle": "Compare Run : montres de running comparées, critère par critère",
+  "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "hero": {
+    "title": "Comparez les montres de running, critère par critère",
+    "text": "Autonomie, écran, poids, prix : tout est mesuré et comparable."
+  },
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Nous testons les montres de running sur route et sur sentier, et vérifions les prix régulièrement."
+    }
+  ],
+  "featured": {
+    "categories": ["montres-running"],
+    "pages": ["velox-vs-nordik", "montres-moins-200"],
+    "products": ["kora-trail-x", "velox-pace-3", "altura-run-55", "pulse-air-2"]
+  }
+}

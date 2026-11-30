@@ -1,0 +1,81 @@
+{
+  "reference": "brisa-lite",
+  "brand": "Brisa",
+  "model": "Lite",
+  "category": "montres-running",
+  "images": [
+    {
+      "url": "/demo/brisa-lite.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Montre de running Brisa Lite, vue de face"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie-gps",
+      "type": "number",
+      "value": 14,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie GPS"
+      }
+    },
+    {
+      "key": "ecran-amoled",
+      "type": "boolean",
+      "value": false,
+      "label": {
+        "fr": "Écran AMOLED"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 32,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Brisa Lite",
+      "slug": "brisa-lite",
+      "description": "Montre GPS d’entrée de gamme, données fictives.",
+      "highlights": ["Prix imbattable"],
+      "pros": ["Prix imbattable", "Très légère"],
+      "cons": ["Autonomie juste"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/brisa-lite",
+        "priceMinor": 9900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 7.5,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 3.5
+      }
+    ]
+  }
+}

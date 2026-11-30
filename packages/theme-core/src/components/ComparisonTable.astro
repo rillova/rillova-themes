@@ -2,7 +2,7 @@
 import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
 import { format } from '../i18n'
-import { formatNumber, formatPrice, pick } from '../lib/locale'
+import { formatNumber, formatPrice, formatQuantity, pick } from '../lib/locale'
 import { lowestPrice, productName } from '../lib/site'
 
 /**
@@ -86,7 +86,7 @@ const cell = (row: Row, column: Column): string => {
       if (!attribute) return '—'
       if (attribute.type === 'boolean') return attribute.value ? t.yes : t.no
       if (attribute.type === 'text') return pick(attribute.value, language, fallback)
-      return `${formatNumber(attribute.value, locale)}${attribute.unit ? ` ${attribute.unit}` : ''}`
+      return formatQuantity(attribute.value, attribute.unit, locale)
     }
   }
 }

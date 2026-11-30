@@ -1,0 +1,27 @@
+{
+  "id": "accueil",
+  "type": "home",
+  "locale": "fr-FR",
+  "translationKey": "accueil",
+  "slug": "",
+  "title": "Velox Fan",
+  "metaTitle": "Velox Fan : tout sur la velox pace 3",
+  "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "hero": {
+    "title": "Tout sur la Velox Pace 3",
+    "text": "La montre d'endurance la plus abordable, testée et comparée."
+  },
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Nous testons les montres de running sur route et sur sentier, et vérifions les prix régulièrement."
+    }
+  ],
+  "featured": {
+    "categories": [],
+    "pages": ["velox-pace-3", "velox-vs-nordik", "choisir-sa-montre"],
+    "products": ["velox-pace-3", "kora-trail-x", "altura-run-55"]
+  }
+}

@@ -1,6 +1,13 @@
 {
   "id": "montres-running",
-  "products": ["altura-run-55", "velox-pace-3", "nordik-ignite-2"],
+  "products": [
+    "altura-run-55",
+    "velox-pace-3",
+    "nordik-ignite-2",
+    "brisa-lite",
+    "pulse-air-2",
+    "kora-trail-x"
+  ],
   "localizations": {
     "fr": {
       "name": "Montres de running",

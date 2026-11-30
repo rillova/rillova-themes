@@ -1,0 +1,53 @@
+{
+  "id": "velox-pace-3",
+  "type": "product",
+  "locale": "fr-FR",
+  "translationKey": "velox-pace-3",
+  "slug": "velox-pace-3",
+  "title": "Test de la Velox Pace 3 : l'endurance à petit prix",
+  "metaTitle": "Test Velox Pace 3 : avis, autonomie et prix",
+  "metaDescription": "Notre test complet de la Velox Pace 3 : autonomie mesurée, précision du GPS, confort, points forts et points faibles.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
+  "product": "velox-pace-3",
+  "intro": "38 heures de GPS pour moins de 200 € : la montre des longues distances.",
+  "review": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Prise en main"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cinq boutons, des menus courts : on lance une sortie en **moins de dix secondes**."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Précision du GPS"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sur notre boucle de 10 km, l'écart avec la distance réelle est resté sous 1 %."
+    }
+  ],
+  "testMethod": "Portée six semaines, sur route et sur piste, comparée à une montre de référence sur les mêmes sorties.",
+  "alternatives": [
+    {
+      "product": "kora-trail-x",
+      "reason": "Pour encore plus d'autonomie."
+    },
+    {
+      "product": "altura-run-55",
+      "reason": "Plus simple et moins chère."
+    }
+  ],
+  "verdict": "La meilleure autonomie sous 200 €.",
+  "faq": [
+    {
+      "question": "Est-elle étanche ?",
+      "answer": "Oui, elle supporte la pluie et la douche, mais pas la plongée."
+    }
+  ]
+}

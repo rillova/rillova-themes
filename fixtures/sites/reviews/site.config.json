@@ -1,12 +1,12 @@
 {
   "contractVersion": 1,
-  "name": "Foulée Futée",
+  "name": "Run Test",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
     "others": []
   },
-  "model": "budget",
+  "model": "reviews",
   "theme": {
     "id": "folio",
     "preset": "encre",
@@ -15,15 +15,15 @@
   "navigation": {
     "fr-FR": [
       {
-        "label": "Montres de running",
+        "label": "Tests",
+        "page": "altura-run-55"
+      },
+      {
+        "label": "Montres",
         "page": "montres-running"
       },
       {
-        "label": "Moins de 200 €",
-        "page": "montres-moins-200"
-      },
-      {
-        "label": "Guide d'achat",
+        "label": "Méthode",
         "page": "choisir-sa-montre"
       }
     ]

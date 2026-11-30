@@ -8,20 +8,42 @@ const home =
   data.pages[0]
 if (!home) throw new Error('Aucune page dans le site')
 const ctx = pageContext(home)
-const { t } = ctx
+const { t, locale } = ctx
+// Pistes pour repartir : la navigation principale du site.
+const suggestions = (data.config.navigation[locale] ?? []).flatMap((item) => {
+  const target = data.pages.find((p) => p.page.id === item.page && p.page.locale === locale)
+  return target ? [{ label: item.label, href: target.path }] : []
+})
 ---
 
 <Layout
   ctx={ctx}
   title={`${t.notFoundTitle} · ${data.config.name}`}
-  description={t.notFoundText}
+  description={`${t.notFoundText} ${t.notFoundHint}`}
   canonical={new URL('/404/', data.config.domain).href}
   alternates={[]}
   noindex
 >
-  <h1>{t.notFoundTitle}</h1>
-  <p>{t.notFoundText}</p>
-  <p>
-    <a href="/">{t.backHome}</a>
-  </p>
+  <section class="rl-notfound">
+    <p class="rl-kicker">{t.notFoundCode}</p>
+    <h1>{t.notFoundTitle}</h1>
+    <p class="rl-lead">{t.notFoundText}</p>
+    <p>
+      <a class="rl-cta" href={home.path}>
+        {t.backHome}
+      </a>
+    </p>
+    {suggestions.length > 0 && (
+      <nav class="rl-notfound__links" aria-labelledby="rl-notfound-hint">
+        <h2 id="rl-notfound-hint">{t.notFoundHint}</h2>
+        <ul>
+          {suggestions.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </section>
 </Layout>

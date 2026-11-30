@@ -17,7 +17,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w rillova-demo-site",
-    "lighthouse": "RILLOVA_SITE_URL=http://localhost:4517 npm run build && lhci autorun"
+    "lighthouse": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && node scripts/lighthouse.mjs"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",

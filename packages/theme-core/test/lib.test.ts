@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -7,14 +7,15 @@ import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
 import { formatPrice } from '../src/lib/locale'
 import { SiteDataError, loadSite } from '../src/lib/site'
+import { frenchSpacing, typeset } from '../src/lib/typography'
 
-const FIXTURES = join(import.meta.dirname, '../../../fixtures')
+import { MODELS, assembleFixtures } from '../../../scripts/fixtures.mjs'
+
+const FIXTURES: string = assembleFixtures('budget')
 
 /** Copie des données de démo, modifiable sans toucher aux originaux. */
 function copyFixtures(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'rillova-site-'))
-  cpSync(FIXTURES, dir, { recursive: true })
-  return dir
+  return assembleFixtures('budget', mkdtempSync(join(tmpdir(), 'rillova-site-')))
 }
 const editJson = (file: string, edit: (data: any) => void) => {
   const data = JSON.parse(readFileSync(file, 'utf8'))
@@ -45,11 +46,17 @@ describe('chargement du site', () => {
       '/',
       '/comparatif/velox-pace-3-vs-nordik-ignite-2/',
       '/guides/comment-choisir-sa-montre-de-running/',
+      '/meilleur/meilleures-montres-trail/',
+      '/meilleur/montres-running-moins-150-euros/',
       '/meilleur/montres-running-moins-200-euros/',
       '/mentions-legales/',
       '/montres-running/',
       '/montres-running/altura-run-55/',
+      '/montres-running/velox-pace-3/',
     ])
+  })
+  it.each([...MODELS])('le site de démo %s se charge sans erreur', (model) => {
+    expect(loadSite(assembleFixtures(model)).config.model).toBe(model)
   })
   it('refuse un produit au-dessus du plafond d’une page budget', () => {
     const dir = copyFixtures()
@@ -98,6 +105,8 @@ describe('formats', () => {
   it('met en forme les prix selon la devise', () => {
     expect(formatPrice(14900, 'EUR', 'fr-FR').replace(/\s/g, ' ')).toBe('149,00 €')
     expect(formatPrice(1500, 'JPY', 'fr-FR').replace(/\s/g, ' ')).toBe('1 500 JPY')
+    expect(formatPrice(15000, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('150 €')
+    expect(formatPrice(14990, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('149,90 €')
   })
 })
 
@@ -111,14 +120,46 @@ describe('garde-fou CSP du build', () => {
     )
     writeFileSync(
       join(dir, 'ko.html'),
-      '<script>alert(1)</script><p style="color:red" onclick="x()">x</p>',
+      '<script>alert(1)</script><p style="color:red" onclick="x()">x</p><a>[object Object]</a>',
     )
     expect(findInlineCode(dir).sort()).toEqual(
       [
         'ko.html : <script> en ligne',
         'ko.html : attribut style=""',
         "ko.html : gestionnaire d'événement en ligne",
+        'ko.html : valeur mal rendue ([object Object] ou NaN)',
       ].sort(),
     )
+  })
+})
+
+describe('typographie française', () => {
+  it('lie les nombres à leur unité et les signes doubles au mot précédent', () => {
+    expect(frenchSpacing('Moins de 150 € ; pourquoi ? Voici : « oui » et 20 h, 38 g.')).toBe(
+      'Moins de 150\u00A0€\u202F; pourquoi\u202F? Voici\u00A0: «\u00A0oui\u00A0» et 20\u00A0h, 38\u00A0g.',
+    )
+  })
+
+  it('ne touche ni aux adresses ni aux mots qui ressemblent à une unité', () => {
+    expect(frenchSpacing('Voir https://exemple.fr/a:b et 3 heures')).toBe(
+      'Voir https://exemple.fr/a:b et 3 heures',
+    )
+  })
+
+  it('épargne les champs techniques et les autres langues', () => {
+    const page = { id: 'a ;b', title: 'Prix : 10 €', items: [{ product: 'x ?', note: 'Top !' }] }
+    expect(typeset(page, 'fr')).toEqual({
+      id: 'a ;b',
+      title: 'Prix\u00A0: 10\u00A0€',
+      items: [{ product: 'x ?', note: 'Top\u202F!' }],
+    })
+    expect(typeset(page, 'en')).toBe(page)
+  })
+
+  it('est appliquée aux pages chargées', () => {
+    const site = loadSite(FIXTURES)
+    const texts = JSON.stringify(site.pages.map((p) => p.page))
+    expect(texts).not.toMatch(/\d (€|h) /)
+    expect(texts).not.toMatch(/ [;?!]/)
   })
 })

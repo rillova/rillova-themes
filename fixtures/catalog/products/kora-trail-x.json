@@ -1,0 +1,81 @@
+{
+  "reference": "kora-trail-x",
+  "brand": "Kora",
+  "model": "Trail X",
+  "category": "montres-running",
+  "images": [
+    {
+      "url": "/demo/kora-trail-x.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Montre de running Kora Trail X, vue de face"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie-gps",
+      "type": "number",
+      "value": 60,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie GPS"
+      }
+    },
+    {
+      "key": "ecran-amoled",
+      "type": "boolean",
+      "value": false,
+      "label": {
+        "fr": "Écran AMOLED"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 52,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Kora Trail X",
+      "slug": "kora-trail-x",
+      "description": "Montre de trail haut de gamme, données fictives.",
+      "highlights": ["Autonomie record"],
+      "pros": ["Autonomie record", "Robuste"],
+      "cons": ["Lourde", "Chère"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/kora-trail-x",
+        "priceMinor": 27900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 9.0,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 10
+      }
+    ]
+  }
+}

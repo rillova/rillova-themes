@@ -2,12 +2,13 @@
 import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
 import { format } from '../i18n'
-import { formatNumber, formatPrice, pick } from '../lib/locale'
+import { formatPrice, formatQuantity, pick } from '../lib/locale'
 import { lowestPrice } from '../lib/site'
 
 /**
- * Filtres et tri d'une page catégorie, en amélioration progressive : le formulaire est masqué tant
- * que le script n'est pas chargé, et la liste reste complète sans JavaScript. Les valeurs proposées
+ * Filtres et tri d'une page catégorie, en amélioration progressive : le formulaire n'est affiché
+ * qu'avec JavaScript (classe rl-js posée avant le premier rendu, donc sans décalage), et la liste
+ * reste complète sans lui. Les valeurs proposées
  * sont celles des produits réellement listés (jamais de filtre qui ne donne rien).
  */
 type Props = { ctx: PageContext; products: Product[]; filters: string[]; listId: string }
@@ -50,7 +51,7 @@ const controls: Control[] = filters.flatMap((key): Control[] => {
         ]
       : []
   }
-  const unit = first.type === 'number' && first.unit ? ` ${first.unit}` : ''
+  const unit = first.type === 'number' ? first.unit : undefined
   const higher = first.type === 'number' ? first.higherIsBetter !== false : true
   const values = [...new Set(attributes.map((a) => (a.type === 'number' ? a.value : 0)))].sort(
     (a, b) => a - b,
@@ -65,7 +66,7 @@ const controls: Control[] = filters.flatMap((key): Control[] => {
       options: values.map((v) => ({
         value: String(v),
         label: format(higher ? t.atLeast : t.atMost, {
-          value: `${formatNumber(v, locale)}${unit}`,
+          value: formatQuantity(v, unit, locale),
         }),
       })),
     },
@@ -77,7 +78,7 @@ const prices = [
 const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ?? 'EUR'
 ---
 
-<form class="rl-filters" data-rl-filters data-list={listId} hidden>
+<form class="rl-filters" data-rl-filters data-list={listId}>
   <fieldset>
     <legend>{t.filters}</legend>
     <div class="rl-filters__grid">
@@ -139,7 +140,6 @@ const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ??
     if (!list) continue
     const items = [...list.querySelectorAll<HTMLElement>(':scope > li')]
     const status = form.querySelector<HTMLElement>('.rl-filters__status')
-    form.hidden = false
 
     const apply = () => {
       const data = new FormData(form)

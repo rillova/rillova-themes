@@ -50,6 +50,9 @@
   /* Fond des cartes et fusion des photos (blanc des photos fondu dans le papier) : par palette. */
   --folio-card: #ffffff;
   --folio-blend: multiply;
+  --folio-footer-bg: #16130f;
+  --folio-footer-text: #f3eee6;
+  --folio-footer-muted: #bdb5a8;
 }
 
 body {
@@ -93,55 +96,79 @@ a {
   text-decoration-thickness: 1px;
 }
 
-/* ——— En-tête ——— */
+/* ——— En-tête : nom à gauche, onglets à droite ——— */
 .folio-header {
-  border-block-end: 1px solid var(--folio-rule);
+  position: relative;
   background: var(--rl-bg);
+  border-block-end: 1px solid var(--folio-rule);
+  box-shadow: 0 3px 0 -2px var(--folio-rule);
 }
 
-.folio-header__inner {
+.folio-masthead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--rl-space) * 1.5);
+  gap: 1rem 2.5rem;
   min-block-size: 4.75rem;
 }
 
 .folio-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  flex-shrink: 0;
   color: var(--rl-text);
   font-family: var(--rl-font-heading);
-  font-size: 1.85rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
   text-decoration: none;
 }
 
 .folio-nav ul {
   display: flex;
-  gap: 0.25rem 1.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 2.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .folio-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
   color: var(--rl-text);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
   text-decoration: none;
-  border-block-end: 2px solid transparent;
+  text-transform: uppercase;
 }
 
-.folio-nav a:hover {
-  border-block-end-color: var(--rl-text);
+.folio-nav a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.35rem;
+  block-size: 2px;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.folio-nav a:hover::after {
+  background: var(--rl-text);
 }
 
 .folio-nav a[aria-current='page'] {
-  border-block-end-color: var(--rl-primary);
   color: var(--rl-primary);
+}
+
+.folio-nav a[aria-current='page']::after {
+  background: var(--rl-primary);
 }
 
 .folio-menu {
@@ -149,13 +176,24 @@ a {
 }
 
 @media (max-width: 47.99rem) {
-  .folio-nav--desktop {
+  .folio-masthead {
+    min-block-size: 0;
+    padding-block: 0.9rem;
+  }
+
+  .folio-nav {
     display: none;
+  }
+
+  .folio-brand {
+    min-inline-size: 0;
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    overflow-wrap: anywhere;
   }
 
   .folio-menu {
     display: block;
-    position: relative;
+    flex-shrink: 0;
   }
 
   .folio-menu summary {
@@ -167,8 +205,11 @@ a {
     border: 1px solid var(--rl-border);
     border-radius: 999px;
     cursor: pointer;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
     list-style: none;
+    text-transform: uppercase;
   }
 
   .folio-menu summary::-webkit-details-marker {
@@ -202,20 +243,41 @@ a {
     inset-block-start: 5px;
   }
 
-  .folio-menu .folio-nav {
+  /* Panneau pleine largeur sous l'en-tête. */
+  .folio-menu__panel {
     position: absolute;
-    z-index: 5;
-    inset-inline-end: 0;
-    inset-block-start: calc(100% + 0.6rem);
-    min-inline-size: 15rem;
-    padding: 0.5rem 1.25rem;
-    border: 1px solid var(--folio-rule);
+    z-index: 10;
+    inset-inline: 0;
+    margin-block-start: 0.9rem;
+    padding: 0.5rem 1rem 1rem;
+    border-block: 1px solid var(--folio-rule);
     background: var(--rl-bg);
-    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+    box-shadow: 0 24px 40px -28px rgb(0 0 0 / 0.45);
   }
 
-  .folio-menu .folio-nav ul {
-    flex-direction: column;
+  .folio-menu__panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .folio-menu__panel a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.25rem;
+    border-block-end: 1px solid var(--folio-rule);
+    color: var(--rl-text);
+    font-family: var(--rl-font-heading);
+    font-size: 1.4rem;
+    text-decoration: none;
+  }
+
+  .folio-menu__panel li:last-child a {
+    border-block-end: 0;
+  }
+
+  .folio-menu__panel a[aria-current='page'] {
+    color: var(--rl-primary);
   }
 }
 
@@ -307,10 +369,13 @@ a {
 }
 
 .rl-toc li {
-  padding-block: 0.2rem;
+  padding-block: 0.1rem;
 }
 
+/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8). */
 .rl-toc a {
+  display: inline-block;
+  min-block-size: 1.5rem;
   color: var(--rl-text);
 }
 
@@ -321,6 +386,7 @@ a {
 }
 
 .folio-card {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   block-size: 100%;
@@ -355,7 +421,7 @@ a {
 .folio-card__label {
   margin: 0;
   color: var(--rl-accent);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -401,6 +467,23 @@ a {
 .folio-card__price {
   font-size: 1.35rem;
   font-weight: 650;
+  white-space: nowrap;
+}
+
+.folio-card__buy .rl-cta {
+  white-space: nowrap;
+}
+
+/* Carte étroite : prix au-dessus, bouton pleine largeur (identique pour toute la rangée). */
+@container (max-width: 18.5rem) {
+  .folio-card__buy {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .folio-card__buy .rl-cta {
+    justify-content: center;
+  }
 }
 
 /* ——— Boutons d'achat ——— */
@@ -461,7 +544,7 @@ a {
   border-block-end: 2px solid var(--rl-text);
   background: none;
   color: var(--rl-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -474,6 +557,7 @@ a {
 }
 
 .rl-table tbody th {
+  white-space: nowrap;
   font-family: var(--rl-font-heading);
   font-size: 1.2rem;
   font-weight: 500;
@@ -706,6 +790,10 @@ a {
   line-height: 1.4;
 }
 
+.rl-verdict .rl-verdict-sep {
+  display: none;
+}
+
 .rl-verdict strong {
   display: block;
   margin-block-end: 0.35rem;
@@ -778,6 +866,14 @@ a {
   font-size: 1.3rem;
 }
 
+/* Raison d'une alternative : note en italique sous la carte. */
+.rl-alternative > p {
+  font-family: var(--rl-font-heading);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
 /* ——— Test produit ——— */
 .rl-review-hero {
   padding: 2rem;
@@ -831,38 +927,228 @@ a {
   text-decoration: underline;
 }
 
+/* Filtres : bandeau entre deux filets, intitulé en étiquette. */
 .rl-filters fieldset {
-  border-color: var(--folio-rule);
-  border-radius: var(--rl-radius);
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 1.25rem 0 1.5rem;
+  border: 0;
+  border-block: 1px solid var(--folio-rule);
+  border-radius: 0;
+}
+
+/* Sortie du filet (float) : la légende devient une étiquette au-dessus des champs. */
+.rl-filters legend {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: 0.25rem;
+  padding: 0;
+  color: var(--rl-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.rl-filters__grid {
+  gap: 1rem 1.5rem;
+}
+
+.rl-filters label {
+  color: var(--rl-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.rl-filters select {
+  min-inline-size: 10rem;
+  padding-inline: 0.85rem 0.6rem;
+  border-color: var(--rl-border);
+  border-radius: calc(var(--rl-radius) * 0.75);
+  background: var(--folio-card);
+  font-size: 0.95rem;
+}
+
+.rl-filters .rl-filters__check {
+  gap: 0.6rem;
+  color: var(--rl-text);
+  font-size: 0.95rem;
+}
+
+/* ——— Accueil selon le modèle ——— */
+.rl-teaser {
+  gap: 1rem;
+}
+
+.rl-teaser__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rl-teaser__text {
+  margin: 0;
+  color: var(--rl-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rl-teaser__media,
+.rl-spotlight__media {
+  background: var(--folio-stage);
+}
+
+.rl-teaser__image,
+.rl-spotlight__image,
+.rl-tier__image {
+  mix-blend-mode: var(--folio-blend);
+}
+
+.rl-teaser__kind,
+.rl-tier__label {
+  color: var(--rl-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+}
+
+.rl-teaser__title {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.rl-teaser--feature .rl-teaser__media {
+  aspect-ratio: 4 / 3;
+}
+
+.rl-teaser--feature .rl-teaser__title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.rl-teaser--feature .rl-teaser__text {
+  font-family: var(--rl-font-heading);
+  font-size: 1.2rem;
+}
+
+/* Note d'un test : pastille discrète, lisible d'un coup d'œil. */
+.rl-teaser__rating {
+  align-self: flex-start;
+  margin: 0.2rem 0 0;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--rl-border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.rl-spotlight {
+  padding-block: 1rem 2rem;
+  border-block-end: 1px solid var(--folio-rule);
+}
+
+.rl-spotlight__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rl-spotlight__body > * {
+  margin: 0;
+}
+
+.rl-spotlight__body h2 {
+  margin: -0.75rem 0 0;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1.02;
+}
+
+.rl-tier {
+  border: 0;
+  border-block-start: 2px solid var(--rl-text);
+  border-radius: 0;
+  padding: 1.5rem 0 0;
+}
+
+.rl-tier__price {
+  font-weight: 500;
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+}
+
+.rl-tier__image {
+  background: var(--folio-stage);
 }
 
 /* ——— Pied de page ——— */
 .folio-footer {
   margin-block-start: 6rem;
-  padding-block: 3.5rem 2rem;
-  background: var(--rl-text);
-  color: color-mix(in oklab, var(--rl-bg) 82%, var(--rl-text));
+  padding-block: 4.5rem 2.5rem;
+  background: var(--folio-footer-bg);
+  color: var(--folio-footer-muted);
   font-size: 0.92rem;
 }
 
 .folio-footer a {
-  color: var(--rl-bg);
+  color: var(--folio-footer-text);
+  text-decoration: none;
 }
 
-.folio-footer__inner {
+.folio-footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.folio-footer :focus-visible {
+  outline-color: var(--folio-footer-text);
+}
+
+.folio-footer__top {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: 3rem 4rem;
+  padding-block-end: 3.5rem;
+}
+
+.folio-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-inline-size: 24rem;
 }
 
 .folio-footer__name {
-  margin-block-start: 0;
-  color: var(--rl-bg);
   font-family: var(--rl-font-heading);
-  font-size: 1.75rem;
+  font-size: 2.4rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
-.folio-footer__links {
+.folio-footer__tagline {
+  margin: 0;
+  font-family: var(--rl-font-heading);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.folio-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 2rem;
+}
+
+.folio-footer__heading {
+  margin: 0 0 1rem;
+  color: var(--folio-footer-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.folio-footer__column ul {
   display: grid;
   gap: 0.15rem;
   margin: 0;
@@ -870,22 +1156,43 @@ a {
   list-style: none;
 }
 
-.folio-footer__links a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
+.folio-footer__column a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  font-size: 1rem;
 }
 
-.folio-footer__copy {
-  margin-block-start: 2.5rem;
+.folio-footer__bottom {
+  display: grid;
+  /* Même grille que la rangée du haut : le texte s'aligne sur les colonnes de liens. */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: 1.5rem 4rem;
+  padding-block-start: 1.75rem;
+  align-items: start;
+  border-block-start: 1px solid
+    color-mix(in oklab, var(--folio-footer-muted) 35%, var(--folio-footer-bg));
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
 
-.folio-footer :focus-visible {
-  outline-color: var(--rl-bg);
+.folio-footer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.folio-footer__disclosure p {
+  margin: 0 0 0.4rem;
 }
 
 @media (max-width: 47.99rem) {
-  .folio-footer__inner {
+  .folio-footer__top,
+  .folio-footer__bottom {
     grid-template-columns: 1fr;
+  }
+
+  .folio-footer__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

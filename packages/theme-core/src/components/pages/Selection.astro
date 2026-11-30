@@ -141,7 +141,8 @@ const sections = [
         <RichContent ctx={ctx} blocks={item.review} />
         <ProsCons ctx={ctx} product={item.data} />
         <p class="rl-verdict">
-          <strong>{t.verdict} : </strong>
+          <strong class="rl-verdict-label">{t.verdict}</strong>
+          <span class="rl-verdict-sep"> : </span>
           <Inline text={item.verdict} />
         </p>
         <OfferButtons ctx={ctx} product={item.data} />

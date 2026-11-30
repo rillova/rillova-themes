@@ -1,0 +1,57 @@
+{
+  "contractVersion": 1,
+  "name": "Compare Run",
+  "domain": "https://demo.rillova.com",
+  "locales": {
+    "default": "fr-FR",
+    "others": []
+  },
+  "model": "comparator",
+  "theme": {
+    "id": "folio",
+    "preset": "encre",
+    "settings": {}
+  },
+  "navigation": {
+    "fr-FR": [
+      {
+        "label": "Montres",
+        "page": "montres-running"
+      },
+      {
+        "label": "Comparatifs",
+        "page": "velox-vs-nordik"
+      },
+      {
+        "label": "Guide d'achat",
+        "page": "choisir-sa-montre"
+      }
+    ]
+  },
+  "programs": [
+    {
+      "id": "boutique-demo",
+      "name": "Boutique Démo",
+      "allowsImageCopy": false,
+      "allowsMerchantRatings": false,
+      "disclosure": {
+        "fr": "En tant que partenaire de Boutique Démo, nous percevons une commission sur les achats éligibles."
+      }
+    }
+  ],
+  "analytics": {},
+  "affiliateDisclosure": {
+    "footer": true,
+    "topOfPage": false
+  },
+  "authors": ["camille-durand"],
+  "legal": {
+    "publisher": "Démo SAS",
+    "address": "1 rue de l'Exemple, 75000 Paris",
+    "contact": "contact@demo.rillova.com",
+    "director": "Camille Durand",
+    "host": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis"
+  },
+  "social": [],
+  "pricesUpdatedAt": "2026-11-29"
+}

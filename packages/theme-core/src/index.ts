@@ -123,12 +123,13 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         injectRoute({ pattern: '/sitemap.xml', entrypoint: here('./routes/sitemap.xml.ts') })
         injectRoute({ pattern: '/llms.txt', entrypoint: here('./routes/llms.txt.ts') })
         injectRoute({ pattern: '/favicon.svg', entrypoint: here('./routes/favicon.svg.ts') })
+        injectRoute({ pattern: '/_rl/js.js', entrypoint: here('./routes/rl-js.ts') })
       },
       'astro:build:done': ({ dir, logger }) => {
         const inline = findInlineCode(fileURLToPath(dir))
         if (inline.length > 0) {
           throw new Error(
-            `Code en ligne interdit par la CSP (contrat §9) :\n- ${inline.join('\n- ')}`,
+            `Pages refusées (code en ligne interdit par la CSP, ou valeur mal rendue) :\n- ${inline.join('\n- ')}`,
           )
         }
         writeFileSync(new URL('_headers', dir), securityHeaders(loadSite(dataDir)))
@@ -158,6 +159,10 @@ export function findInlineCode(distDir: string): string[] {
     if (/<style\b/.test(html)) problems.push(`${file} : <style> en ligne`)
     if (/\sstyle="/.test(html)) problems.push(`${file} : attribut style=""`)
     if (/\son[a-z]+="/.test(html)) problems.push(`${file} : gestionnaire d'événement en ligne`)
+    // Valeur non textuelle rendue par erreur (objet, calcul impossible) : jamais publiée.
+    if (/\[object Object\]|>\s*NaN\b|\bNaN\s*</.test(html)) {
+      problems.push(`${file} : valeur mal rendue ([object Object] ou NaN)`)
+    }
   }
   return problems
 }
