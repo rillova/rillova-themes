@@ -9,7 +9,9 @@
 
 /*
  * Polices de secours aux dimensions de Newsreader et d'Inter (métriques Capsize) : le texte ne bouge
- * pas quand la vraie police arrive (CLS).
+ * pas quand la vraie police arrive (CLS). Une par famille de systèmes : macOS / Windows (Georgia,
+ * Times, Arial), Linux (Liberation, mêmes dimensions que Times et Arial), Android (Noto Serif,
+ * Roboto). Sans police locale reconnue, le navigateur passe à la suivante.
  */
 @font-face {
   font-family: 'Newsreader Fallback Georgia';
@@ -22,7 +24,9 @@
 
 @font-face {
   font-family: 'Newsreader Fallback Times';
-  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  src:
+    local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'),
+    local('LiberationSerif');
   ascent-override: 69.6835%;
   descent-override: 25.124%;
   line-gap-override: 0%;
@@ -30,19 +34,38 @@
 }
 
 @font-face {
+  font-family: 'Newsreader Fallback Noto';
+  src: local('Noto Serif'), local('Noto Serif Regular'), local('NotoSerif-Regular');
+  ascent-override: 82.5053%;
+  descent-override: 29.7468%;
+  line-gap-override: 0%;
+  size-adjust: 89.0852%;
+}
+
+@font-face {
   font-family: 'Inter Fallback';
-  src: local('Arial'), local('ArialMT');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
   ascent-override: 90.4365%;
   descent-override: 22.518%;
   line-gap-override: 0%;
   size-adjust: 107.1194%;
 }
 
+@font-face {
+  font-family: 'Inter Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 90.2384%;
+  descent-override: 22.4686%;
+  line-gap-override: 0%;
+  size-adjust: 107.3546%;
+}
+
 :root {
-  --rl-font-body: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --rl-font-body:
+    'Inter Variable', 'Inter Fallback', 'Inter Fallback Roboto', system-ui, sans-serif;
   --rl-font-heading:
-    'Newsreader Variable', 'Newsreader Fallback Georgia', 'Newsreader Fallback Times', Georgia,
-    serif;
+    'Newsreader Variable', 'Newsreader Fallback Georgia', 'Newsreader Fallback Times',
+    'Newsreader Fallback Noto', Georgia, serif;
   --rl-text-size: 1.0625rem;
   --folio-rule: color-mix(in oklab, var(--rl-border) 38%, var(--rl-bg));
   --folio-ink-soft: color-mix(in oklab, var(--rl-text) 78%, var(--rl-bg));
