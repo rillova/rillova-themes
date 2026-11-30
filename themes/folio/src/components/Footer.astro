@@ -1,0 +1,55 @@
+---
+import type { PageContext } from '@rillova/theme-core/lib/context'
+import { pick } from '@rillova/theme-core/lib/locale'
+
+/** Pied de page Folio, encre sur papier inversé : marque, mention d'affiliation, liens. */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, locale, language, fallback, t } = ctx
+const disclosures = site.config.programs
+  .map((program) => pick(program.disclosure, language, fallback))
+  .filter(Boolean)
+const legal = site.pages.filter((p) => p.page.type === 'legal' && p.page.locale === locale)
+const navigation = (site.config.navigation[locale] ?? []).flatMap((item) => {
+  const target = site.pages.find((p) => p.page.id === item.page && p.page.locale === locale)
+  return target ? [{ label: item.label, href: target.path }] : []
+})
+const year = new Date().getUTCFullYear()
+---
+
+<footer class="folio-footer">
+  <div class="rl-container folio-footer__inner">
+    <div class="folio-footer__about">
+      <p class="folio-footer__name">{site.config.name}</p>
+      <p>{t.affiliateDisclosure}</p>
+      {disclosures.map((text) => (
+        <p>{text}</p>
+      ))}
+    </div>
+    {navigation.length > 0 && (
+      <nav aria-label={t.siteLinks}>
+        <ul class="folio-footer__links">
+          {navigation.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    {legal.length > 0 && (
+      <nav aria-label={t.legalLinks}>
+        <ul class="folio-footer__links">
+          {legal.map((p) => (
+            <li>
+              <a href={p.path}>{p.page.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+  <p class="rl-container folio-footer__copy">
+    © {year} {site.config.legal.publisher}
+  </p>
+</footer>

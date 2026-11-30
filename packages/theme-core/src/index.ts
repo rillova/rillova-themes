@@ -1,8 +1,9 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { securityHeaders } from './lib/headers'
+import { readThemeFiles, resolveTokens, tokensCss } from './lib/settings'
 import { SiteDataError, loadSite } from './lib/site'
 
 /** Composants qu'un thème peut remplacer ; les autres viennent de theme-core (contrat §6). */
@@ -25,6 +26,9 @@ export type ThemeOptions = {
   components?: Partial<Record<ComponentName, string>>
   /** Feuilles de style du thème, chargées après celles de theme-core. */
   styles?: string[]
+  /** Réglages (theme.settings.json) et manifeste (rillova.theme.json) du thème. */
+  settings?: string
+  manifest?: string
 }
 
 /**
@@ -60,12 +64,37 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
             options.components?.[name] ?? here(`./components/${name}.astro`),
           ]),
         )
+        // Réglages du site → fichier CSS généré (pas de style en ligne), contraste vérifié.
+        const generated: string[] = []
+        if (options.settings && options.manifest) {
+          const theme = readThemeFiles(options.settings, options.manifest)
+          const { tokens, problems } = resolveTokens(
+            theme.settings,
+            theme.manifest,
+            site.config.theme,
+          )
+          if (problems.length > 0) {
+            const error = new SiteDataError(problems.map((p) => `réglages du thème : ${p}`))
+            logger.error(error.message)
+            throw error
+          }
+          const dir = new URL('rillova/', config.cacheDir)
+          mkdirSync(dir, { recursive: true })
+          const file = new URL('settings.css', dir)
+          writeFileSync(file, tokensCss(tokens))
+          generated.push(fileURLToPath(file))
+        }
+
         const virtual: Record<string, string> = {
           'virtual:rillova/options': `export const dataDir = ${JSON.stringify(dataDir)}`,
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,
           ).join('\n'),
-          'virtual:rillova/styles': [here('./styles/base.css'), ...(options.styles ?? [])]
+          'virtual:rillova/styles': [
+            here('./styles/base.css'),
+            ...(options.styles ?? []),
+            ...generated,
+          ]
             .map((path) => `import ${JSON.stringify(path)}`)
             .join('\n'),
         }

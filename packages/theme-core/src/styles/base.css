@@ -180,6 +180,19 @@ main.rl-container:focus {
   color: var(--rl-text-muted);
 }
 
+.rl-kicker {
+  margin: 0;
+  color: var(--rl-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rl-avatar {
+  display: none;
+}
+
 .rl-byline {
   display: flex;
   flex-wrap: wrap;
@@ -214,7 +227,7 @@ main.rl-container:focus {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   background: var(--rl-accent);
-  color: #ffffff;
+  color: var(--rl-on-accent, #ffffff);
   font-size: 0.8rem;
   font-weight: 700;
 }

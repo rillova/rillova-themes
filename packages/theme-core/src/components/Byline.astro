@@ -11,7 +11,17 @@ const author = page.author ? site.authors.get(page.author) : undefined
 ---
 
 <p class="rl-byline">
-  {author && <span>{format(t.by, { name: author.name })}</span>}
+  {author && (
+    <span class="rl-avatar" aria-hidden="true">
+      {author.name
+        .split(/\s+/)
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()}
+    </span>
+  )}
+  {author && <span class="rl-byline__author">{format(t.by, { name: author.name })}</span>}
   <span>
     {format(t.updatedOn, { date: '' })}
     <time datetime={page.updatedAt}>{formatDate(page.updatedAt, locale)}</time>

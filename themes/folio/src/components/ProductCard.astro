@@ -1,0 +1,60 @@
+---
+import type { PageContext } from '@rillova/theme-core/lib/context'
+import type { Product } from '@rillova/theme-core/schemas'
+import ProductImage from '@rillova/theme-core/components/ProductImage.astro'
+import { format } from '@rillova/theme-core/i18n'
+import { formatNumber, formatPrice } from '@rillova/theme-core/lib/locale'
+import { lowestPrice, productName } from '@rillova/theme-core/lib/site'
+
+/**
+ * Carte produit Folio : scène d'image sur fond papier, intitulé en petites capitales, nom en serif,
+ * note, prix du marché et bouton d'achat arrondi (lien affilié direct, nom du produit annoncé).
+ */
+type Props = { ctx: PageContext; product: Product; badge?: string; href?: string }
+const { ctx, product, badge, href } = Astro.props
+const { language, fallback, market, locale, t } = ctx
+const name = productName(product, language, fallback)
+const price = lowestPrice(product, market)
+const best = [...(product.offers[market] ?? [])].sort(
+  (a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity),
+)[0]
+const rating = product.rating?.overall
+---
+
+<article class="folio-card">
+  <div class="folio-card__stage">
+    <ProductImage
+      product={product}
+      language={language}
+      fallback={fallback}
+      class="folio-card__image"
+    />
+  </div>
+  <div class="folio-card__body">
+    {badge && <p class="folio-card__label">{badge}</p>}
+    <h3 class="folio-card__title">{href ? <a href={href}>{name}</a> : name}</h3>
+    {rating !== undefined && (
+      <p class="folio-card__rating">
+        <span aria-hidden="true">
+          {formatNumber(rating, locale)}
+          <span class="folio-card__out">/10</span>
+        </span>
+        <span class="rl-sr">{format(t.ratingOutOf, { score: formatNumber(rating, locale) })}</span>
+      </p>
+    )}
+    <div class="folio-card__buy">
+      {price !== null && best && (
+        <span class="folio-card__price">{formatPrice(price, best.currency, locale)}</span>
+      )}
+      {best && (
+        <a class="rl-cta" href={best.url} rel="sponsored noopener" target="_blank">
+          {t.seeOfferShort}
+          <span class="rl-sr">
+            {' '}
+            {format(t.offerAt, { merchant: best.merchant })} ({name}) {t.newTab}
+          </span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

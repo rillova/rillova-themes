@@ -1,0 +1,57 @@
+---
+import type { PageContext } from '@rillova/theme-core/lib/context'
+
+/**
+ * En-tête Folio : nom du site en serif, navigation sobre. Sur mobile, menu dépliant sans JavaScript
+ * (<details>) ; une seule navigation est visible à la fois (l'autre est en display: none).
+ */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, locale, t } = ctx
+const home = site.pages.find((p) => p.page.type === 'home' && p.page.locale === locale)
+const items = (site.config.navigation[locale] ?? []).flatMap((item) => {
+  const target = site.pages.find((p) => p.page.id === item.page && p.page.locale === locale)
+  return target ? [{ label: item.label, href: target.path }] : []
+})
+const current = Astro.url.pathname
+---
+
+<header class="folio-header">
+  <div class="rl-container folio-header__inner">
+    <a class="folio-brand" href={home?.path ?? '/'}>
+      {site.config.name}
+    </a>
+    {items.length > 0 && (
+      <>
+        <nav class="folio-nav folio-nav--desktop" aria-label={t.mainNav}>
+          <ul>
+            {items.map((item) => (
+              <li>
+                <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <details class="folio-menu">
+          <summary>
+            <span class="folio-menu__icon" aria-hidden="true" />
+            Menu
+          </summary>
+          <nav class="folio-nav" aria-label={t.mainNav}>
+            <ul>
+              {items.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      </>
+    )}
+  </div>
+</header>

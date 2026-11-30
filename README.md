@@ -8,7 +8,8 @@ Dépôt **privé** ; seuls les paquets publiés sur npm sont visibles (licence p
 
 ```
 packages/theme-core/   contrat de données (schémas Zod), routes, SEO, i18n, composants par défaut
-themes/<thème>/        un thème = présentation uniquement (composants, styles, réglages)
+themes/<thème>/        un thème = présentation uniquement (composants, styles, réglages, palettes)
+                       folio : éditorial premium, esprit grand magazine (Encre, Bordeaux, Marine, Nuit)
 fixtures/              données de démonstration fictives : tous les types de pages et de blocs
 sites/demo/            site de démonstration : exactement ce que contient le dépôt d'un utilisateur
                        (astro.config.mjs d'une ligne + données), construit en CI
@@ -33,6 +34,12 @@ Publication : `src/index.ts` est compilé en `dist/index.js` (`npm run build`) ;
 modules qu'ils importent sont publiés en source, avec les JSON Schema du contrat (`dist/schemas`).
 Paquet vérifié par une installation depuis l'archive `npm pack` dans un projet vierge.
 `RILLOVA_SITE_URL` remplace le domaine du site au build (aperçus, tests).
+
+Réglages d'un thème : valeurs par défaut (`theme.settings.json`) → palette du manifeste
+(`rillova.theme.json`) → réglages de l'utilisateur (`site.config.json`). `theme-core` les écrit
+dans un fichier CSS généré (aucun style en ligne), calcule les textes posés sur les couleurs
+principale et d'accent, et **fait échouer le build** si un contraste est insuffisant (texte ≥ 4,5:1,
+contours ≥ 3:1) ou si une valeur sort de ce que le thème autorise.
 
 Références (dépôt `rillova/rillova`) : `docs/theme-contract.md` (contrat v1),
 `docs/theme-reference.md` (bonnes pratiques et sources), `docs/quality-playbook.md`.

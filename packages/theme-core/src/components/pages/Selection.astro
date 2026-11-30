@@ -8,13 +8,13 @@ import {
   ProsCons,
   RatingBox,
 } from 'virtual:rillova/components'
-import { format } from '../../i18n'
 import { anchor } from '../../lib/inline'
 import { productName } from '../../lib/site'
 import AuthorBox from '../AuthorBox.astro'
 import Breadcrumb from '../Breadcrumb.astro'
 import Byline from '../Byline.astro'
 import Inline from '../Inline.astro'
+import Kicker from '../Kicker.astro'
 import ProductImage from '../ProductImage.astro'
 import RichContent from '../RichContent.astro'
 
@@ -65,6 +65,7 @@ const sections = [
 <Breadcrumb ctx={ctx} trail={trail} />
 <article class="rl-article">
   <header class="rl-article__header">
+    <Kicker ctx={ctx} />
     <h1>{page.title}</h1>
     <Byline ctx={ctx} minutes={minutes} />
   </header>
@@ -120,7 +121,11 @@ const sections = [
     return (
       <section class="rl-item" aria-labelledby={anchor(name)}>
         <h2 id={anchor(name)}>
-          <span class="rl-rank">{format(t.rank, { rank: item.rank })}</span> {name}
+          <span class="rl-rank">
+            <span class="rl-rank__label">{t.rankLabel}</span>
+            <span class="rl-rank__number">{item.rank}</span>
+          </span>{' '}
+          {name}
         </h2>
         {item.badge && <p class="rl-badge">{item.badge}</p>}
         <div class="rl-item__media">

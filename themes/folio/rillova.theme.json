@@ -1,0 +1,118 @@
+{
+  "id": "folio",
+  "name": "Folio",
+  "version": "0.1.0",
+  "contractVersion": 1,
+  "pageTypes": [
+    "home",
+    "category",
+    "product",
+    "comparison",
+    "roundup",
+    "budget",
+    "guide",
+    "page",
+    "legal"
+  ],
+  "blocks": ["*"],
+  "variants": [
+    {
+      "id": "classic",
+      "label": {
+        "fr": "Classique",
+        "en": "Classic"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "encre",
+      "label": {
+        "fr": "Encre",
+        "en": "Ink"
+      },
+      "tokens": {
+        "--rl-primary": "#1f4d3a",
+        "--rl-accent": "#1f4d3a",
+        "--rl-bg": "#fbf8f3",
+        "--rl-surface": "#f1ece3",
+        "--rl-text": "#16130f",
+        "--rl-text-muted": "#5e574e",
+        "--rl-border": "#8c857b",
+        "--rl-cta-bg": "#16130f",
+        "--rl-cta-text": "#fbf8f3",
+        "--folio-card": "#ffffff",
+        "--folio-blend": "multiply"
+      }
+    },
+    {
+      "id": "bordeaux",
+      "label": {
+        "fr": "Bordeaux",
+        "en": "Burgundy"
+      },
+      "tokens": {
+        "--rl-primary": "#7a1f2b",
+        "--rl-accent": "#7a1f2b",
+        "--rl-bg": "#fbf7f4",
+        "--rl-surface": "#f3e9e4",
+        "--rl-text": "#1a1212",
+        "--rl-text-muted": "#5f5050",
+        "--rl-border": "#8f8079",
+        "--rl-cta-bg": "#1a1212",
+        "--rl-cta-text": "#fbf7f4",
+        "--folio-card": "#ffffff",
+        "--folio-blend": "multiply"
+      }
+    },
+    {
+      "id": "marine",
+      "label": {
+        "fr": "Marine",
+        "en": "Navy"
+      },
+      "tokens": {
+        "--rl-primary": "#1e3a5f",
+        "--rl-accent": "#1e3a5f",
+        "--rl-bg": "#f8f8f6",
+        "--rl-surface": "#ebeef2",
+        "--rl-text": "#101720",
+        "--rl-text-muted": "#4f5864",
+        "--rl-border": "#808894",
+        "--rl-cta-bg": "#1e3a5f",
+        "--rl-cta-text": "#ffffff",
+        "--folio-card": "#ffffff",
+        "--folio-blend": "multiply"
+      }
+    },
+    {
+      "id": "nuit",
+      "label": {
+        "fr": "Nuit",
+        "en": "Night"
+      },
+      "tokens": {
+        "--rl-primary": "#9fd3b8",
+        "--rl-accent": "#9fd3b8",
+        "--rl-bg": "#14120f",
+        "--rl-surface": "#211e1a",
+        "--rl-text": "#f3eee6",
+        "--rl-text-muted": "#c4bcb0",
+        "--rl-border": "#7d756a",
+        "--rl-cta-bg": "#f3eee6",
+        "--rl-cta-text": "#14120f",
+        "--folio-card": "#1c1a16",
+        "--folio-blend": "normal"
+      }
+    }
+  ],
+  "settings": "./theme.settings.json",
+  "rtl": true,
+  "contrastPairs": [
+    ["--rl-text", "--folio-card", 4.5],
+    ["--rl-text-muted", "--folio-card", 4.5],
+    ["--rl-accent", "--folio-card", 4.5],
+    ["--rl-text-muted", "--rl-surface", 4.5],
+    ["--rl-primary", "--rl-surface", 4.5]
+  ]
+}

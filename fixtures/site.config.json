@@ -8,10 +8,9 @@
   },
   "model": "budget",
   "theme": {
-    "id": "aurora",
-    "settings": {
-      "colors.primary": "#0f766e"
-    }
+    "id": "folio",
+    "preset": "encre",
+    "settings": {}
   },
   "navigation": {
     "fr-FR": [

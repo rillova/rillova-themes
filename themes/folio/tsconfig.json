@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "astro/client"] },
+  "include": ["src", "scripts", "../../packages/theme-core/src/virtual.d.ts"]
+}

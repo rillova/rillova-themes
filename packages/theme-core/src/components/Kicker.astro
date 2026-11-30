@@ -1,0 +1,21 @@
+---
+import type { PageContext } from '../lib/context'
+
+/** Surtitre : nature de la page et catégorie (« Sélection petit budget · Montres de running »). */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, page, language, fallback, t } = ctx
+const kind = page.type in t.kinds ? t.kinds[page.type as keyof typeof t.kinds] : undefined
+const categoryId =
+  'category' in page && typeof page.category === 'string'
+    ? page.category
+    : page.type === 'product'
+      ? site.products.get(page.product)?.category
+      : undefined
+const category = categoryId ? site.categories.get(categoryId) : undefined
+const categoryName =
+  category?.localizations[language]?.name ?? category?.localizations[fallback]?.name
+const parts = [kind, categoryName].filter(Boolean)
+---
+
+{parts.length > 0 && <p class="rl-kicker">{parts.join(' · ')}</p>}

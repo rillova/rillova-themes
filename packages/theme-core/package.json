@@ -9,7 +9,10 @@
       "types": "./src/index.ts",
       "default": "./dist/index.js"
     },
-    "./schemas": "./src/schemas/index.ts"
+    "./schemas": "./src/schemas/index.ts",
+    "./components/*": "./src/components/*",
+    "./lib/*": "./src/lib/*.ts",
+    "./i18n": "./src/i18n/index.ts"
   },
   "files": [
     "dist/index.js",

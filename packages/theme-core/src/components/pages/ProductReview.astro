@@ -7,6 +7,7 @@ import AuthorBox from '../AuthorBox.astro'
 import Breadcrumb from '../Breadcrumb.astro'
 import Byline from '../Byline.astro'
 import Inline from '../Inline.astro'
+import Kicker from '../Kicker.astro'
 import ProductImage from '../ProductImage.astro'
 import RichContent from '../RichContent.astro'
 import SpecsTable from '../SpecsTable.astro'
@@ -34,6 +35,7 @@ const alternatives = page.alternatives.flatMap((alternative) => {
 <Breadcrumb ctx={ctx} trail={trail} />
 <article class="rl-article">
   <header class="rl-article__header">
+    <Kicker ctx={ctx} />
     <h1>{page.title}</h1>
     <Byline ctx={ctx} minutes={minutes} />
   </header>
