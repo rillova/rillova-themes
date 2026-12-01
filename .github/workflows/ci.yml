@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [folio, labo]
+        theme: [folio, labo, cocon]
     env:
       DEMO_THEME: ${{ matrix.theme }}
     steps:

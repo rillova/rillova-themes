@@ -9,6 +9,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@rillova/theme-cocon": "*",
     "@rillova/theme-core": "*",
     "@rillova/theme-folio": "*",
     "@rillova/theme-labo": "*",

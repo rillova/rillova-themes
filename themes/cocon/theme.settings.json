@@ -1,0 +1,155 @@
+{
+  "groups": [
+    {
+      "id": "colors",
+      "label": {
+        "fr": "Couleurs",
+        "en": "Colors"
+      },
+      "settings": [
+        {
+          "id": "primary",
+          "type": "color",
+          "token": "--rl-primary",
+          "default": "#33513a",
+          "contrastWith": "--rl-bg",
+          "minContrast": 4.5
+        },
+        {
+          "id": "accent",
+          "type": "color",
+          "token": "--rl-accent",
+          "default": "#a84a22",
+          "contrastWith": "--rl-bg",
+          "minContrast": 4.5
+        },
+        {
+          "id": "background",
+          "type": "color",
+          "token": "--rl-bg",
+          "default": "#f4f1ec"
+        },
+        {
+          "id": "surface",
+          "type": "color",
+          "token": "--rl-surface",
+          "default": "#ebe6de"
+        },
+        {
+          "id": "text",
+          "type": "color",
+          "token": "--rl-text",
+          "default": "#1d1b19",
+          "contrastWith": "--rl-bg",
+          "minContrast": 4.5
+        },
+        {
+          "id": "textMuted",
+          "type": "color",
+          "token": "--rl-text-muted",
+          "default": "#55504a",
+          "contrastWith": "--rl-bg",
+          "minContrast": 4.5
+        },
+        {
+          "id": "border",
+          "type": "color",
+          "token": "--rl-border",
+          "default": "#8f887e",
+          "contrastWith": "--rl-bg",
+          "minContrast": 3
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "label": {
+        "fr": "Bouton d'achat",
+        "en": "Buy button"
+      },
+      "settings": [
+        {
+          "id": "background",
+          "type": "color",
+          "token": "--rl-cta-bg",
+          "default": "#a84a22"
+        },
+        {
+          "id": "text",
+          "type": "color",
+          "token": "--rl-cta-text",
+          "default": "#ffffff",
+          "contrastWith": "--rl-cta-bg",
+          "minContrast": 4.5
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "label": {
+        "fr": "Formes",
+        "en": "Shapes"
+      },
+      "settings": [
+        {
+          "id": "radius",
+          "type": "range",
+          "token": "--rl-radius",
+          "default": 24,
+          "min": 0,
+          "max": 32,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "label": {
+        "fr": "Mise en page",
+        "en": "Layout"
+      },
+      "settings": [
+        {
+          "id": "density",
+          "type": "select",
+          "token": "--rl-space",
+          "default": "normal",
+          "options": [
+            {
+              "value": "compact",
+              "css": "0.85rem"
+            },
+            {
+              "value": "normal",
+              "css": "1.1rem"
+            },
+            {
+              "value": "airy",
+              "css": "1.4rem"
+            }
+          ]
+        },
+        {
+          "id": "width",
+          "type": "select",
+          "token": "--rl-container",
+          "default": "normal",
+          "options": [
+            {
+              "value": "narrow",
+              "css": "66rem"
+            },
+            {
+              "value": "normal",
+              "css": "74rem"
+            },
+            {
+              "value": "wide",
+              "css": "82rem"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
