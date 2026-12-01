@@ -1,0 +1,1311 @@
+/*
+ * Labo : thème moderne orienté données. Geist pour le texte et les titres, Geist Mono pour les
+ * chiffres et les étiquettes ; fond clair, cartes arrondies à liseré fin, accent franc. Uniquement
+ * les jetons --rl-* et --labo-* (réglables, contrastes vérifiés au build) et des propriétés
+ * logiques (RTL).
+ */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/*
+ * Polices de secours aux dimensions de Geist et Geist Mono (métriques Capsize) : le texte ne bouge
+ * pas quand la vraie police arrive (CLS). macOS / Windows (Arial, Courier New), Linux (Liberation,
+ * mêmes dimensions), Android (Roboto).
+ */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  ascent-override: 95.9379%;
+  descent-override: 28.1609%;
+  line-gap-override: 0%;
+  size-adjust: 104.7553%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 95.7277%;
+  descent-override: 28.0992%;
+  line-gap-override: 0%;
+  size-adjust: 104.9853%;
+}
+
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src:
+    local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('LiberationMono');
+  ascent-override: 100.5164%;
+  descent-override: 29.5048%;
+  line-gap-override: 0%;
+  size-adjust: 99.9837%;
+}
+
+:root {
+  --rl-font-body:
+    'Geist Variable', 'Geist Fallback', 'Geist Fallback Roboto', system-ui, sans-serif;
+  --rl-font-heading: var(--rl-font-body);
+  --labo-font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
+  --rl-text-size: 1rem;
+  --labo-rule: color-mix(in oklab, var(--rl-border) 32%, var(--rl-bg));
+  --labo-ink-soft: color-mix(in oklab, var(--rl-text) 82%, var(--rl-bg));
+  --labo-stage: var(--rl-surface);
+  --labo-shadow:
+    0 1px 2px color-mix(in oklab, var(--rl-text) 5%, transparent),
+    0 18px 40px -26px color-mix(in oklab, var(--rl-text) 30%, transparent);
+  /* Par palette : fond des cartes, teinte des encadrés, fusion des photos, pied de page. */
+  --labo-card: #ffffff;
+  --labo-tint: #eef2ff;
+  --labo-blend: multiply;
+  --labo-footer-bg: #0b1220;
+  --labo-footer-text: #e8edf5;
+  --labo-footer-muted: #a3aebf;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'kern', 'liga';
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  margin-block: 0.35em 0;
+}
+
+h2 {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--rl-primary);
+  text-decoration-thickness: 1px;
+}
+
+/* ——— En-tête : marque à gauche, onglets en pastilles à droite ——— */
+.labo-header {
+  position: relative;
+  background: var(--rl-bg);
+  border-block-end: 1px solid var(--labo-rule);
+}
+
+.labo-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-block-size: 4.25rem;
+}
+
+.labo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+  flex-shrink: 0;
+  color: var(--rl-text);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+/* Pastille de marque : repère visuel de Labo, décoratif. */
+.labo-brand::before {
+  content: '';
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 0.22rem;
+  background: var(--rl-primary);
+}
+
+.labo-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  color: var(--labo-ink-soft);
+  font-size: 0.93rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.labo-nav a::after {
+  content: none;
+}
+
+.labo-nav a:hover::after {
+  content: none;
+}
+
+.labo-nav a:hover {
+  background: var(--rl-surface);
+  color: var(--rl-text);
+}
+
+/* Onglet actif : pastille teintée, couleur et graisse (jamais la couleur seule). */
+.labo-nav a[aria-current='page'] {
+  background: var(--labo-tint);
+  color: var(--rl-primary);
+  font-weight: 650;
+}
+
+.labo-menu {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .labo-masthead {
+    min-block-size: 0;
+    padding-block: 0.9rem;
+  }
+
+  .labo-nav {
+    display: none;
+  }
+
+  .labo-brand {
+    min-inline-size: 0;
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    overflow-wrap: anywhere;
+  }
+
+  .labo-menu {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .labo-menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--rl-border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .labo-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .labo-menu__icon,
+  .labo-menu__icon::before,
+  .labo-menu__icon::after {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1.5px;
+    background: currentColor;
+  }
+
+  .labo-menu__icon {
+    position: relative;
+  }
+
+  .labo-menu__icon::before,
+  .labo-menu__icon::after {
+    content: '';
+    position: absolute;
+  }
+
+  .labo-menu__icon::before {
+    inset-block-start: -5px;
+  }
+
+  .labo-menu__icon::after {
+    inset-block-start: 5px;
+  }
+
+  /* Panneau pleine largeur sous l'en-tête. */
+  .labo-menu__panel {
+    position: absolute;
+    z-index: 10;
+    inset-inline: 0;
+    margin-block-start: 0.9rem;
+    padding: 0.5rem 1rem 1rem;
+    border-block: 1px solid var(--labo-rule);
+    background: var(--rl-bg);
+    box-shadow: var(--labo-shadow);
+  }
+
+  .labo-menu__panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .labo-menu__panel a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.25rem;
+    border-block-end: 1px solid var(--labo-rule);
+    color: var(--rl-text);
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .labo-menu__panel li:last-child a {
+    border-block-end: 0;
+  }
+
+  .labo-menu__panel a[aria-current='page'] {
+    color: var(--rl-primary);
+    font-weight: 700;
+  }
+}
+
+/* ——— En-tête d'article ——— */
+.rl-breadcrumb ol {
+  font-size: 0.85rem;
+  color: var(--rl-text-muted);
+  margin-block-start: 2rem;
+}
+
+.rl-article {
+  max-inline-size: 52rem;
+}
+
+.rl-article__header {
+  padding-block: 2.5rem 2rem;
+}
+
+.rl-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.rl-byline {
+  align-items: center;
+  margin-block-start: 1.75rem;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.rl-avatar {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  background: var(--rl-primary);
+  color: var(--rl-on-primary);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.rl-byline__author {
+  color: var(--rl-text);
+  font-weight: 600;
+}
+
+/* ——— Encadrés éditoriaux ——— */
+.rl-summary {
+  margin-block: 0 2.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 0;
+  border-radius: var(--rl-radius);
+  background: var(--labo-tint);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--rl-text);
+}
+
+.rl-summary h2,
+.rl-toc h2,
+.rl-final h2,
+.rl-author h2,
+.rl-callout h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rl-primary);
+}
+
+.rl-toc {
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--labo-card);
+}
+
+.rl-toc ol {
+  columns: 2 16rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  font-size: 0.98rem;
+}
+
+.rl-toc li {
+  padding-block: 0.1rem;
+}
+
+/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8) ; en bloc pour que le numéro reste aligné
+   sur la première ligne d'un intitulé long. */
+.rl-toc a {
+  display: block;
+  min-block-size: 1.5rem;
+  color: var(--rl-text);
+}
+
+/* ——— Cartes produit ——— */
+.rl-grid {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: calc(var(--rl-space) * 1.6);
+}
+
+.labo-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--labo-card);
+  box-shadow: var(--labo-shadow);
+  overflow: hidden;
+}
+
+.labo-card__stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  background: var(--labo-stage);
+}
+
+.labo-card__image {
+  inline-size: 72%;
+  block-size: 82%;
+  object-fit: contain;
+  mix-blend-mode: var(--labo-blend);
+}
+
+.labo-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.4rem 1.4rem 1.5rem;
+}
+
+.labo-card__label {
+  margin: 0;
+  color: var(--rl-accent);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.labo-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.labo-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.labo-card__title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.labo-card__rating {
+  margin: 0;
+  font-family: var(--labo-font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.labo-card__out {
+  color: var(--rl-text-muted);
+  font-size: 0.85em;
+}
+
+.labo-card__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: auto;
+  padding-block-start: 1rem;
+}
+
+.labo-card__price {
+  font-family: var(--labo-font-mono);
+  font-size: 1.2rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.labo-card__buy .rl-cta {
+  white-space: nowrap;
+}
+
+/* Carte étroite : prix au-dessus, bouton pleine largeur (identique pour toute la rangée). */
+@container (max-width: 18.5rem) {
+  .labo-card__buy {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .labo-card__buy .rl-cta {
+    justify-content: center;
+  }
+}
+
+/* ——— Boutons d'achat ——— */
+.rl-cta {
+  min-block-size: 2.9rem;
+  padding: 0 1.35rem;
+  border-radius: calc(var(--rl-radius) * 0.75);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.rl-cta:hover {
+  background: color-mix(in oklab, var(--rl-cta-bg) 85%, var(--rl-text));
+}
+
+.rl-cta--secondary {
+  border: 1px solid var(--rl-border);
+  background: var(--labo-card);
+  color: var(--rl-text);
+}
+
+.rl-cta--secondary:hover {
+  background: var(--rl-surface);
+}
+
+.rl-offers {
+  gap: 0.85rem;
+}
+
+.rl-offer__meta {
+  color: var(--rl-text-muted);
+}
+
+.rl-price {
+  color: var(--rl-text);
+  font-family: var(--labo-font-mono);
+  font-size: 1.1rem;
+}
+
+/* ——— Tableau comparatif ——— */
+.rl-table-scroll {
+  margin-block: 1.5rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+}
+
+.rl-table {
+  font-size: 0.95rem;
+}
+
+.rl-table caption {
+  padding: 1rem 1rem 0.75rem;
+  color: var(--rl-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.rl-table thead th {
+  border-block-end: 1px solid var(--labo-rule);
+  background: var(--rl-surface);
+  color: var(--rl-text-muted);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rl-table th,
+.rl-table td {
+  padding: 0.95rem 1rem;
+  border-block-end-color: var(--labo-rule);
+}
+
+.rl-table tbody th {
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.rl-best {
+  color: var(--rl-accent);
+}
+
+.rl-best__label {
+  color: var(--rl-accent);
+}
+
+/* ——— Produits d'une sélection ——— */
+.rl-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-block-start: 3.5rem;
+  padding-block-start: 3rem;
+  border-block-start: 1px solid var(--labo-rule);
+}
+
+.rl-item h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  margin: 0;
+  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  line-height: 1.1;
+}
+
+.rl-rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: calc(var(--rl-radius) * 0.6);
+  background: var(--labo-tint);
+  color: var(--rl-primary);
+  font-family: var(--labo-font-mono);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.rl-rank__label {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rl-rank__number {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rl-badge {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--rl-surface);
+  color: var(--rl-accent);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rl-item__media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2rem;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid var(--labo-rule);
+  background: var(--labo-stage);
+  border-radius: var(--rl-radius);
+}
+
+.rl-item__image,
+.rl-review-hero__image {
+  inline-size: 100%;
+  max-inline-size: 22rem;
+  margin-inline: auto;
+  mix-blend-mode: var(--labo-blend);
+}
+
+/*
+ * Grand écran : fiche produit en deux colonnes. L'image (et la note) à gauche,
+ * collée pendant la lecture ; titre, test, points forts, verdict et offres à droite.
+ */
+.rl-article:has(.rl-item) {
+  max-inline-size: none;
+}
+
+.rl-article:has(.rl-item) > :not(.rl-item) {
+  max-inline-size: 52rem;
+}
+
+@media (min-width: 64rem) {
+  /* Pas d'intervalle vertical : les rangées vides créées par la colonne image restent à 0. */
+  .rl-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 3.5rem;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .rl-item > * {
+    grid-column: 2;
+    margin-block: 0 1.1rem;
+  }
+
+  .rl-item > .rl-item__media {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    position: sticky;
+    inset-block-start: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 2rem;
+  }
+}
+
+/*
+ * Grand écran : le sommaire (le même élément, jamais dupliqué) passe dans une colonne de droite et
+ * reste visible pendant la lecture. CSS seul : aucun script, aucun décalage. Les rangées vides
+ * créées par la colonne du sommaire restent à 0 (pas d'intervalle vertical, espacements portés par
+ * les marges de chaque bloc).
+ */
+@media (min-width: 75rem) {
+  .rl-article:has(> .rl-toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 52rem) 15rem;
+    justify-content: space-between;
+    column-gap: 3rem;
+    row-gap: 0;
+    align-items: start;
+    max-inline-size: none;
+  }
+
+  /* Colonne de lecture pleine largeur ; marge basse retirée car, en grille, les marges ne
+     fusionnent plus : la marge haute du bloc suivant garde seule l'espacement d'origine. */
+  .rl-article:has(> .rl-toc) > * {
+    grid-column: 1;
+    max-inline-size: none;
+    margin-block-end: 0;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc {
+    grid-column: 2;
+    grid-row: 1 / span 60;
+    position: sticky;
+    inset-block-start: 2rem;
+    max-block-size: calc(100vh - 4rem);
+    margin: 0;
+    padding: 1.25rem 1.25rem 1rem;
+    box-shadow: var(--labo-shadow);
+    overflow-y: auto;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc ol {
+    columns: auto;
+    padding-inline-start: 1.4rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li {
+    padding-block: 0.3rem;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li::marker {
+    color: var(--rl-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc a {
+    text-decoration: none;
+  }
+
+  /* Section en cours : graisse et couleur du thème, numéro compris (jamais la couleur seule). */
+  .rl-article:has(> .rl-toc) > .rl-toc a[aria-current='location'] {
+    color: var(--rl-primary);
+    font-weight: 600;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li:has(> a[aria-current='location'])::marker {
+    color: var(--rl-primary);
+    font-weight: 600;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc a:hover {
+    color: var(--rl-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* ——— Note ——— */
+.rl-rating {
+  display: grid;
+  gap: 1rem;
+}
+
+.rl-rating__overall {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  font-family: var(--labo-font-mono);
+  color: var(--rl-text-muted);
+}
+
+.rl-rating__score {
+  font-family: var(--rl-font-heading);
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--rl-text);
+}
+
+.rl-rating__criteria {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.rl-rating__criteria div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rl-rating__criteria dt {
+  color: var(--labo-ink-soft);
+}
+
+.rl-rating__criteria dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.rl-rating__criteria meter {
+  inline-size: 100%;
+  block-size: 6px;
+  appearance: none;
+  border: 0;
+  background: var(--labo-rule);
+}
+
+.rl-rating__criteria meter::-webkit-meter-bar {
+  background: var(--labo-rule);
+  border: 0;
+  border-radius: 999px;
+  block-size: 6px;
+}
+
+.rl-rating__criteria meter::-webkit-meter-optimum-value,
+.rl-rating__criteria meter::-webkit-meter-suboptimum-value {
+  background: var(--rl-primary);
+  border-radius: 999px;
+}
+
+.rl-rating__criteria meter::-moz-meter-bar {
+  background: var(--rl-primary);
+}
+
+/* ——— Points forts / faibles, verdict ——— */
+.rl-proscons {
+  gap: 2rem;
+  padding-block: 0.5rem;
+}
+
+.rl-proscons h3 {
+  margin-block: 0 0.6rem;
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rl-proscons__col--pros h3 {
+  color: var(--rl-accent);
+}
+
+.rl-proscons__col--cons h3 {
+  color: var(--rl-text-muted);
+}
+
+.rl-proscons ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.rl-verdict {
+  margin-block: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-inline-start: 3px solid var(--rl-primary);
+  border-radius: calc(var(--rl-radius) * 0.6);
+  background: var(--labo-tint);
+  font-size: 1.05rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.rl-verdict .rl-verdict-sep {
+  display: none;
+}
+
+.rl-verdict strong {
+  display: block;
+  margin-block-end: 0.3rem;
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rl-primary);
+}
+
+.rl-final {
+  margin-block: 4rem 2rem;
+  padding: 2rem 2.25rem;
+  border: 0;
+  border-radius: var(--rl-radius);
+  background: var(--labo-tint);
+}
+
+.rl-final p {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+/* ——— Sections de fin, encadrés, FAQ ——— */
+.rl-usecase {
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--labo-rule);
+}
+
+.rl-usecase h3 {
+  margin-block: 0 0.35rem;
+}
+
+.rl-faq details {
+  padding-block: 1rem;
+  border-block-end-color: var(--labo-rule);
+}
+
+.rl-faq summary {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.rl-callout {
+  padding: 1.5rem 1.75rem;
+  border: 0;
+  border-radius: var(--rl-radius);
+  background: var(--rl-surface);
+}
+
+.rl-author {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 3rem 0;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--labo-card);
+}
+
+.rl-author__name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+/* Raison d'une alternative : note sous la carte. */
+.rl-alternative > p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ——— Test produit ——— */
+.rl-review-hero {
+  padding: 2rem;
+  border: 1px solid var(--labo-rule);
+  background: var(--labo-stage);
+  border-radius: var(--rl-radius);
+}
+
+.rl-lead {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--labo-ink-soft);
+}
+
+.rl-specs dl div {
+  border-block-end-color: var(--labo-rule);
+}
+
+/* ——— Accueil, catégories, cartes de page ——— */
+.rl-hero {
+  max-inline-size: 56rem;
+  padding-block: clamp(3rem, 8vw, 6rem) 2rem;
+}
+
+.rl-hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+.rl-hero .rl-lead {
+  font-size: 1.3rem;
+}
+
+.rl-pagecard {
+  padding: 1.5rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--labo-card);
+  box-shadow: var(--labo-shadow);
+}
+
+.rl-pagecard h3 {
+  font-size: 1.2rem;
+}
+
+.rl-pagecard h3 a {
+  color: var(--rl-text);
+  text-decoration: none;
+}
+
+.rl-pagecard h3 a:hover {
+  text-decoration: underline;
+}
+
+/* Filtres : carte à liseré, intitulé en étiquette. */
+.rl-filters fieldset {
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--rl-surface);
+}
+
+/* Sortie du cadre (float) : la légende devient une étiquette au-dessus des champs. */
+.rl-filters legend {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: 0.25rem;
+  padding: 0;
+  color: var(--rl-primary);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rl-filters__grid {
+  gap: 1rem 1.5rem;
+}
+
+.rl-filters label {
+  color: var(--rl-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.rl-filters select {
+  min-inline-size: 10rem;
+  padding-inline: 0.85rem 0.6rem;
+  border-color: var(--rl-border);
+  border-radius: calc(var(--rl-radius) * 0.75);
+  background: var(--labo-card);
+  font-size: 0.95rem;
+}
+
+.rl-filters .rl-filters__check {
+  gap: 0.6rem;
+  color: var(--rl-text);
+  font-size: 0.95rem;
+}
+
+/* ——— Accueil selon le modèle ——— */
+.rl-teaser {
+  gap: 1rem;
+}
+
+.rl-teaser__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rl-teaser__text {
+  margin: 0;
+  color: var(--rl-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rl-teaser__media,
+.rl-spotlight__media {
+  border: 1px solid var(--labo-rule);
+  background: var(--labo-stage);
+}
+
+.rl-teaser__image,
+.rl-spotlight__image,
+.rl-tier__image {
+  mix-blend-mode: var(--labo-blend);
+}
+
+.rl-teaser__kind,
+.rl-tier__label {
+  color: var(--rl-accent);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.rl-teaser__title {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.rl-teaser--feature .rl-teaser__media {
+  aspect-ratio: 4 / 3;
+}
+
+.rl-teaser--feature .rl-teaser__title {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.rl-teaser--feature .rl-teaser__text {
+  font-size: 1.1rem;
+}
+
+/* Note d'un test : pastille discrète, lisible d'un coup d'œil. */
+.rl-teaser__rating {
+  align-self: flex-start;
+  margin: 0.2rem 0 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--labo-tint);
+  color: var(--rl-primary);
+  font-family: var(--labo-font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rl-spotlight {
+  padding-block: 1rem 2rem;
+  border-block-end: 1px solid var(--labo-rule);
+}
+
+.rl-spotlight__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rl-spotlight__body > * {
+  margin: 0;
+}
+
+.rl-spotlight__body h2 {
+  margin: -0.75rem 0 0;
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  line-height: 1.05;
+}
+
+.rl-tier {
+  padding: 1.5rem;
+  border: 1px solid var(--labo-rule);
+  border-radius: var(--rl-radius);
+  background: var(--labo-card);
+  box-shadow: var(--labo-shadow);
+}
+
+.rl-tier__price {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.rl-tier__image {
+  background: var(--labo-stage);
+}
+
+/* ——— Pied de page ——— */
+.labo-footer {
+  margin-block-start: 6rem;
+  padding-block: 4.5rem 2.5rem;
+  background: var(--labo-footer-bg);
+  color: var(--labo-footer-muted);
+  font-size: 0.92rem;
+}
+
+.labo-footer a {
+  color: var(--labo-footer-text);
+  text-decoration: none;
+}
+
+.labo-footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.labo-footer :focus-visible {
+  outline-color: var(--labo-footer-text);
+}
+
+.labo-footer__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: 3rem 4rem;
+  padding-block-end: 3.5rem;
+}
+
+.labo-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-inline-size: 24rem;
+}
+
+.labo-footer__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.labo-footer__tagline {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.labo-footer__name::before {
+  content: '';
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 0.22rem;
+  background: var(--labo-footer-text);
+}
+
+.labo-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 2rem;
+}
+
+.labo-footer__heading {
+  margin: 0 0 1rem;
+  color: var(--labo-footer-muted);
+  font-family: var(--labo-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.labo-footer__column ul {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labo-footer__column a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  font-size: 1rem;
+}
+
+.labo-footer__bottom {
+  display: grid;
+  /* Même grille que la rangée du haut : le texte s'aligne sur les colonnes de liens. */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: 1.5rem 4rem;
+  padding-block-start: 1.75rem;
+  align-items: start;
+  border-block-start: 1px solid
+    color-mix(in oklab, var(--labo-footer-muted) 35%, var(--labo-footer-bg));
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.labo-footer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.labo-footer__disclosure p {
+  margin: 0 0 0.4rem;
+}
+
+@media (max-width: 47.99rem) {
+  .labo-footer__top,
+  .labo-footer__bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .labo-footer__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

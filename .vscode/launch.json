@@ -9,7 +9,7 @@
       "request": "launch",
       "name": "Site de démonstration (Astro)",
       "cwd": "${workspaceFolder}",
-      "command": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && DEMO_MODEL=${input:model} npm run dev -w rillova-demo-site -- --port 4400 --open"
+      "command": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && DEMO_THEME=${input:theme} DEMO_MODEL=${input:model} npm run dev -w rillova-demo-site -- --port 4400 --open"
     },
     {
       "type": "node-terminal",
@@ -23,10 +23,17 @@
       "request": "launch",
       "name": "Lighthouse (tous les types de pages)",
       "cwd": "${workspaceFolder}",
-      "command": "npm run lighthouse"
+      "command": "DEMO_THEME=${input:theme} npm run lighthouse"
     }
   ],
   "inputs": [
+    {
+      "id": "theme",
+      "type": "pickString",
+      "description": "Thème",
+      "options": ["folio", "labo"],
+      "default": "folio"
+    },
     {
       "id": "model",
       "type": "pickString",

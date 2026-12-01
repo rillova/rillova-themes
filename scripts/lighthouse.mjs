@@ -29,7 +29,9 @@ for (const [model, pages] of Object.entries(PAGES)) {
     RILLOVA_SITE_URL: 'http://localhost:4517',
     LH_PAGES: pages.join(','),
   }
-  console.log(`\n=== Lighthouse : modèle ${model} (${pages.length} pages) ===`)
+  console.log(
+    `\n=== Lighthouse : ${env.DEMO_THEME ?? 'folio'}, modèle ${model} (${pages.length} pages) ===`,
+  )
   execSync('npm run build -w rillova-demo-site', { env, stdio: 'inherit' })
   execSync('npx lhci autorun', { env, stdio: 'inherit' })
 }

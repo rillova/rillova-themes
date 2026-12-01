@@ -1,0 +1,140 @@
+{
+  "id": "labo",
+  "name": "Labo",
+  "version": "0.1.0",
+  "contractVersion": 1,
+  "pageTypes": [
+    "home",
+    "category",
+    "product",
+    "comparison",
+    "roundup",
+    "budget",
+    "guide",
+    "page",
+    "legal"
+  ],
+  "blocks": ["*"],
+  "variants": [
+    {
+      "id": "classic",
+      "label": {
+        "fr": "Classique",
+        "en": "Classic"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "cobalt",
+      "label": {
+        "fr": "Cobalt",
+        "en": "Cobalt"
+      },
+      "tokens": {
+        "--rl-primary": "#2148e0",
+        "--rl-accent": "#0b6e4a",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f4f6fa",
+        "--rl-text": "#0b1220",
+        "--rl-text-muted": "#526071",
+        "--rl-border": "#8a95a6",
+        "--rl-cta-bg": "#2148e0",
+        "--rl-cta-text": "#ffffff",
+        "--labo-card": "#ffffff",
+        "--labo-tint": "#eef2ff",
+        "--labo-blend": "multiply",
+        "--labo-footer-bg": "#0b1220",
+        "--labo-footer-text": "#e8edf5",
+        "--labo-footer-muted": "#a3aebf"
+      }
+    },
+    {
+      "id": "sarcelle",
+      "label": {
+        "fr": "Sarcelle",
+        "en": "Teal"
+      },
+      "tokens": {
+        "--rl-primary": "#0d6b6b",
+        "--rl-accent": "#9a4a12",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f2f6f6",
+        "--rl-text": "#0a1515",
+        "--rl-text-muted": "#4c5d5d",
+        "--rl-border": "#869393",
+        "--rl-cta-bg": "#0d6b6b",
+        "--rl-cta-text": "#ffffff",
+        "--labo-card": "#ffffff",
+        "--labo-tint": "#e9f5f4",
+        "--labo-blend": "multiply",
+        "--labo-footer-bg": "#0a1515",
+        "--labo-footer-text": "#e6efee",
+        "--labo-footer-muted": "#a2b3b2"
+      }
+    },
+    {
+      "id": "indigo",
+      "label": {
+        "fr": "Indigo",
+        "en": "Indigo"
+      },
+      "tokens": {
+        "--rl-primary": "#4c33c4",
+        "--rl-accent": "#0b6e4a",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f5f4fb",
+        "--rl-text": "#120e24",
+        "--rl-text-muted": "#56516d",
+        "--rl-border": "#8f8aa6",
+        "--rl-cta-bg": "#4c33c4",
+        "--rl-cta-text": "#ffffff",
+        "--labo-card": "#ffffff",
+        "--labo-tint": "#f0edff",
+        "--labo-blend": "multiply",
+        "--labo-footer-bg": "#120e24",
+        "--labo-footer-text": "#ebe8f6",
+        "--labo-footer-muted": "#aaa5c0"
+      }
+    },
+    {
+      "id": "minuit",
+      "label": {
+        "fr": "Minuit",
+        "en": "Midnight"
+      },
+      "tokens": {
+        "--rl-primary": "#86a4ff",
+        "--rl-accent": "#5fd3a3",
+        "--rl-bg": "#0b1220",
+        "--rl-surface": "#131c2e",
+        "--rl-text": "#e8edf5",
+        "--rl-text-muted": "#a3aebf",
+        "--rl-border": "#66738a",
+        "--rl-cta-bg": "#86a4ff",
+        "--rl-cta-text": "#0b1220",
+        "--labo-card": "#111a2b",
+        "--labo-tint": "#17223a",
+        "--labo-blend": "normal",
+        "--labo-footer-bg": "#060b15",
+        "--labo-footer-text": "#e8edf5",
+        "--labo-footer-muted": "#a3aebf"
+      }
+    }
+  ],
+  "settings": "./theme.settings.json",
+  "rtl": true,
+  "contrastPairs": [
+    ["--rl-text", "--labo-card", 4.5],
+    ["--rl-text-muted", "--labo-card", 4.5],
+    ["--rl-accent", "--labo-card", 4.5],
+    ["--rl-primary", "--labo-card", 4.5],
+    ["--rl-text-muted", "--rl-surface", 4.5],
+    ["--rl-primary", "--rl-surface", 4.5],
+    ["--rl-accent", "--rl-surface", 4.5],
+    ["--rl-text", "--labo-tint", 4.5],
+    ["--rl-primary", "--labo-tint", 4.5],
+    ["--labo-footer-text", "--labo-footer-bg", 4.5],
+    ["--labo-footer-muted", "--labo-footer-bg", 4.5]
+  ]
+}

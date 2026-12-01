@@ -29,9 +29,16 @@ jobs:
       - run: npm run build
 
   lighthouse:
-    name: Lighthouse (site de démonstration)
+    name: Lighthouse (${{ matrix.theme }})
     needs: checks
     runs-on: ubuntu-latest
+    # Un job par thème, en parallèle : chaque thème est audité sur les cinq modèles de site.
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [folio, labo]
+    env:
+      DEMO_THEME: ${{ matrix.theme }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -44,7 +51,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: lighthouse
+          name: lighthouse-${{ matrix.theme }}
           path: .lighthouseci
 
   secrets:

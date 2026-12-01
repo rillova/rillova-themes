@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from '../src/lib/contrast'
@@ -18,14 +19,35 @@ describe('contraste', () => {
   })
 })
 
-describe('réglages de Folio', () => {
-  it.each(['encre', 'bordeaux', 'marine', 'nuit', undefined])(
-    'la palette %s respecte tous les contrastes',
-    (preset) => {
-      expect(resolve(preset, {}).problems).toEqual([])
+/** Chaque palette de chaque thème du dépôt (et les valeurs par défaut) : une palette ajoutée est
+ * vérifiée sans toucher aux tests. */
+const THEMES = join(import.meta.dirname, '../../../themes')
+const palettes = readdirSync(THEMES).flatMap((id) => {
+  const dir = join(THEMES, id)
+  const manifest = JSON.parse(readFileSync(join(dir, 'rillova.theme.json'), 'utf8')) as {
+    presets?: { id: string }[]
+  }
+  return [...(manifest.presets ?? []).map((p) => p.id), undefined].map(
+    (preset) => [id, preset ?? '(défaut)', dir, preset] as const,
+  )
+})
+
+describe('palettes des thèmes', () => {
+  it.each(palettes)(
+    '%s, palette %s : tous les contrastes sont respectés',
+    (id, _l, dir, preset) => {
+      const files = readThemeFiles(
+        join(dir, 'theme.settings.json'),
+        join(dir, 'rillova.theme.json'),
+      )
+      expect(
+        resolveTokens(files.settings, files.manifest, { id, preset, settings: {} }).problems,
+      ).toEqual([])
     },
   )
+})
 
+describe('réglages de Folio', () => {
   it('applique la palette puis les réglages de l’utilisateur et calcule les textes posés dessus', () => {
     const { tokens } = resolve('nuit', { 'colors.primary': '#0e7490', 'shape.radius': 8 })
     expect(tokens['--rl-primary']).toBe('#0e7490')

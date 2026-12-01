@@ -32,7 +32,7 @@ module.exports = {
     },
     upload: {
       target: 'filesystem',
-      outputDir: `.lighthouseci/${process.env.DEMO_MODEL ?? 'budget'}`,
+      outputDir: `.lighthouseci/${process.env.DEMO_THEME ?? 'folio'}/${process.env.DEMO_MODEL ?? 'budget'}`,
     },
   },
 }

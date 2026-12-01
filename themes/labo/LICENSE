@@ -1,0 +1,12 @@
+Copyright (c) 2026 Rillova. Tous droits réservés.
+
+Les paquets publiés depuis ce dépôt (@rillova/theme-core et les thèmes @rillova/theme-*) sont
+visibles sur le registre npm afin que les sites générés par Rillova puissent être construits sans
+jeton d'accès. Cette visibilité ne confère aucun droit d'utilisation.
+
+Leur utilisation, copie, modification ou distribution est réservée aux sites créés et gérés au
+moyen de la plateforme Rillova, par ses utilisateurs, pendant la durée de leur abonnement et dans
+les conditions générales d'utilisation de la plateforme. Tout autre usage est interdit sans
+autorisation écrite préalable de Rillova.
+
+CE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE.
