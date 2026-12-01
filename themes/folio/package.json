@@ -5,11 +5,6 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://rillova.com",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/rillova/rillova-themes.git",
-    "directory": "themes/folio"
-  },
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -42,6 +37,6 @@
   },
   "publishConfig": {
     "access": "public",
-    "provenance": true
+    "provenance": false
   }
 }

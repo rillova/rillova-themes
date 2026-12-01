@@ -86,13 +86,13 @@ Si le core change, chaque thème doit dépendre de la nouvelle version exacte du
 propre version ; le script de publication refuse sinon.
 
 **Publier** : onglet Actions → « Publication npm » → Run workflow (décocher « Essai seulement »).
-Contrôles complets, puis publication des seules versions absentes du registre, avec provenance
-signée, sans jeton (trusted publishing).
+Contrôles complets, puis publication des seules versions absentes du registre, sans jeton (trusted
+publishing). Pas de provenance : npm ne l'accepte que pour un dépôt public.
 
 **Première publication** (une seule fois, les paquets n'existant pas encore sur npm) :
 
 1. `npm login` (compte membre de l'organisation `rillova`, double authentification active).
 2. `npm run release:check` (essai), puis `npm run build && npm run release`.
 3. Sur npmjs.com, pour chacun des quatre paquets : Settings → Trusted Publisher → GitHub Actions,
-   organisation `rillova`, dépôt `rillova-themes`, workflow `publish.yml`. Puis, dans Settings →
+   organisation `rillova`, dépôt `rillova-themes`, workflow `publish.yml`, « Allow npm publish » coché. Puis, dans Settings →
    Publishing access, exiger la double authentification et interdire les jetons.

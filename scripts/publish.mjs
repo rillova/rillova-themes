@@ -5,10 +5,10 @@
  * du core (sinon un site installerait un thème avec un ancien core).
  *
  * Usage : node scripts/publish.mjs [--dry-run]
- * - En CI (GitHub Actions) : publication avec provenance, authentifiée par OIDC (trusted publishing,
- *   aucun jeton stocké).
- * - En local (première publication uniquement, après `npm login`) : sans provenance, qui n'existe
- *   qu'en CI.
+ * - En CI (GitHub Actions) : authentifiée par OIDC (trusted publishing, aucun jeton stocké).
+ * - En local (première publication uniquement, après `npm login`).
+ * Jamais de provenance : npm ne l'accepte que depuis un dépôt public, et ce dépôt est privé (la
+ * provenance publierait d'ailleurs son nom et ses commits).
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -16,7 +16,6 @@ import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
 const dryRun = process.argv.includes('--dry-run')
-const inCi = process.env.GITHUB_ACTIONS === 'true'
 
 const read = (dir) => ({
   dir,
@@ -57,7 +56,7 @@ for (const pkg of [core, ...themes]) {
     continue
   }
   const args = ['publish', '--workspace', pkg.name, '--access', 'public']
-  if (!inCi) args.push('--provenance=false')
+  args.push('--provenance=false')
   if (dryRun) args.push('--dry-run')
   console.log(`${dryRun ? '(essai) ' : ''}→ ${pkg.name}@${pkg.version}`)
   execFileSync('npm', args, { cwd: ROOT, stdio: 'inherit' })

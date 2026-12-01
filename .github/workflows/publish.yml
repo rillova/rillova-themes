@@ -26,8 +26,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
-      # Trusted publishing : npm vérifie l'identité de ce workflow (OIDC), aucun jeton stocké, et
-      # chaque version porte une provenance signée (ce dépôt, ce commit, ce workflow).
+      # Trusted publishing : npm vérifie l'identité de ce workflow (OIDC), aucun jeton stocké. Pas de
+      # provenance : npm ne l'accepte que pour un dépôt public, et ce dépôt est privé.
       id-token: write
     steps:
       - uses: actions/checkout@v5
