@@ -1,7 +1,7 @@
 {
   "name": "@rillova/theme-folio",
-  "version": "0.1.0",
-  "description": "Folio : thème éditorial premium (esprit grand magazine) pour les sites Rillova, toutes niches et tous modèles de sites.",
+  "version": "0.1.1",
+  "description": "Thème officiel Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://rillova.com",
@@ -10,12 +10,6 @@
     "url": "git+https://github.com/rillova/rillova-themes.git",
     "directory": "themes/folio"
   },
-  "keywords": [
-    "astro",
-    "astro-theme",
-    "rillova",
-    "affiliate"
-  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -36,7 +30,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
-    "@rillova/theme-core": "0.1.0"
+    "@rillova/theme-core": "0.1.1"
   },
   "peerDependencies": {
     "astro": "^7.4.13"

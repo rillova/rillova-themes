@@ -1,7 +1,7 @@
 {
   "id": "labo",
   "name": "Labo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "contractVersion": 1,
   "pageTypes": [
     "home",
