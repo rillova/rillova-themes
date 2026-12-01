@@ -395,9 +395,10 @@ a {
   padding-block: 0.1rem;
 }
 
-/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8). */
+/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8) ; en bloc pour que le numéro reste aligné
+   sur la première ligne d'un intitulé long. */
 .rl-toc a {
-  display: inline-block;
+  display: block;
   min-block-size: 1.5rem;
   color: var(--rl-text);
 }
@@ -697,6 +698,82 @@ a {
     inset-block-start: 1.5rem;
     grid-template-columns: minmax(0, 1fr);
     padding: 2.5rem 2rem;
+  }
+}
+
+/*
+ * Grand écran : le sommaire (le même élément, jamais dupliqué) passe dans une colonne de droite et
+ * reste visible pendant la lecture. CSS seul : aucun script, aucun décalage. Les rangées vides
+ * créées par la colonne du sommaire restent à 0 (pas d'intervalle vertical, espacements portés par
+ * les marges de chaque bloc).
+ */
+@media (min-width: 75rem) {
+  .rl-article:has(> .rl-toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 52rem) 15rem;
+    justify-content: space-between;
+    column-gap: 3rem;
+    row-gap: 0;
+    align-items: start;
+    max-inline-size: none;
+  }
+
+  /* Colonne de lecture pleine largeur ; marge basse retirée car, en grille, les marges ne
+     fusionnent plus : la marge haute du bloc suivant garde seule l'espacement d'origine. */
+  .rl-article:has(> .rl-toc) > * {
+    grid-column: 1;
+    max-inline-size: none;
+    margin-block-end: 0;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc {
+    grid-column: 2;
+    grid-row: 1 / span 60;
+    position: sticky;
+    inset-block-start: 2rem;
+    max-block-size: calc(100vh - 4rem);
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border-block-start: 2px solid var(--rl-text);
+    border-block-end: 0;
+    overflow-y: auto;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc ol {
+    columns: auto;
+    padding-inline-start: 1.4rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li {
+    padding-block: 0.3rem;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li::marker {
+    color: var(--rl-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc a {
+    text-decoration: none;
+  }
+
+  /* Section en cours : graisse et couleur du thème, numéro compris (jamais la couleur seule). */
+  .rl-article:has(> .rl-toc) > .rl-toc a[aria-current='location'] {
+    color: var(--rl-primary);
+    font-weight: 600;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc li:has(> a[aria-current='location'])::marker {
+    color: var(--rl-primary);
+    font-weight: 600;
+  }
+
+  .rl-article:has(> .rl-toc) > .rl-toc a:hover {
+    color: var(--rl-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
 }
 

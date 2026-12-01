@@ -231,6 +231,11 @@ main.rl-container:focus {
   margin-block: 1.5rem;
 }
 
+.rl-toc a[aria-current='location'] {
+  color: var(--rl-primary);
+  font-weight: 700;
+}
+
 .rl-summary h2,
 .rl-toc h2,
 .rl-final h2,
