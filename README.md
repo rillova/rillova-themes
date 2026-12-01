@@ -69,6 +69,30 @@ npm run format        # Prettier
 npm run typecheck     # TypeScript + astro check (composants)
 npm test              # schémas, chargement du site, rendu sûr, CSP
 npm run build         # export des JSON Schema + construction du site de démo
-npm run lighthouse    # Lighthouse sur les cinq modèles de sites (seuils de lighthouserc.cjs)
-DEMO_MODEL=niche npm run dev -w rillova-demo-site   # site de démo d'un modèle (après npm run build)
+DEMO_THEME=labo npm run lighthouse   # Lighthouse d'un thème sur les cinq modèles (seuils de lighthouserc.cjs)
+npm run release:check # essai de publication : ce qui serait publié, sans rien publier
+DEMO_THEME=cocon DEMO_MODEL=niche npm run dev -w rillova-demo-site   # démo d'un thème et d'un modèle (après npm run build)
 ```
+
+## Publication sur npm
+
+Paquets **publics** sous `@rillova` (licence propriétaire) : `@rillova/theme-core` et
+`@rillova/theme-*`. Un site est figé sur une version de thème ; une nouvelle version lui est
+proposée par une PR, jamais imposée. Une version publiée ne se modifie plus : on en publie une
+nouvelle.
+
+**Nouvelle version** : monter la version des paquets modifiés (`npm version patch|minor -w <paquet>`).
+Si le core change, chaque thème doit dépendre de la nouvelle version exacte du core et monter sa
+propre version ; le script de publication refuse sinon.
+
+**Publier** : onglet Actions → « Publication npm » → Run workflow (décocher « Essai seulement »).
+Contrôles complets, puis publication des seules versions absentes du registre, avec provenance
+signée, sans jeton (trusted publishing).
+
+**Première publication** (une seule fois, les paquets n'existant pas encore sur npm) :
+
+1. `npm login` (compte membre de l'organisation `rillova`, double authentification active).
+2. `npm run release:check` (essai), puis `npm run build && npm run release`.
+3. Sur npmjs.com, pour chacun des quatre paquets : Settings → Trusted Publisher → GitHub Actions,
+   organisation `rillova`, dépôt `rillova-themes`, workflow `publish.yml`. Puis, dans Settings →
+   Publishing access, exiger la double authentification et interdire les jetons.

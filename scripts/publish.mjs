@@ -1,0 +1,64 @@
+/**
+ * Publication sur npm de @rillova/theme-core et des thèmes, dans l'ordre (le core d'abord, les
+ * thèmes en dépendent). Seules les versions absentes du registre sont publiées : relancer le script
+ * ne republie rien. Avant toute publication, vérifie que chaque thème dépend de la version courante
+ * du core (sinon un site installerait un thème avec un ancien core).
+ *
+ * Usage : node scripts/publish.mjs [--dry-run]
+ * - En CI (GitHub Actions) : publication avec provenance, authentifiée par OIDC (trusted publishing,
+ *   aucun jeton stocké).
+ * - En local (première publication uniquement, après `npm login`) : sans provenance, qui n'existe
+ *   qu'en CI.
+ */
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+const ROOT = join(import.meta.dirname, '..')
+const dryRun = process.argv.includes('--dry-run')
+const inCi = process.env.GITHUB_ACTIONS === 'true'
+
+const read = (dir) => ({
+  dir,
+  ...JSON.parse(readFileSync(join(ROOT, dir, 'package.json'), 'utf8')),
+})
+const core = read('packages/theme-core')
+const themes = readdirSync(join(ROOT, 'themes')).map((name) => read(join('themes', name)))
+
+const problems = themes
+  .filter((theme) => theme.dependencies?.[core.name] !== core.version)
+  .map(
+    (theme) =>
+      `${theme.name} dépend de ${core.name}@${theme.dependencies?.[core.name]} au lieu de ${core.version}`,
+  )
+if (problems.length > 0) {
+  console.error(`Publication refusée :\n- ${problems.join('\n- ')}`)
+  process.exit(1)
+}
+
+/** Version déjà présente sur le registre ? (npm view échoue si le paquet n'existe pas encore) */
+function published(name, version) {
+  try {
+    return (
+      execFileSync('npm', ['view', `${name}@${version}`, 'version'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim().length > 0
+    )
+  } catch {
+    return false
+  }
+}
+
+for (const pkg of [core, ...themes]) {
+  if (pkg.private) continue
+  if (published(pkg.name, pkg.version)) {
+    console.log(`= ${pkg.name}@${pkg.version} déjà publié`)
+    continue
+  }
+  const args = ['publish', '--workspace', pkg.name, '--access', 'public']
+  if (!inCi) args.push('--provenance=false')
+  if (dryRun) args.push('--dry-run')
+  console.log(`${dryRun ? '(essai) ' : ''}→ ${pkg.name}@${pkg.version}`)
+  execFileSync('npm', args, { cwd: ROOT, stdio: 'inherit' })
+}

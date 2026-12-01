@@ -4,6 +4,19 @@
   "description": "Socle commun des thèmes Rillova : contrat de données, routes, SEO, i18n, composants par défaut.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://rillova.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rillova/rillova-themes.git",
+    "directory": "packages/theme-core"
+  },
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "rillova",
+    "affiliate",
+    "seo"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -38,5 +51,9 @@
   },
   "peerDependencies": {
     "astro": "^7.4.13"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

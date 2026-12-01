@@ -17,7 +17,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && npm run build -w @rillova/theme-cocon && npm run build -w rillova-demo-site",
-    "lighthouse": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && npm run build -w @rillova/theme-cocon && node scripts/lighthouse.mjs"
+    "lighthouse": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && npm run build -w @rillova/theme-cocon && node scripts/lighthouse.mjs",
+    "release": "node scripts/publish.mjs",
+    "release:check": "npm run build && node scripts/publish.mjs --dry-run"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",

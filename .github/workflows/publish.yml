@@ -1,0 +1,46 @@
+name: Publication npm
+
+# Lancement manuel uniquement (onglet Actions → Publication npm → Run workflow). Mode essai coché
+# par défaut : rien n'est publié tant qu'on ne le décoche pas. Seules les versions absentes du
+# registre sont publiées (scripts/publish.mjs).
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Essai seulement (ne rien publier)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publier @rillova/theme-core et les thèmes
+    runs-on: ubuntu-latest
+    # Publication depuis main uniquement.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      # Trusted publishing : npm vérifie l'identité de ce workflow (OIDC), aucun jeton stocké, et
+      # chaque version porte une provenance signée (ce dépôt, ce commit, ce workflow).
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing demande npm 11.5.1 ou plus récent.
+      - run: npm install --global npm@11
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/publish.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
