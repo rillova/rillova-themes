@@ -209,6 +209,8 @@ a {
   }
 
   .folio-brand {
+    /* Un nom de site long passe à la ligne au lieu de pousser le bouton Menu hors de l'écran. */
+    flex-shrink: 1;
     min-inline-size: 0;
     font-size: clamp(1.35rem, 6vw, 1.75rem);
     overflow-wrap: anywhere;
@@ -568,20 +570,24 @@ a {
   border-block-end: 2px solid var(--rl-text);
   background: none;
   color: var(--rl-text-muted);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  /* Un mot long (« d'exploitation ») ne doit pas élargir le tableau au-delà de la colonne. */
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .rl-table th,
 .rl-table td {
-  padding: 1.1rem 1rem;
+  padding: 1rem 0.75rem;
   border-block-end-color: var(--folio-rule);
 }
 
+/* Nom du produit sur deux lignes au besoin : le tableau tient dans la colonne sur ordinateur. */
 .rl-table tbody th {
-  white-space: nowrap;
+  min-inline-size: 8.5rem;
   font-family: var(--rl-font-heading);
   font-size: 1.2rem;
   font-weight: 500;
@@ -1294,5 +1300,43 @@ a {
 
   .folio-footer__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Menu : libellés jamais coupés. Long (ou écran moyen), il passe sur sa propre ligne sous le nom du
+   site plutôt que sur deux lignes à droite (disposition calculée au build : navigationLayout). */
+.folio-nav a {
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .folio-masthead {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .folio-masthead .folio-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--folio-rule);
+  }
+
+  .folio-masthead .folio-nav ul {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .folio-masthead[data-nav='stacked'] {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .folio-masthead[data-nav='stacked'] .folio-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--folio-rule);
+  }
+
+  .folio-masthead[data-nav='stacked'] .folio-nav ul {
+    justify-content: flex-start;
   }
 }

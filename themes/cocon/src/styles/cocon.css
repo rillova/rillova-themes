@@ -211,6 +211,8 @@ a {
   }
 
   .cocon-brand {
+    /* Un nom de site long passe à la ligne au lieu de pousser le bouton Menu hors de l'écran. */
+    flex-shrink: 1;
     min-inline-size: 0;
     font-size: clamp(1.35rem, 6vw, 1.75rem);
     overflow-wrap: anywhere;
@@ -1304,5 +1306,43 @@ a {
 
   .cocon-footer__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Menu : libellés jamais coupés. Long (ou écran moyen), il passe sur sa propre ligne sous le nom du
+   site plutôt que sur deux lignes à droite (disposition calculée au build : navigationLayout). */
+.cocon-nav a {
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .cocon-masthead {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .cocon-masthead .cocon-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--cocon-rule);
+  }
+
+  .cocon-masthead .cocon-nav ul {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .cocon-masthead[data-nav='stacked'] {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .cocon-masthead[data-nav='stacked'] .cocon-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--cocon-rule);
+  }
+
+  .cocon-masthead[data-nav='stacked'] .cocon-nav ul {
+    justify-content: flex-start;
   }
 }

@@ -36,9 +36,15 @@ const categoryPage = productCategory
         p.page.locale === page.locale,
     )
   : undefined
+// Nom court de la catégorie (catalogue), plus lisible dans le fil que le titre de sa page.
+const categoryName = productCategory
+  ? data.categories.get(productCategory)?.localizations[page.locale.split('-')[0] ?? '']?.name
+  : undefined
 const trail = [
   ...(home && page.type !== 'home' ? [{ name: t.home, path: home.path }] : []),
-  ...(categoryPage ? [{ name: categoryPage.page.title, path: categoryPage.path }] : []),
+  ...(categoryPage
+    ? [{ name: categoryName ?? categoryPage.page.title, path: categoryPage.path }]
+    : []),
   { name: page.title, path: routed.path },
 ]
 const alternates = (data.translations.get(page.translationKey) ?? [])

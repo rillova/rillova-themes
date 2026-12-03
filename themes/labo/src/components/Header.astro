@@ -1,5 +1,6 @@
 ---
 import type { PageContext } from '@rillova/theme-core/lib/context'
+import { navigationLayout } from '@rillova/theme-core/lib/navigation'
 
 /**
  * En-tête Labo sur une ligne : marque (pastille + nom) à gauche, onglets en pastilles à droite,
@@ -15,10 +16,11 @@ const items = (site.config.navigation[locale] ?? []).flatMap((item) => {
   return target ? [{ label: item.label, href: target.path }] : []
 })
 const current = Astro.url.pathname
+const layout = navigationLayout(items.map((item) => item.label))
 ---
 
 <header class="labo-header">
-  <div class="rl-container labo-masthead">
+  <div class="rl-container labo-masthead" data-nav={layout}>
     <a class="labo-brand" href={home?.path ?? '/'}>
       {site.config.name}
     </a>
@@ -39,7 +41,7 @@ const current = Astro.url.pathname
       <details class="labo-menu">
         <summary>
           <span class="labo-menu__icon" aria-hidden="true" />
-          Menu
+          {t.menu}
         </summary>
         <nav class="labo-menu__panel" aria-label={t.mainNav}>
           <ul>

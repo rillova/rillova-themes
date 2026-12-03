@@ -202,6 +202,8 @@ a {
   }
 
   .labo-brand {
+    /* Un nom de site long passe à la ligne au lieu de pousser le bouton Menu hors de l'écran. */
+    flex-shrink: 1;
     min-inline-size: 0;
     font-size: clamp(1.35rem, 6vw, 1.75rem);
     overflow-wrap: anywhere;
@@ -568,16 +570,19 @@ a {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .rl-table th,
 .rl-table td {
-  padding: 0.95rem 1rem;
+  padding: 0.95rem 0.8rem;
   border-block-end-color: var(--labo-rule);
 }
 
+/* Nom du produit sur deux lignes au besoin : le tableau tient dans la colonne sur ordinateur. */
 .rl-table tbody th {
-  white-space: nowrap;
+  min-inline-size: 8.5rem;
   font-size: 1rem;
   font-weight: 650;
 }
@@ -1307,5 +1312,43 @@ a {
 
   .labo-footer__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Menu : libellés jamais coupés. Long (ou écran moyen), il passe sur sa propre ligne sous le nom du
+   site plutôt que sur deux lignes à droite (disposition calculée au build : navigationLayout). */
+.labo-nav a {
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .labo-masthead {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .labo-masthead .labo-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--labo-rule);
+  }
+
+  .labo-masthead .labo-nav ul {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .labo-masthead[data-nav='stacked'] {
+    flex-wrap: wrap;
+    padding-block-start: 0.75rem;
+  }
+
+  .labo-masthead[data-nav='stacked'] .labo-nav {
+    flex-basis: 100%;
+    border-block-start: 1px solid var(--labo-rule);
+  }
+
+  .labo-masthead[data-nav='stacked'] .labo-nav ul {
+    justify-content: flex-start;
   }
 }

@@ -6,8 +6,15 @@ import { productName } from '../lib/site'
 import ProductImage from './ProductImage.astro'
 
 /** Carte d'un produit : image, nom, badge éventuel, meilleure offre du marché. */
-type Props = { ctx: PageContext; product: Product; badge?: string; href?: string }
-const { ctx, product, badge, href } = Astro.props
+type Props = {
+  ctx: PageContext
+  product: Product
+  badge?: string
+  href?: string
+  /** Niveau du titre, selon la place de la carte dans la page (h3 par défaut). */
+  titleTag?: 'h2' | 'h3' | 'h4'
+}
+const { ctx, product, badge, href, titleTag: Title = 'h3' } = Astro.props
 const { language, fallback } = ctx
 const name = productName(product, language, fallback)
 ---
@@ -16,7 +23,7 @@ const name = productName(product, language, fallback)
   <ProductImage product={product} language={language} fallback={fallback} class="rl-card__image" />
   <div class="rl-card__body">
     {badge && <p class="rl-badge">{badge}</p>}
-    <h3 class="rl-card__title">{href ? <a href={href}>{name}</a> : name}</h3>
+    <Title class="rl-card__title">{href ? <a href={href}>{name}</a> : name}</Title>
     <OfferButtons ctx={ctx} product={product} limit={1} />
   </div>
 </article>

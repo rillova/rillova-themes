@@ -10,8 +10,15 @@ import { lowestPrice, productName } from '@rillova/theme-core/lib/site'
  * Carte produit Folio : scène d'image sur fond papier, intitulé en petites capitales, nom en serif,
  * note, prix du marché et bouton d'achat arrondi (lien affilié direct, nom du produit annoncé).
  */
-type Props = { ctx: PageContext; product: Product; badge?: string; href?: string }
-const { ctx, product, badge, href } = Astro.props
+type Props = {
+  ctx: PageContext
+  product: Product
+  badge?: string
+  href?: string
+  /** Niveau du titre, selon la place de la carte dans la page (h3 par défaut). */
+  titleTag?: 'h2' | 'h3' | 'h4'
+}
+const { ctx, product, badge, href, titleTag: Title = 'h3' } = Astro.props
 const { language, fallback, market, locale, t } = ctx
 const name = productName(product, language, fallback)
 const price = lowestPrice(product, market)
@@ -32,7 +39,7 @@ const rating = product.rating?.overall
   </div>
   <div class="folio-card__body">
     {badge && <p class="folio-card__label">{badge}</p>}
-    <h3 class="folio-card__title">{href ? <a href={href}>{name}</a> : name}</h3>
+    <Title class="folio-card__title">{href ? <a href={href}>{name}</a> : name}</Title>
     {rating !== undefined && (
       <p class="folio-card__rating">
         <span aria-hidden="true">

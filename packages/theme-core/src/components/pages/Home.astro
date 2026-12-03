@@ -95,6 +95,17 @@ const roundupPages = pagesOf(['roundup', 'budget', 'guide', 'comparison'], 7)
 const comparisonPages = pagesOf(['comparison'])
 const reviewPages = pagesOf(['product'])
 const guidePages = pagesOf(['guide', 'comparison', 'product', 'roundup'])
+
+// « Les mieux notés » seulement s'il montre au moins un produit absent des derniers avis : sur un
+// petit site, les deux sections répéteraient les mêmes produits.
+const reviewedAbove = new Set(
+  model === 'reviews'
+    ? reviewPages.flatMap((p) => (p.page.type === 'product' ? [p.page.product] : []))
+    : [],
+)
+const topRatedShown = topRated.some(({ product }) => !reviewedAbove.has(product.reference))
+  ? topRated.slice(0, 6)
+  : []
 ---
 
 <section class="rl-hero">
@@ -227,11 +238,11 @@ const guidePages = pagesOf(['guide', 'comparison', 'product', 'roundup'])
   </section>
 )}
 
-{topRated.length > 0 && (
+{topRatedShown.length > 0 && (
   <section aria-labelledby="rl-top-rated">
     <h2 id="rl-top-rated">{t.homeSections.topRated}</h2>
     <div class="rl-grid">
-      {topRated.map(({ product, routed }) => (
+      {topRatedShown.map(({ product, routed }) => (
         <ProductCard ctx={ctx} product={product} href={routed.path} />
       ))}
     </div>

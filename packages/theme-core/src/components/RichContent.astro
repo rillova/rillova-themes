@@ -12,8 +12,22 @@ import { anchor } from '../lib/inline'
 import Inline from './Inline.astro'
 
 /** Rendu des blocs de la liste blanche (contrat §5) ; un produit sans offre sur le marché est omis. */
-type Props = { ctx: PageContext; blocks: RichContent }
-const { ctx, blocks } = Astro.props
+type Props = {
+  ctx: PageContext
+  blocks: RichContent
+  /** Niveau du titre sous lequel ces blocs s'affichent (1 : directement sous le H1 de la page). */
+  level?: 1 | 2 | 3
+}
+const { ctx, blocks, level = 1 } = Astro.props
+// Titre d'une carte produit : un niveau sous le dernier titre rencontré (jamais de saut de niveau,
+// même quand une carte précède le premier H2 de la page).
+const cardTitles = (() => {
+  let current: number = level
+  return blocks.map((block) => {
+    if (block.type === 'heading') current = block.level
+    return `h${Math.min(current + 1, 4)}` as 'h2' | 'h3' | 'h4'
+  })
+})()
 const { site, market } = ctx
 const available = (reference: string) => {
   const product = site.products.get(reference)
@@ -21,7 +35,7 @@ const available = (reference: string) => {
 }
 ---
 
-{blocks.map((block) => {
+{blocks.map((block, index) => {
   switch (block.type) {
     case 'heading': {
       const Tag = `h${block.level}` as 'h2' | 'h3' | 'h4'
@@ -105,14 +119,16 @@ const available = (reference: string) => {
       )
     case 'productCard': {
       const product = available(block.product)
-      return product && <ProductCard ctx={ctx} product={product} />
+      return product && <ProductCard ctx={ctx} product={product} titleTag={cardTitles[index]} />
     }
     case 'productGrid':
       return (
         <div class="rl-grid">
           {block.products.map((reference) => {
             const product = available(reference)
-            return product && <ProductCard ctx={ctx} product={product} />
+            return (
+              product && <ProductCard ctx={ctx} product={product} titleTag={cardTitles[index]} />
+            )
           })}
         </div>
       )
