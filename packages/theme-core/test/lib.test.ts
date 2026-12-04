@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { securityHeaders } from '../src/lib/headers'
+import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
 import { formatPrice } from '../src/lib/locale'
@@ -94,8 +94,10 @@ describe('sécurité de la sortie', () => {
     editJson(join(dir, 'products/altura-run-55.json'), (p) => {
       p.images[0] = { ...p.images[0], url: 'https://images.marchand.example/a.jpg', mode: 'remote' }
     })
-    const headers = securityHeaders(loadSite(dir))
+    const site = loadSite(dir)
+    const headers = securityHeaders(site)
     expect(headers).toContain("img-src 'self' data: https://images.marchand.example")
+    expect(remoteImageOrigins(site)).toEqual(['https://images.marchand.example'])
     expect(headers).toContain("script-src 'self';")
     expect(headers).not.toContain('unsafe-inline')
   })

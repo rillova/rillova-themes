@@ -1,6 +1,7 @@
 ---
 import 'virtual:rillova/styles'
 import { Footer, Header } from 'virtual:rillova/components'
+import { remoteImageOrigins } from '../lib/headers'
 import { serializeJsonLd } from '../lib/jsonld'
 import type { PageContext } from '../lib/context'
 
@@ -17,6 +18,9 @@ type Props = {
 const { ctx, title, description, canonical, alternates, jsonLd, noindex } = Astro.props
 const { t, locale, site } = ctx
 const lang = locale
+// Connexion ouverte d'avance vers les serveurs d'images des marchands (DNS, TLS) : l'image principale
+// d'une fiche, servie par le marchand, s'affiche plus tôt. Deux au plus (au-delà, contre-productif).
+const preconnect = remoteImageOrigins(site).slice(0, 2)
 ---
 
 <!doctype html>
@@ -25,6 +29,9 @@ const lang = locale
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline src="/_rl/js.js"></script>
+    {preconnect.map((origin) => (
+      <link rel="preconnect" href={origin} />
+    ))}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

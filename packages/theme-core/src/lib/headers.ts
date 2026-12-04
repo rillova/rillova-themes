@@ -1,19 +1,31 @@
 import type { SiteData } from './site'
 
 /**
+ * Origines des images servies par les marchands (mode « remote »), de la plus utilisée à la moins
+ * utilisée : autorisées par la CSP, et connexion ouverte d'avance vers les principales (vitesse).
+ */
+export function remoteImageOrigins(site: SiteData): string[] {
+  const counts = new Map<string, number>()
+  for (const product of site.products.values()) {
+    for (const image of product.images) {
+      if (image.mode === 'remote' && image.url.startsWith('https://')) {
+        const origin = new URL(image.url).origin
+        counts.set(origin, (counts.get(origin) ?? 0) + 1)
+      }
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([origin]) => origin)
+}
+
+/**
  * En-têtes de sécurité du site (fichier _headers de Cloudflare Pages), construits depuis les données :
  * CSP stricte, avec seulement les origines réellement utilisées (images des marchands, mesure
  * d'audience choisie). Aucun style ni script en ligne.
  */
 export function securityHeaders(site: SiteData): string {
-  const imageOrigins = new Set<string>()
-  for (const product of site.products.values()) {
-    for (const image of product.images) {
-      if (image.mode === 'remote' && image.url.startsWith('https://')) {
-        imageOrigins.add(new URL(image.url).origin)
-      }
-    }
-  }
+  const imageOrigins = new Set(remoteImageOrigins(site))
   const scripts = ["'self'"]
   const connect = ["'self'"]
   if (site.config.analytics.cloudflare) {
