@@ -1,0 +1,66 @@
+---
+import type { PageContext } from '../lib/context'
+
+/**
+ * Consentement à la mesure d'audience soumise à accord (GA4), Consent Mode v2 « basique » : aucune
+ * balise chargée avant le choix (theme-reference §6). « Tout accepter » et « Tout refuser » au même
+ * niveau, en un clic ; choix gardé 6 mois puis redemandé ; modifiable à tout moment par le lien
+ * « Gérer les cookies » (position « manage », placée par chaque pied de page). Sans JavaScript : ni
+ * bandeau ni traceur. Rendu seulement si le site a un outil soumis au consentement.
+ */
+type Props = { ctx: PageContext; position: 'banner' | 'manage' }
+const { ctx, position } = Astro.props
+const { site, locale, t } = ctx
+const ga4 = site.config.analytics.ga4
+// Page qui explique les cookies : la plus précise disponible dans la langue de la page.
+const legal = site.pages.filter((p) => p.page.type === 'legal' && p.page.locale === locale)
+const info = (['cookies', 'privacy', 'notice'] as const)
+  .map((type) => legal.find((p) => 'legalType' in p.page && p.page.legalType === type))
+  .find(Boolean)
+---
+
+{ga4 && position === 'banner' && (
+  <section
+    class="rl-consent"
+    data-rl-consent
+    data-ga4={ga4}
+    aria-labelledby="rl-consent-title"
+    hidden
+  >
+    <div class="rl-consent__inner">
+      <h2 id="rl-consent-title" class="rl-consent__title">
+        {t.consent.title}
+      </h2>
+      <p class="rl-consent__text">
+        {t.consent.text}
+        {info && (
+          <>
+            {' '}
+            <a href={info.path}>{t.consent.learnMore}</a>
+          </>
+        )}
+      </p>
+      <div class="rl-consent__actions">
+        <button type="button" class="rl-consent__choice" data-rl-consent-choice="refuse">
+          {t.consent.refuse}
+        </button>
+        <button type="button" class="rl-consent__choice" data-rl-consent-choice="accept">
+          {t.consent.accept}
+        </button>
+      </div>
+    </div>
+  </section>
+)}
+{ga4 && position === 'manage' && (
+  <div class="rl-consent-manage">
+    <button type="button" data-rl-consent-open hidden>
+      {t.consent.manage}
+    </button>
+    <p class="rl-sr" role="status" data-rl-consent-status data-saved={t.consent.saved}></p>
+  </div>
+)}
+
+<script>
+  import { initConsent } from '../lib/consent'
+  initConsent()
+</script>

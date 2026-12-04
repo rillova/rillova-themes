@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { MAX_AGE_MS, readChoice } from '../src/lib/consent'
 import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
@@ -109,6 +110,35 @@ describe('formats', () => {
     expect(formatPrice(1500, 'JPY', 'fr-FR').replace(/\s/g, ' ')).toBe('1 500 JPY')
     expect(formatPrice(15000, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('150 €')
     expect(formatPrice(14990, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('149,90 €')
+  })
+})
+
+describe('consentement (GA4)', () => {
+  it('la CSP n’ouvre Google que si GA4 est configuré, sans jamais autoriser de code en ligne', () => {
+    const dir = copyFixtures()
+    editJson(join(dir, 'site.config.json'), (c) => {
+      c.analytics = { ga4: 'G-AB12CD34EF' }
+    })
+    const headers = securityHeaders(loadSite(dir))
+    expect(headers).toContain("script-src 'self' https://*.googletagmanager.com;")
+    expect(headers).toContain('https://*.google-analytics.com')
+    expect(headers).not.toContain('unsafe-inline')
+    expect(securityHeaders(loadSite(FIXTURES))).not.toContain('google')
+  })
+  it('un choix vaut 6 mois, puis le bandeau revient ; un choix illisible est ignoré', () => {
+    const now = Date.parse('2026-12-05T10:00:00Z')
+    const saved = (analytics: boolean, at: number) => JSON.stringify({ v: 1, analytics, at })
+    expect(readChoice(saved(true, now - 1000), now)).toEqual({
+      v: 1,
+      analytics: true,
+      at: now - 1000,
+    })
+    expect(readChoice(saved(false, now - MAX_AGE_MS + 1), now)?.analytics).toBe(false)
+    expect(readChoice(saved(true, now - MAX_AGE_MS - 1), now)).toBeNull()
+    expect(readChoice(saved(true, now + 3_600_000), now)).toBeNull()
+    expect(readChoice('{"v":2,"analytics":true,"at":1}', now)).toBeNull()
+    expect(readChoice('pas du json', now)).toBeNull()
+    expect(readChoice(null, now)).toBeNull()
   })
 })
 

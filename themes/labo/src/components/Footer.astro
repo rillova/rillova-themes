@@ -1,4 +1,5 @@
 ---
+import Consent from '@rillova/theme-core/components/Consent.astro'
 import type { PageContext } from '@rillova/theme-core/lib/context'
 import { format } from '@rillova/theme-core/i18n'
 import { plainText } from '@rillova/theme-core/lib/inline'
@@ -73,6 +74,7 @@ const year = new Date().getUTCFullYear()
           })}
         </span>
       </p>
+      <Consent ctx={ctx} position="manage" />
       <div class="labo-footer__disclosure">
         <p>{t.affiliateDisclosure}</p>
         {disclosures.map((text) => (

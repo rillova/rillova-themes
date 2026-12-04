@@ -106,4 +106,13 @@ export const en: Dictionary = {
   notFoundCode: 'Error 404',
   notFoundHint: 'You may find what you are looking for here:',
   segments: { comparison: 'compare', best: 'best', guides: 'guides' },
+  consent: {
+    title: 'Audience measurement',
+    text: 'With your consent, we use Google Analytics (cookies) to learn which pages are read and which links to merchants are clicked. Declining does not prevent you from using the site, and you can change your mind at any time.',
+    learnMore: 'Learn more',
+    accept: 'Accept all',
+    refuse: 'Decline all',
+    manage: 'Manage cookies',
+    saved: 'Your choice has been saved.',
+  },
 }

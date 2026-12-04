@@ -54,7 +54,14 @@ const rating = product.rating?.overall
         <span class="labo-card__price">{formatPrice(price, best.currency, locale)}</span>
       )}
       {best && (
-        <a class="rl-cta" href={best.url} rel="sponsored noopener" target="_blank">
+        <a
+          class="rl-cta"
+          href={best.url}
+          rel="sponsored noopener"
+          target="_blank"
+          data-rl-merchant={best.merchant}
+          data-rl-product={product.reference}
+        >
           {t.seeOfferShort}
           <span class="rl-sr">
             {' '}

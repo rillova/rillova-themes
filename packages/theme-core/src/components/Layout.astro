@@ -2,10 +2,14 @@
 import 'virtual:rillova/styles'
 import { Footer, Header } from 'virtual:rillova/components'
 import { remoteImageOrigins } from '../lib/headers'
+import Consent from './Consent.astro'
 import { serializeJsonLd } from '../lib/jsonld'
 import type { PageContext } from '../lib/context'
 
-/** Squelette HTML commun : <head> SEO complet, lien d'évitement, en-tête, contenu, pied de page. */
+/**
+ * Squelette HTML commun : <head> SEO complet, lien d'évitement, consentement (si un outil de mesure
+ * l'exige), en-tête, contenu, pied de page.
+ */
 type Props = {
   ctx: PageContext
   title: string
@@ -60,6 +64,7 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     <a class="rl-skip" href="#contenu">
       {t.skipLink}
     </a>
+    <Consent ctx={ctx} position="banner" />
     <Header ctx={ctx} />
     <main id="contenu" class="rl-container" tabindex="-1">
       <slot />

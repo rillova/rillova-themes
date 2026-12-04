@@ -32,9 +32,16 @@ export function securityHeaders(site: SiteData): string {
     scripts.push('https://static.cloudflareinsights.com')
     connect.push('https://cloudflareinsights.com')
   }
+  const images = [...imageOrigins].sort()
   if (site.config.analytics.ga4) {
-    scripts.push('https://www.googletagmanager.com')
-    connect.push('https://*.google-analytics.com', 'https://*.analytics.google.com')
+    // Origines de GA4 selon le guide CSP de Google (chargé seulement après consentement).
+    scripts.push('https://*.googletagmanager.com')
+    connect.push(
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+    )
+    images.push('https://*.google-analytics.com', 'https://*.googletagmanager.com')
   }
   if (site.config.analytics.clarity) {
     scripts.push('https://www.clarity.ms', 'https://*.clarity.ms')
@@ -44,7 +51,7 @@ export function securityHeaders(site: SiteData): string {
     "default-src 'self'",
     `script-src ${scripts.join(' ')}`,
     "style-src 'self'",
-    `img-src 'self' data: ${[...imageOrigins].sort().join(' ')}`.trim(),
+    `img-src 'self' data: ${images.join(' ')}`.trim(),
     "font-src 'self'",
     `connect-src ${connect.join(' ')}`,
     "frame-ancestors 'none'",

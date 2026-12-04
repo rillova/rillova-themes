@@ -28,6 +28,8 @@ const offers = [...(product.offers[market] ?? [])]
           href={offer.url}
           rel="sponsored noopener"
           target="_blank"
+          data-rl-merchant={offer.merchant}
+          data-rl-product={product.reference}
         >
           {format(t.seeOffer, { merchant: offer.merchant })}
           <span class="rl-sr">

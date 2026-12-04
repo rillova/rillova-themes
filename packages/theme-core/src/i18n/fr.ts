@@ -105,6 +105,15 @@ export const fr = {
   notFoundCode: 'Erreur 404',
   notFoundHint: 'Vous trouverez peut-être votre bonheur ici :',
   segments: { comparison: 'comparatif', best: 'meilleur', guides: 'guides' },
+  consent: {
+    title: 'Mesure d’audience',
+    text: 'Avec votre accord, nous utilisons Google Analytics (cookies) pour savoir quelles pages sont lues et quels liens vers les marchands sont cliqués. Refuser n’empêche pas d’utiliser le site, et vous pouvez changer d’avis à tout moment.',
+    learnMore: 'En savoir plus',
+    accept: 'Tout accepter',
+    refuse: 'Tout refuser',
+    manage: 'Gérer les cookies',
+    saved: 'Votre choix est enregistré.',
+  },
 }
 
 /** Forme commune à toutes les langues (les textes, eux, varient). */

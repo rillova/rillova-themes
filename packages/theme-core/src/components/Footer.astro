@@ -1,5 +1,6 @@
 ---
 import type { PageContext } from '../lib/context'
+import Consent from './Consent.astro'
 import { pick } from '../lib/locale'
 
 /** Pied de page : mention d'affiliation (obligatoire, contrat §6), textes des programmes, liens légaux. */
@@ -32,6 +33,7 @@ const year = new Date().getUTCFullYear()
         </ul>
       </nav>
     )}
+    <Consent ctx={ctx} position="manage" />
     <p class="rl-footer__copy">
       © {year} {site.config.legal.publisher}
     </p>
