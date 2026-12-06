@@ -108,7 +108,14 @@ export const en: Dictionary = {
   segments: { comparison: 'compare', best: 'best', guides: 'guides' },
   consent: {
     title: 'Audience measurement',
-    text: 'With your consent, we use Google Analytics (cookies) to learn which pages are read and which links to merchants are clicked. Declining does not prevent you from using the site, and you can change your mind at any time.',
+    text: 'With your consent, we use the tools below (cookies) to understand how the site is read. Declining does not prevent you from using the site, and you can change your mind at any time.',
+    tools: {
+      ga4: 'pages read and clicks to merchants.',
+      clarity:
+        'journeys on the pages (clicks, scrolling), to spot what gets in the way of reading.',
+    },
+    customize: 'Customize',
+    save: 'Save my choices',
     learnMore: 'Learn more',
     accept: 'Accept all',
     refuse: 'Decline all',

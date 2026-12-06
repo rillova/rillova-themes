@@ -908,6 +908,63 @@ main.rl-container:focus {
   color: inherit;
 }
 
+.rl-consent__text p,
+.rl-consent__tools {
+  margin: 0;
+}
+
+.rl-consent__tools {
+  margin-block-start: 0.4rem;
+  padding-inline-start: 1.1rem;
+}
+
+.rl-consent__tools[hidden] {
+  display: none;
+}
+
+.rl-consent__customize {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--rl-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rl-consent__details {
+  display: grid;
+  gap: 0.75rem;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--rl-border);
+}
+
+.rl-consent__details[hidden] {
+  display: none;
+}
+
+.rl-consent__tool {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.95rem;
+}
+
+.rl-consent__tool input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.15rem;
+  accent-color: var(--rl-primary);
+}
+
+.rl-consent__details .rl-consent__choice {
+  justify-self: start;
+}
+
 .rl-consent__actions {
   display: flex;
   flex-wrap: wrap;

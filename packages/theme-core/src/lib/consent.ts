@@ -1,38 +1,61 @@
 /**
- * Consentement et chargement de GA4 côté navigateur (fichier séparé : compatible CSP). Choix gardé
- * dans localStorage 6 mois (recommandation CNIL), puis redemandé. Les liens affiliés
+ * Consentement et chargement des outils de mesure soumis à accord (GA4, Microsoft Clarity), côté
+ * navigateur (fichier séparé : compatible CSP). Mode « basique » : aucune balise chargée avant le choix.
+ * Choix gardé dans localStorage 6 mois (recommandation CNIL), outil par outil : un outil ajouté au
+ * site plus tard fait réapparaître le bandeau, sans annuler les choix déjà faits. Les liens affiliés
  * (`rel="sponsored"`) cliqués deviennent l'évènement GA4 `affiliate_click`, seulement après accord.
  */
 
 const KEY = 'rl-consent'
-const VERSION = 1
+const VERSION = 2
 /** Durée de validité d'un choix : 6 mois. */
 export const MAX_AGE_MS = 182 * 24 * 3600 * 1000
 /** Durée de vie des cookies GA4 : 13 mois (395 jours), plafond de la CNIL. */
 export const COOKIE_MAX_AGE_S = 395 * 24 * 3600
 
-export type Choice = { v: number; analytics: boolean; at: number }
+export type Tool = 'ga4' | 'clarity'
+export type Choice = { v: number; tools: Partial<Record<Tool, boolean>>; at: number }
 
-type Gtag = (...args: unknown[]) => void
+type Queue = ((...args: unknown[]) => void) & { q?: unknown[] }
 declare global {
   interface Window {
     dataLayer?: unknown[]
-    gtag?: Gtag
+    gtag?: (...args: unknown[]) => void
+    clarity?: Queue
   }
 }
 
-/** Choix encore valide (même version, moins de 6 mois), sinon rien : le bandeau réapparaît. */
+/**
+ * Choix encore valide (moins de 6 mois), sinon rien : le bandeau réapparaît. Un choix de la version 1
+ * (GA4 seul : `analytics`) est repris tel quel pour GA4.
+ */
 export function readChoice(raw: string | null, now: number): Choice | null {
   if (!raw) return null
   try {
-    const value = JSON.parse(raw) as Partial<Choice>
-    if (value.v !== VERSION || typeof value.analytics !== 'boolean' || typeof value.at !== 'number')
+    const value = JSON.parse(raw) as {
+      v?: number
+      at?: number
+      analytics?: boolean
+      tools?: Record<string, unknown>
+    }
+    if (typeof value.at !== 'number' || now - value.at > MAX_AGE_MS || value.at > now + 60_000)
       return null
-    if (now - value.at > MAX_AGE_MS || value.at > now + 60_000) return null
-    return { v: VERSION, analytics: value.analytics, at: value.at }
+    if (value.v === 1 && typeof value.analytics === 'boolean')
+      return { v: VERSION, tools: { ga4: value.analytics }, at: value.at }
+    if (value.v !== VERSION || typeof value.tools !== 'object' || value.tools === null) return null
+    const tools: Partial<Record<Tool, boolean>> = {}
+    for (const tool of ['ga4', 'clarity'] as const) {
+      if (typeof value.tools[tool] === 'boolean') tools[tool] = value.tools[tool] as boolean
+    }
+    return { v: VERSION, tools, at: value.at }
   } catch {
     return null
   }
+}
+
+/** Un outil du site n'a pas encore de choix enregistré : le bandeau doit être montré. */
+export function undecided(choice: Choice | null, configured: Tool[]): boolean {
+  return choice === null || configured.some((tool) => typeof choice.tools[tool] !== 'boolean')
 }
 
 function storage(): Storage | null {
@@ -43,24 +66,36 @@ function storage(): Storage | null {
   }
 }
 
-let loaded = false
-/** Mesure accordée sur cette page (les clics affiliés ne sont envoyés qu'alors). */
-let granted = false
+function deleteCookies(match: (name: string) => boolean) {
+  const host = location.hostname
+  const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`]
+  for (const name of document.cookie.split(';').map((c) => c.split('=')[0]!.trim())) {
+    if (!match(name)) continue
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`
+    }
+  }
+}
+
+let ga4Loaded = false
+let clarityLoaded = false
+/** Mesure GA4 accordée sur cette page (les clics affiliés ne sont envoyés qu'alors). */
+let ga4Granted = false
 
 /** Charge GA4 (Consent Mode v2 : mesure accordée, publicité toujours refusée). */
 function loadGa4(id: string) {
   window.dataLayer = window.dataLayer ?? []
-  const gtag: Gtag = function () {
+  const gtag: (...args: unknown[]) => void = function () {
     // gtag attend l'objet « arguments » lui-même, pas un tableau.
     // eslint-disable-next-line prefer-rest-params
     window.dataLayer!.push(arguments)
   }
   window.gtag = gtag
-  if (loaded) {
+  if (ga4Loaded) {
     gtag('consent', 'update', { analytics_storage: 'granted' })
     return
   }
-  loaded = true
+  ga4Loaded = true
   gtag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
@@ -76,25 +111,41 @@ function loadGa4(id: string) {
   document.head.append(script)
 }
 
-/** Retrait du consentement : plus aucune mesure, cookies GA supprimés. */
-function revoke() {
+function revokeGa4() {
   window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
-  const host = location.hostname
-  const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`]
-  for (const name of document.cookie.split(';').map((c) => c.split('=')[0]!.trim())) {
-    if (name === '_ga' || name.startsWith('_ga_')) {
-      for (const domain of domains) {
-        document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`
-      }
-    }
-  }
+  deleteCookies((name) => name === '_ga' || name.startsWith('_ga_'))
 }
 
-/** Clic sur un lien d'achat : évènement `affiliate_click` (si la mesure est acceptée). */
+/**
+ * Charge Microsoft Clarity avec son API de consentement (consentv2) : mesure accordée, publicité
+ * refusée. Appelée une seule fois avec le choix enregistré (recommandation de Microsoft).
+ */
+function loadClarity(id: string) {
+  const clarity: Queue =
+    window.clarity ??
+    function (...args: unknown[]) {
+      ;(clarity.q = clarity.q ?? []).push(args)
+    }
+  window.clarity = clarity
+  clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })
+  if (clarityLoaded) return
+  clarityLoaded = true
+  const script = document.createElement('script')
+  script.async = true
+  script.src = `https://www.clarity.ms/tag/${encodeURIComponent(id)}`
+  document.head.append(script)
+}
+
+function revokeClarity() {
+  window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' })
+  deleteCookies((name) => name === '_clck' || name === '_clsk')
+}
+
+/** Clic sur un lien d'achat : évènement `affiliate_click` (si la mesure GA4 est acceptée). */
 function trackAffiliateClicks() {
   document.addEventListener('click', (event) => {
     const link = (event.target as Element | null)?.closest?.('a[rel~="sponsored"]')
-    if (!(link instanceof HTMLAnchorElement) || !window.gtag || !granted) return
+    if (!(link instanceof HTMLAnchorElement) || !window.gtag || !ga4Granted) return
     let domain = ''
     try {
       domain = new URL(link.href).hostname
@@ -113,32 +164,78 @@ function trackAffiliateClicks() {
 
 export function initConsent() {
   const banner = document.querySelector<HTMLElement>('[data-rl-consent]')
-  const id = banner?.dataset.ga4
-  if (!banner || !id) return
+  if (!banner) return
+  const ids: Partial<Record<Tool, string>> = {
+    ga4: banner.dataset.ga4 || undefined,
+    clarity: banner.dataset.clarity || undefined,
+  }
+  const configured = (Object.keys(ids) as Tool[]).filter((tool) => ids[tool])
+  if (configured.length === 0) return
   const open = document.querySelector<HTMLButtonElement>('[data-rl-consent-open]')
   const status = document.querySelector<HTMLElement>('[data-rl-consent-status]')
+  const details = banner.querySelector<HTMLElement>('[data-rl-consent-details]')
+  const customize = banner.querySelector<HTMLButtonElement>('[data-rl-consent-customize]')
   const store = storage()
 
-  const apply = (analytics: boolean) => {
-    granted = analytics
-    if (analytics) loadGa4(id)
-    else revoke()
+  const apply = (tools: Partial<Record<Tool, boolean>>) => {
+    if (ids.ga4) {
+      ga4Granted = tools.ga4 === true
+      if (ga4Granted) loadGa4(ids.ga4)
+      else revokeGa4()
+    }
+    if (ids.clarity) {
+      if (tools.clarity === true) loadClarity(ids.clarity)
+      else revokeClarity()
+    }
   }
-  const choose = (analytics: boolean) => {
+  const choose = (tools: Partial<Record<Tool, boolean>>) => {
+    const previous = readChoice(store?.getItem(KEY) ?? null, Date.now())
+    const merged = { ...previous?.tools, ...tools }
     try {
-      store?.setItem(KEY, JSON.stringify({ v: VERSION, analytics, at: Date.now() }))
+      store?.setItem(KEY, JSON.stringify({ v: VERSION, tools: merged, at: Date.now() }))
     } catch {
       /* stockage indisponible : le choix vaut pour cette page seulement */
     }
-    apply(analytics)
+    apply(merged)
     banner.hidden = true
+    if (details) details.hidden = true
+    banner.querySelector<HTMLElement>('.rl-consent__tools')?.removeAttribute('hidden')
+    customize?.setAttribute('aria-expanded', 'false')
     if (status) status.textContent = status.dataset.saved ?? ''
     open?.focus()
   }
+  const all = (value: boolean) =>
+    Object.fromEntries(configured.map((tool) => [tool, value])) as Partial<Record<Tool, boolean>>
 
   for (const button of banner.querySelectorAll<HTMLButtonElement>('[data-rl-consent-choice]')) {
-    button.addEventListener('click', () => choose(button.dataset.rlConsentChoice === 'accept'))
+    button.addEventListener('click', () => {
+      const action = button.dataset.rlConsentChoice
+      if (action === 'save') {
+        const tools: Partial<Record<Tool, boolean>> = {}
+        for (const box of banner.querySelectorAll<HTMLInputElement>(
+          'input[data-rl-consent-tool]',
+        )) {
+          tools[box.dataset.rlConsentTool as Tool] = box.checked
+        }
+        choose(tools)
+      } else {
+        choose(all(action === 'accept'))
+      }
+    })
   }
+  customize?.addEventListener('click', () => {
+    if (!details) return
+    // Cases pré-remplies avec le choix en cours (décochées par défaut : rien n'est accepté d'office).
+    const current = readChoice(store?.getItem(KEY) ?? null, Date.now())
+    for (const box of banner.querySelectorAll<HTMLInputElement>('input[data-rl-consent-tool]')) {
+      box.checked = current?.tools[box.dataset.rlConsentTool as Tool] === true
+    }
+    details.hidden = false
+    // La liste du texte reprendrait les mêmes outils que les cases : masquée pendant le choix détaillé.
+    banner.querySelector<HTMLElement>('.rl-consent__tools')?.setAttribute('hidden', '')
+    customize.setAttribute('aria-expanded', 'true')
+    details.querySelector<HTMLInputElement>('input')?.focus()
+  })
   if (open) {
     open.hidden = false
     open.addEventListener('click', () => {
@@ -149,8 +246,10 @@ export function initConsent() {
   trackAffiliateClicks()
 
   const current = readChoice(store?.getItem(KEY) ?? null, Date.now())
-  if (current) apply(current.analytics)
-  // Affiché une fois les polices du thème prêtes : pas de bascule de police visible (CLS).
-  else if (document.fonts) void document.fonts.ready.then(() => (banner.hidden = false))
-  else banner.hidden = false
+  if (current) apply(current.tools)
+  if (undecided(current, configured)) {
+    // Affiché une fois les polices du thème prêtes : pas de bascule de police visible (CLS).
+    if (document.fonts) void document.fonts.ready.then(() => (banner.hidden = false))
+    else banner.hidden = false
+  }
 }

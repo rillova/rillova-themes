@@ -107,7 +107,13 @@ export const fr = {
   segments: { comparison: 'comparatif', best: 'meilleur', guides: 'guides' },
   consent: {
     title: 'Mesure d’audience',
-    text: 'Avec votre accord, nous utilisons Google Analytics (cookies) pour savoir quelles pages sont lues et quels liens vers les marchands sont cliqués. Refuser n’empêche pas d’utiliser le site, et vous pouvez changer d’avis à tout moment.',
+    text: 'Avec votre accord, nous utilisons les outils ci-dessous (cookies) pour comprendre comment le site est lu. Refuser n’empêche pas d’utiliser le site, et vous pouvez changer d’avis à tout moment.',
+    tools: {
+      ga4: 'pages lues et clics vers les marchands.',
+      clarity: 'parcours sur les pages (clics, défilement), pour repérer ce qui gêne la lecture.',
+    },
+    customize: 'Personnaliser',
+    save: 'Enregistrer mes choix',
     learnMore: 'En savoir plus',
     accept: 'Tout accepter',
     refuse: 'Tout refuser',

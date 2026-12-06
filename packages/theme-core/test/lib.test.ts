@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MAX_AGE_MS, readChoice } from '../src/lib/consent'
+import { MAX_AGE_MS, readChoice, undecided } from '../src/lib/consent'
 import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
@@ -125,20 +125,34 @@ describe('consentement (GA4)', () => {
     expect(headers).not.toContain('unsafe-inline')
     expect(securityHeaders(loadSite(FIXTURES))).not.toContain('google')
   })
-  it('un choix vaut 6 mois, puis le bandeau revient ; un choix illisible est ignoré', () => {
+  it('un choix vaut 6 mois, outil par outil, puis le bandeau revient ; un choix illisible est ignoré', () => {
     const now = Date.parse('2026-12-05T10:00:00Z')
-    const saved = (analytics: boolean, at: number) => JSON.stringify({ v: 1, analytics, at })
-    expect(readChoice(saved(true, now - 1000), now)).toEqual({
-      v: 1,
-      analytics: true,
+    const saved = (tools: Record<string, boolean>, at: number) =>
+      JSON.stringify({ v: 2, tools, at })
+    expect(readChoice(saved({ ga4: true, clarity: false }, now - 1000), now)).toEqual({
+      v: 2,
+      tools: { ga4: true, clarity: false },
       at: now - 1000,
     })
-    expect(readChoice(saved(false, now - MAX_AGE_MS + 1), now)?.analytics).toBe(false)
-    expect(readChoice(saved(true, now - MAX_AGE_MS - 1), now)).toBeNull()
-    expect(readChoice(saved(true, now + 3_600_000), now)).toBeNull()
-    expect(readChoice('{"v":2,"analytics":true,"at":1}', now)).toBeNull()
+    expect(readChoice(saved({ ga4: false }, now - MAX_AGE_MS + 1), now)?.tools.ga4).toBe(false)
+    expect(readChoice(saved({ ga4: true }, now - MAX_AGE_MS - 1), now)).toBeNull()
+    expect(readChoice(saved({ ga4: true }, now + 3_600_000), now)).toBeNull()
+    expect(readChoice('{"v":3,"tools":{},"at":1}', now)).toBeNull()
     expect(readChoice('pas du json', now)).toBeNull()
     expect(readChoice(null, now)).toBeNull()
+    // Choix de la 0.1.3 (GA4 seul) : repris pour GA4, sans redemander.
+    expect(readChoice(JSON.stringify({ v: 1, analytics: true, at: now - 1000 }), now)).toEqual({
+      v: 2,
+      tools: { ga4: true },
+      at: now - 1000,
+    })
+  })
+  it('le bandeau revient seulement pour un outil sans choix (ajout de Clarity)', () => {
+    const now = Date.parse('2026-12-05T10:00:00Z')
+    const ga4Only = readChoice(JSON.stringify({ v: 1, analytics: false, at: now }), now)
+    expect(undecided(ga4Only, ['ga4'])).toBe(false)
+    expect(undecided(ga4Only, ['ga4', 'clarity'])).toBe(true)
+    expect(undecided(null, ['clarity'])).toBe(true)
   })
 })
 
