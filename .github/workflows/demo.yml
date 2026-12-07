@@ -1,0 +1,47 @@
+name: Démos
+
+# Sites de démonstration (3 thèmes × 5 modèles) sur Cloudflare Pages, audités depuis la console de
+# Rillova : « main » à chaque push (version en cours), et chaque version publiée (appelé par la
+# publication, ou à la main pour une version déjà publiée).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version publiée à déployer (ex : 0.1.4), ou main'
+        required: true
+        default: main
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ inputs.version || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Démos (${{ inputs.version || 'main' }})
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version || 'main' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Version publiée : le code du tag v<version> ; sinon la tête de la branche.
+          ref: ${{ (inputs.version && inputs.version != 'main') && format('v{0}', inputs.version) || github.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/demo-deploy.mjs "$VERSION"
