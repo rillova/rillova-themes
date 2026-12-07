@@ -44,4 +44,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node scripts/demo-deploy.mjs "$VERSION"
+      # Script de déploiement pris dans la version du workflow (main) : le code d'une version publiée,
+      # plus ancien, ne le contient pas. Il construit le code récupéré ci-dessus (DEMO_ROOT).
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .demo-tools
+          sparse-checkout: scripts/demo-deploy.mjs
+          sparse-checkout-cone-mode: false
+      - run: node .demo-tools/scripts/demo-deploy.mjs "$VERSION"
+        env:
+          DEMO_ROOT: ${{ github.workspace }}

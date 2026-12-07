@@ -7,7 +7,8 @@
  *
  * Usage : node scripts/demo-deploy.mjs <étiquette> (main, ou la version publiée : 0.1.4)
  * Variables : CLOUDFLARE_API_TOKEN (Pages : modification), CLOUDFLARE_ACCOUNT_ID.
- * Prérequis : paquets construits (npm run build).
+ * Prérequis : paquets construits (npm run build). DEMO_ROOT : racine du code à construire (défaut :
+ * ce dépôt).
  */
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -32,7 +33,9 @@ if (!value) {
   console.error('Usage : node scripts/demo-deploy.mjs <main|0.1.4>')
   process.exit(1)
 }
-const ROOT = join(import.meta.dirname, '..')
+// Racine du code à construire : celle de ce dépôt, ou DEMO_ROOT (code d'une version publiée, récupéré
+// à son tag, plus ancien que ce script).
+const ROOT = process.env.DEMO_ROOT ?? join(import.meta.dirname, '..')
 const DEMO = join(ROOT, 'sites/demo')
 const wrangler = (args) =>
   execFileSync('npx', ['--yes', 'wrangler@4', ...args], { cwd: ROOT, stdio: 'inherit' })
