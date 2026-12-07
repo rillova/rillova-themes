@@ -3,9 +3,10 @@
  * adresse par combinaison : https://<thème>-<modèle>-<étiquette>.rillova-demo.pages.dev. La console de
  * Rillova y lance son audit pour comparer la version en cours (étiquette « main ») à la version
  * publiée (étiquette « v0-1-4 »…). Déploiements d'aperçu : Cloudflare les sert avec
- * « X-Robots-Tag: noindex », ils ne sont jamais indexés.
+ * « X-Robots-Tag: noindex », ils ne sont jamais indexés ; supprimés au bout de 4 h (demo-cleanup.mjs).
  *
- * Usage : node scripts/demo-deploy.mjs <étiquette> (main, ou la version publiée : 0.1.4)
+ * Usage : node scripts/demo-deploy.mjs <étiquette> [thème] (main, ou la version publiée : 0.1.4 ;
+ * tous les thèmes si le thème n'est pas précisé)
  * Variables : CLOUDFLARE_API_TOKEN (Pages : modification), CLOUDFLARE_ACCOUNT_ID.
  * Prérequis : paquets construits (npm run build). DEMO_ROOT : racine du code à construire (défaut :
  * ce dépôt).
@@ -29,6 +30,7 @@ export function alias(theme, model, value) {
 }
 
 const value = process.argv[2]
+const only = process.argv[3]
 if (!value) {
   console.error('Usage : node scripts/demo-deploy.mjs <main|0.1.4>')
   process.exit(1)
@@ -47,7 +49,11 @@ try {
   console.log(`Projet ${PROJECT} déjà présent.`)
 }
 
-for (const theme of THEMES) {
+if (only && !THEMES.includes(only)) {
+  console.error(`Thème inconnu : ${only}`)
+  process.exit(1)
+}
+for (const theme of only ? [only] : THEMES) {
   for (const model of MODELS) {
     const branch = alias(theme, model, value)
     const env = {
