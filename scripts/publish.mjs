@@ -4,18 +4,23 @@
  * ne republie rien. Avant toute publication, vérifie que chaque thème dépend de la version courante
  * du core (sinon un site installerait un thème avec un ancien core).
  *
- * Usage : node scripts/publish.mjs [--dry-run]
- * - En CI (GitHub Actions) : authentifiée par OIDC (trusted publishing, aucun jeton stocké).
- * - En local (première publication uniquement, après `npm login`).
+ * Usage : node scripts/publish.mjs <dossier> : prépare dans <dossier> les paquets (.tgz) des versions
+ * absentes du registre, numérotés dans l'ordre de publication (01-core d'abord). La publication
+ * elle-même (`npm publish` de ces fichiers, authentifiée par OIDC) a lieu dans un job séparé du
+ * workflow, qui seul reçoit le droit de publier et n'exécute aucun code du dépôt ni de ses dépendances.
  * Jamais de provenance : npm ne l'accepte que depuis un dépôt public, et ce dépôt est privé (la
  * provenance publierait d'ailleurs son nom et ses commits).
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
-const dryRun = process.argv.includes('--dry-run')
+const outDir = process.argv[2]
+if (!outDir) {
+  console.error('Usage : node scripts/publish.mjs <dossier des paquets>')
+  process.exit(1)
+}
 
 const read = (dir) => ({
   dir,
@@ -49,15 +54,21 @@ function published(name, version) {
   }
 }
 
+mkdirSync(outDir, { recursive: true })
+let order = 0
 for (const pkg of [core, ...themes]) {
   if (pkg.private) continue
   if (published(pkg.name, pkg.version)) {
     console.log(`= ${pkg.name}@${pkg.version} déjà publié`)
     continue
   }
-  const args = ['publish', '--workspace', pkg.name, '--access', 'public']
-  args.push('--provenance=false')
-  if (dryRun) args.push('--dry-run')
-  console.log(`${dryRun ? '(essai) ' : ''}→ ${pkg.name}@${pkg.version}`)
-  execFileSync('npm', args, { cwd: ROOT, stdio: 'inherit' })
+  const packed = execFileSync(
+    'npm',
+    ['pack', '--workspace', pkg.name, '--pack-destination', outDir, '--json', '--ignore-scripts'],
+    { cwd: ROOT, encoding: 'utf8' },
+  )
+  const file = JSON.parse(packed)[0].filename
+  order += 1
+  renameSync(join(outDir, file), join(outDir, `${String(order).padStart(2, '0')}-${file}`))
+  console.log(`→ ${pkg.name}@${pkg.version} prêt à publier`)
 }

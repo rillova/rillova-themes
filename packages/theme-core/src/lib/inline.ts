@@ -15,7 +15,7 @@ export function escapeHtml(value: string): string {
 }
 
 /** Cibles autorisées : https:// ou chemin interne (jamais javascript:, data:, //…). */
-const SAFE_LINK = /^(https:\/\/\S+|\/(?!\/)\S*)$/
+const SAFE_LINK = /^(https:\/\/\S+|\/(?![\/\\])[^\s\\]*)$/
 
 export function renderInline(text: string): string {
   const escaped = escapeHtml(text)

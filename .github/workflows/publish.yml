@@ -3,6 +3,9 @@ name: Publication npm
 # Lancement manuel uniquement (onglet Actions → Publication npm → Run workflow). Mode essai coché
 # par défaut : rien n'est publié tant qu'on ne le décoche pas. Seules les versions absentes du
 # registre sont publiées (scripts/publish.mjs).
+# Sécurité : le job « build » (dépendances, tests, build) n'a aucun droit de publication ; le job
+# « publish » reçoit seul le jeton OIDC et ne fait que publier les paquets préparés, sans exécuter
+# de code du dépôt ni de ses dépendances.
 on:
   workflow_dispatch:
     inputs:
@@ -19,50 +22,83 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publier @rillova/theme-core et les thèmes
+  build:
+    name: Vérifier et préparer les paquets
     runs-on: ubuntu-latest
     # Publication depuis main uniquement.
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/publish.mjs dist-npm
+      # Version lue dans le paquet du core (même numéro pour le core et les thèmes).
+      - id: version
+        run: echo "version=$(node -p "require('./packages/theme-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: npm-packages
+          path: dist-npm/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  publish:
+    name: Publier sur npm
+    needs: build
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       # Trusted publishing : npm vérifie l'identité de ce workflow (OIDC), aucun jeton stocké. Pas de
       # provenance : npm ne l'accepte que pour un dépôt public, et ce dépôt est privé.
       id-token: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: npm-packages
+          path: dist-npm
+        continue-on-error: true
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '24'
-          cache: npm
           registry-url: 'https://registry.npmjs.org'
-      # Trusted publishing demande npm 11.5.1 ou plus récent.
-      - run: npm install --global npm@11
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: node scripts/publish.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
-      # Version lue dans le paquet du core (même numéro pour le core et les thèmes).
-      - id: version
-        run: echo "version=$(node -p "require('./packages/theme-core/package.json').version")" >> "$GITHUB_OUTPUT"
-    outputs:
-      version: ${{ steps.version.outputs.version }}
+      # Trusted publishing demande npm 11.5.1 ou plus récent ; version figée.
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - name: Publier les paquets préparés (core d'abord)
+        env:
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          shopt -s nullglob
+          files=(dist-npm/*.tgz)
+          if [ ${#files[@]} -eq 0 ]; then echo "Rien à publier."; exit 0; fi
+          for file in "${files[@]}"; do
+            echo "→ $file"
+            npm publish "$file" --access public --provenance=false --ignore-scripts $DRY_RUN
+          done
 
   # Tag v<version> sur le commit publié : base de comparaison des correctifs pas encore publiés
   # (console de Rillova) et code des démos de cette version (déployées à la demande).
   tag:
     name: Tag de la version
-    needs: publish
+    needs: [build, publish]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: |
-          tag="v${{ needs.publish.outputs.version }}"
+          tag="v${{ needs.build.outputs.version }}"
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
             echo "$tag existe déjà"
           else

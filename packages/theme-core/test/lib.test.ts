@@ -37,6 +37,9 @@ describe('rendu du texte en ligne', () => {
     expect(renderInline('[b](/guides/choisir)')).toBe('<a href="/guides/choisir">b</a>')
     expect(renderInline('[c](javascript:alert(1))')).not.toContain('href')
     expect(renderInline('[d](//evil.example)')).not.toContain('href')
+    // « /\hôte » : les navigateurs le lisent comme « //hôte » (lien externe déguisé).
+    expect(renderInline('[e](/\\evil.example)')).not.toContain('href')
+    expect(renderInline('[f](/a\\b)')).not.toContain('href')
   })
 })
 
