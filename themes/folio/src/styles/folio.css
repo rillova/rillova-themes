@@ -1235,7 +1235,7 @@ a {
   margin: 0;
   font-family: var(--rl-font-heading);
   font-size: 1.15rem;
-  font-style: italic;
+  /* Romain : l'italique (65 Ko) n'est téléchargée que sur les pages qui en ont vraiment besoin. */
   line-height: 1.45;
 }
 

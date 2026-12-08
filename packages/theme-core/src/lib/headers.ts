@@ -69,5 +69,8 @@ export function securityHeaders(site: SiteData): string {
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/_rl/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 `
 }
