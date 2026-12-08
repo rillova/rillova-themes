@@ -1,0 +1,40 @@
+---
+import type { PageContext } from '../lib/context'
+
+/**
+ * Sélecteur de langue : chaque autre langue du site, vers la version équivalente de la page, sinon vers
+ * l'accueil de cette langue (plan §7). Relie aussi les versions par des liens HTML (maillage, pas
+ * seulement hreflang). Absent sur un site d'une seule langue.
+ */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, routed, locale, t } = ctx
+const locales = [site.config.locales.default, ...site.config.locales.others]
+const versions = site.translations.get(routed.page.translationKey) ?? []
+const links = locales
+  .filter((other) => other !== locale)
+  .flatMap((other) => {
+    const target =
+      versions.find((p) => p.page.locale === other) ??
+      site.pages.find((p) => p.page.locale === other && p.page.type === 'home')
+    if (!target) return []
+    const name = new Intl.DisplayNames([other], { type: 'language' }).of(
+      other.split('-')[0] ?? other,
+    )
+    return [{ href: target.path, locale: other, name: name ?? other }]
+  })
+---
+
+{links.length > 0 && (
+  <nav class="rl-container rl-languages" aria-label={t.languages}>
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href} hreflang={link.locale} lang={link.locale}>
+            {link.name.charAt(0).toUpperCase() + link.name.slice(1)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

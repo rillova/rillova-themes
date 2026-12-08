@@ -57,12 +57,33 @@ if (alternates.length > 1 && defaultVersion) {
   alternates.push({ hreflang: 'x-default', href: absolute(data, defaultVersion.path) })
 }
 const minutes = readingMinutes(page)
+// Image de partage : celle du produit testé, ou du premier produit d'une sélection.
+const shownProduct =
+  page.type === 'product'
+    ? page.product
+    : 'items' in page
+      ? [...page.items].sort((a, b) => a.rank - b.rank)[0]?.product
+      : undefined
+const productImage = shownProduct ? data.products.get(shownProduct)?.images[0] : undefined
+const image = productImage
+  ? {
+      src: absolute(data, productImage.url),
+      alt:
+        productImage.alt[routed.language] ?? productImage.alt[data.defaultLanguage] ?? page.title,
+    }
+  : undefined
+const editorial = ['product', 'roundup', 'budget', 'comparison', 'guide'].includes(page.type)
+// Titre suivi du nom du site quand la longueur le permet (affichage complet dans les résultats).
+const branded = `${page.metaTitle} · ${data.config.name}`
+const title = page.type !== 'home' && branded.length <= 65 ? branded : page.metaTitle
 ---
 
 <Layout
   ctx={ctx}
-  title={page.metaTitle}
+  title={title}
   description={page.metaDescription}
+  image={image}
+  ogType={editorial ? 'article' : 'website'}
   canonical={absolute(data, routed.path)}
   alternates={alternates.length > 1 ? alternates : []}
   jsonLd={pageJsonLd(data, routed, trail)}

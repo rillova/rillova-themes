@@ -14,12 +14,16 @@ export const GET: APIRoute = () => {
     const versions = (data.translations.get(routed.page.translationKey) ?? []).filter(
       (p) => !p.page.noindex,
     )
+    // Mêmes variantes que le HTML (page.astro) : chaque langue, plus x-default vers la langue principale.
+    const defaultVersion = versions.find((v) => v.page.locale === data.config.locales.default)
+    const alternates = versions.map((v) => ({ hreflang: v.page.locale, path: v.path }))
+    if (defaultVersion) alternates.push({ hreflang: 'x-default', path: defaultVersion.path })
     const links =
       versions.length > 1
-        ? versions
+        ? alternates
             .map(
               (v) =>
-                `    <xhtml:link rel="alternate" hreflang="${v.page.locale}" href="${escapeHtml(absolute(data, v.path))}"/>`,
+                `    <xhtml:link rel="alternate" hreflang="${v.hreflang}" href="${escapeHtml(absolute(data, v.path))}"/>`,
             )
             .join('\n') + '\n'
         : ''

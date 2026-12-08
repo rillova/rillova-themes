@@ -1008,3 +1008,24 @@ main.rl-container:focus {
     animation: none !important;
   }
 }
+
+/* Sélecteur de langue (sites multilingues), juste avant le pied de page. */
+.rl-languages {
+  padding-block: 1rem;
+}
+.rl-languages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--rl-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

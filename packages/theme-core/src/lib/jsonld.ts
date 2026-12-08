@@ -43,6 +43,9 @@ function productLd(site: SiteData, product: Product, routed: RoutedPage, withRev
   return {
     '@type': 'Product',
     name: productName(product, language, site.defaultLanguage),
+    ...(reviewUrl(site, product.reference, routed.page.locale)
+      ? { url: reviewUrl(site, product.reference, routed.page.locale) }
+      : {}),
     brand: { '@type': 'Brand', name: product.brand },
     ...(product.gtin ? { gtin: product.gtin } : {}),
     ...(product.mpn ? { mpn: product.mpn } : {}),
@@ -67,6 +70,7 @@ function productLd(site: SiteData, product: Product, routed: RoutedPage, withRev
           review: {
             '@type': 'Review',
             author: { '@type': 'Person', name: author.name },
+            datePublished: routed.page.publishedAt,
             reviewRating: {
               '@type': 'Rating',
               ratingValue: product.rating.overall,
@@ -85,6 +89,27 @@ function productLd(site: SiteData, product: Product, routed: RoutedPage, withRev
   }
 }
 
+/** Adresse de la page de test d'un produit dans la langue de la page, si elle existe. */
+function reviewUrl(site: SiteData, product: string, locale: string): string | undefined {
+  const review = site.pages.find(
+    (p) => p.page.type === 'product' && p.page.product === product && p.page.locale === locale,
+  )
+  return review ? absolute(site, review.path) : undefined
+}
+
+/** Questions-réponses de la page (texte brut), pour les moteurs génératifs. */
+function faqLd(page: { faq?: { question: string; answer: string }[] }) {
+  if (!page.faq || page.faq.length === 0) return undefined
+  return {
+    '@type': 'FAQPage',
+    mainEntity: page.faq.map((entry) => ({
+      '@type': 'Question',
+      name: plainText(entry.question),
+      acceptedAnswer: { '@type': 'Answer', text: plainText(entry.answer) },
+    })),
+  }
+}
+
 function itemList(texts: string[]) {
   return {
     '@type': 'ItemList',
@@ -93,6 +118,26 @@ function itemList(texts: string[]) {
       position: index + 1,
       name,
     })),
+  }
+}
+
+/** Article éditorial (guide, sélection) : titre, dates, auteur s'il est renseigné, éditeur, page. */
+function articleLd(site: SiteData, routed: RoutedPage, url: string) {
+  const { page } = routed
+  const author = page.author ? site.authors.get(page.author) : undefined
+  return {
+    '@type': 'Article',
+    headline: page.title,
+    ...('publishedAt' in page && page.publishedAt ? { datePublished: page.publishedAt } : {}),
+    dateModified: page.updatedAt,
+    inLanguage: page.locale,
+    mainEntityOfPage: url,
+    publisher: {
+      '@type': 'Organization',
+      name: site.config.legal.publisher,
+      url: site.config.domain,
+    },
+    ...(author ? { author: { '@type': 'Person', name: author.name } } : {}),
   }
 }
 
@@ -142,32 +187,28 @@ export function pageJsonLd(
           )
           .map((item, index) => {
             const product = site.products.get(item.product)
+            const reviewed = reviewUrl(site, item.product, page.locale)
             return {
               '@type': 'ListItem',
               position: index + 1,
               name: product
                 ? productName(product, routed.language, site.defaultLanguage)
                 : item.product,
+              ...(reviewed ? { url: reviewed } : {}),
             }
           }),
       })
+      if (page.type !== 'category') graph.push(articleLd(site, routed, url))
       break
     }
     case 'guide':
-      graph.push({
-        '@type': 'Article',
-        headline: page.title,
-        datePublished: page.publishedAt,
-        dateModified: page.updatedAt,
-        inLanguage: page.locale,
-        ...(page.author && site.authors.get(page.author)
-          ? { author: { '@type': 'Person', name: site.authors.get(page.author)?.name } }
-          : {}),
-      })
+      graph.push(articleLd(site, routed, url))
       break
     default:
       graph.push({ '@type': 'WebPage', name: page.title, url, inLanguage: page.locale })
   }
+  const faq = faqLd(page as { faq?: { question: string; answer: string }[] })
+  if (faq) graph.push(faq)
   return { '@context': 'https://schema.org', '@graph': graph.map((node) => ({ ...node })) }
 }
 

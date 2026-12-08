@@ -20,7 +20,6 @@ const suggestions = (data.config.navigation[locale] ?? []).flatMap((item) => {
   ctx={ctx}
   title={`${t.notFoundTitle} · ${data.config.name}`}
   description={`${t.notFoundText} ${t.notFoundHint}`}
-  canonical={new URL('/404/', data.config.domain).href}
   alternates={[]}
   noindex
 >

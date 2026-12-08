@@ -3,6 +3,7 @@ import 'virtual:rillova/styles'
 import { Footer, Header } from 'virtual:rillova/components'
 import { remoteImageOrigins } from '../lib/headers'
 import Consent from './Consent.astro'
+import LanguageSwitcher from './LanguageSwitcher.astro'
 import { serializeJsonLd } from '../lib/jsonld'
 import type { PageContext } from '../lib/context'
 
@@ -14,12 +15,27 @@ type Props = {
   ctx: PageContext
   title: string
   description: string
-  canonical: string
+  /** Adresse canonique ; absente sur une page qui n'en a pas (404). */
+  canonical?: string
   alternates: { hreflang: string; href: string }[]
   jsonLd?: unknown
   noindex?: boolean
+  /** Image de partage (adresse absolue) et son texte alternatif. */
+  image?: { src: string; alt: string }
+  /** article : test, sélection, guide ; website : le reste. */
+  ogType?: 'website' | 'article'
 }
-const { ctx, title, description, canonical, alternates, jsonLd, noindex } = Astro.props
+const {
+  ctx,
+  title,
+  description,
+  canonical,
+  alternates,
+  jsonLd,
+  noindex,
+  image,
+  ogType = 'website',
+} = Astro.props
 const { t, locale, site } = ctx
 const lang = locale
 // Connexion ouverte d'avance vers les serveurs d'images des marchands (DNS, TLS) : l'image principale
@@ -38,16 +54,19 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     ))}
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex, follow" />}
     {alternates.map((a) => (
       <link rel="alternate" hreflang={a.hreflang} href={a.href} />
     ))}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.config.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <meta property="og:image" content={image.src} />}
+    {image && <meta property="og:image:alt" content={image.alt} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <meta property="og:locale" content={locale.replace('-', '_')} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
@@ -69,6 +88,7 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     <main id="contenu" class="rl-container" tabindex="-1">
       <slot />
     </main>
+    <LanguageSwitcher ctx={ctx} />
     <Footer ctx={ctx} />
   </body>
 </html>
