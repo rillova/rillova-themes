@@ -204,6 +204,24 @@ export function initConsent() {
     if (status) status.textContent = status.dataset.saved ?? ''
     open?.focus()
   }
+  // Bannière fixe en bas : la page réserve sa hauteur au défilement, pour que l'élément qui reçoit le
+  // focus au clavier ne passe jamais dessous (WCAG 2.4.11).
+  const root = document.documentElement
+  const reserve = () => {
+    root.style.scrollPaddingBottom = banner.hidden ? '' : `${banner.offsetHeight + 16}px`
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(reserve).observe(banner)
+  new MutationObserver(reserve).observe(banner, { attributes: true, attributeFilter: ['hidden'] })
+  // Bannière rouverte (« Gérer les cookies ») : Échap la referme sans changer le choix.
+  banner.addEventListener('keydown', (event) => {
+    if (
+      event.key !== 'Escape' ||
+      undecided(readChoice(store?.getItem(KEY) ?? null, Date.now()), configured)
+    )
+      return
+    banner.hidden = true
+    open?.focus()
+  })
   const all = (value: boolean) =>
     Object.fromEntries(configured.map((tool) => [tool, value])) as Partial<Record<Tool, boolean>>
 
