@@ -83,7 +83,7 @@ jobs:
           if [ ${#files[@]} -eq 0 ]; then echo "Rien à publier."; exit 0; fi
           for file in "${files[@]}"; do
             echo "→ $file"
-            npm publish "$file" --access public --provenance=false --ignore-scripts $DRY_RUN
+            npm publish "./$file" --access public --provenance=false --ignore-scripts $DRY_RUN
           done
 
   # Tag v<version> sur le commit publié : base de comparaison des correctifs pas encore publiés
