@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro'
 import { Layout } from 'virtual:rillova/components'
 import { pageContext, site } from '../lib/context'
 
@@ -23,26 +24,31 @@ const suggestions = (data.config.navigation[locale] ?? []).flatMap((item) => {
   alternates={[]}
   noindex
 >
-  <section class="rl-notfound">
-    <p class="rl-kicker">{t.notFoundCode}</p>
-    <h1>{t.notFoundTitle}</h1>
-    <p class="rl-lead">{t.notFoundText}</p>
-    <p>
-      <a class="rl-cta" href={home.path}>
-        {t.backHome}
-      </a>
+  <div class="rl-container rl-404">
+    <p class="rl-404__code" aria-hidden="true">
+      404
     </p>
+    <h1 class="rl-title">{t.notFoundTitle}</h1>
+    <p class="rl-dek">{t.notFoundText}</p>
+    <a class="rl-link-arrow" href={home.path}>
+      {t.backHome}
+      <Icon name="arrow" />
+    </a>
     {suggestions.length > 0 && (
-      <nav class="rl-notfound__links" aria-labelledby="rl-notfound-hint">
-        <h2 id="rl-notfound-hint">{t.notFoundHint}</h2>
-        <ul>
+      <nav aria-labelledby="rl-notfound-hint">
+        <h2 class="rl-section__title" id="rl-notfound-hint">
+          {t.notFoundHint}
+        </h2>
+        <ul class="rl-404__cats rl-reset">
           {suggestions.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a class="rl-btn" href={item.href}>
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>
       </nav>
     )}
-  </section>
+  </div>
 </Layout>

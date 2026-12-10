@@ -4,6 +4,7 @@ import type { PageContext } from '../lib/context'
 import { format } from '../i18n'
 import { formatPrice, formatQuantity, pick } from '../lib/locale'
 import { lowestPrice } from '../lib/site'
+import Icon from './Icon.astro'
 
 /**
  * Filtres et tri d'une page catégorie, en amélioration progressive : le formulaire n'est affiché
@@ -78,60 +79,77 @@ const prices = [
 const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ?? 'EUR'
 ---
 
-<form class="rl-filters" data-rl-filters data-list={listId}>
-  <fieldset>
-    <legend>{t.filters}</legend>
-    <div class="rl-filters__grid">
-      <label>
-        <span>{t.sortBy}</span>
-        <select name="sort">
-          <option value="rank">{t.sortRank}</option>
-          <option value="price">{t.sortPrice}</option>
-          <option value="rating">{t.sortRating}</option>
-        </select>
-      </label>
+<div class="rl-catalog">
+  <details class="rl-filters">
+    <summary>
+      <Icon name="filter" />
+      {t.filters}
+      <Icon name="chevron" />
+    </summary>
+    <form id={`${listId}-filters`} data-rl-filters data-list={listId} aria-label={t.filters}>
       {prices.length > 1 && (
-        <label>
-          <span>{t.maxPrice}</span>
-          <select name="price" data-mode="max">
+        <fieldset class="rl-fieldset">
+          <legend>{t.maxPrice}</legend>
+          <select class="rl-select" name="price" data-mode="max" aria-label={t.maxPrice}>
             <option value="">{t.any}</option>
             {prices.map((price) => (
               <option value={price}>{formatPrice(price, currency, locale)}</option>
             ))}
           </select>
-        </label>
+        </fieldset>
       )}
-      {controls.map((control) =>
-        control.kind === 'boolean' ? (
-          <label class="rl-filters__check">
-            <input type="checkbox" name={`attr:${control.key}`} value="true" />
-            <span>{control.label}</span>
-          </label>
-        ) : (
-          <label>
-            <span>{control.label}</span>
-            <select name={`attr:${control.key}`} data-mode={control.mode}>
+      {controls.map((control) => (
+        <fieldset class="rl-fieldset">
+          <legend>{control.label}</legend>
+          {control.kind === 'boolean' ? (
+            <label class="rl-check">
+              <input type="checkbox" name={`attr:${control.key}`} value="true" />
+              {t.yes}
+            </label>
+          ) : (
+            <select
+              class="rl-select"
+              name={`attr:${control.key}`}
+              data-mode={control.mode}
+              aria-label={control.label}
+            >
               <option value="">{t.any}</option>
               {control.options.map((option) => (
                 <option value={option.value}>{option.label}</option>
               ))}
             </select>
-          </label>
-        ),
-      )}
+          )}
+        </fieldset>
+      ))}
+      <button type="reset" class="rl-btn">
+        {t.resetFilters}
+      </button>
+    </form>
+  </details>
+  <div>
+    <div class="rl-sortbar">
+      <p
+        class="rl-sortbar__count"
+        role="status"
+        aria-live="polite"
+        data-rl-filters-status={listId}
+        data-template={t.resultsCount}
+        data-empty={t.noResults}
+      >
+        {format(t.resultsCount, { count: products.length })}
+      </p>
+      <label class="rl-label" for={`${listId}-sort`}>
+        {t.sortBy}
+      </label>
+      <select class="rl-select" id={`${listId}-sort`} name="sort" form={`${listId}-filters`}>
+        <option value="rank">{t.sortRank}</option>
+        <option value="price">{t.sortPrice}</option>
+        <option value="rating">{t.sortRating}</option>
+      </select>
     </div>
-    <button type="reset" class="rl-cta rl-cta--secondary">
-      {t.resetFilters}
-    </button>
-  </fieldset>
-  <p
-    class="rl-filters__status"
-    role="status"
-    aria-live="polite"
-    data-template={t.resultsCount}
-    data-empty={t.noResults}
-  ></p>
-</form>
+    <slot />
+  </div>
+</div>
 
 <script>
   /** Applique filtres et tri à la liste : masque les produits exclus, réordonne, annonce le résultat. */
@@ -139,7 +157,9 @@ const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ??
     const list = document.getElementById(form.dataset.list ?? '')
     if (!list) continue
     const items = [...list.querySelectorAll<HTMLElement>(':scope > li')]
-    const status = form.querySelector<HTMLElement>('.rl-filters__status')
+    const status = document.querySelector<HTMLElement>(
+      `[data-rl-filters-status="${form.dataset.list ?? ''}"]`,
+    )
 
     const apply = () => {
       const data = new FormData(form)
@@ -184,6 +204,10 @@ const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ??
       }
     }
     form.addEventListener('change', apply)
+    // Tri dans la barre au-dessus de la liste, rattaché au formulaire par l'attribut form.
+    for (const field of document.querySelectorAll(`[form="${form.id}"]`)) {
+      field.addEventListener('change', apply)
+    }
     form.addEventListener('reset', () => requestAnimationFrame(apply))
   }
 </script>

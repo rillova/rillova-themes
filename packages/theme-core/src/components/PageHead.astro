@@ -1,0 +1,52 @@
+---
+import type { PageContext } from '../lib/context'
+import Breadcrumb from './Breadcrumb.astro'
+import Byline from './Byline.astro'
+import Icon from './Icon.astro'
+import Kicker from './Kicker.astro'
+
+/**
+ * Haut d'une page éditoriale : fil d'Ariane, surtitre, titre (H1), chapô, auteur et fraîcheur, puis
+ * la mention d'affiliation quand la page contient des liens marchands (visible dès le haut).
+ */
+type Props = {
+  ctx: PageContext
+  trail: { name: string; path: string }[]
+  minutes?: number
+  dek?: string
+  /** La page contient des liens marchands : mention d'affiliation affichée. */
+  affiliate?: boolean
+}
+const { ctx, trail, minutes, dek, affiliate } = Astro.props
+const { site, page, locale, t } = ctx
+const policy = site.pages.find(
+  (p) =>
+    p.page.locale === locale &&
+    p.page.type === 'legal' &&
+    'legalType' in p.page &&
+    p.page.legalType === 'affiliation',
+)
+---
+
+<Breadcrumb ctx={ctx} trail={trail} />
+<header class="rl-pagehead rl-container">
+  <Kicker ctx={ctx} />
+  <h1 class="rl-title">{page.title}</h1>
+  {dek && <p class="rl-dek">{dek}</p>}
+  {minutes !== undefined && <Byline ctx={ctx} minutes={minutes} />}
+  <slot />
+  {affiliate && (
+    <aside class="rl-disclosure" aria-label={t.disclosureLabel}>
+      <Icon name="info" />
+      <p>
+        {t.affiliateDisclosure}
+        {policy && (
+          <>
+            {' '}
+            <a href={policy.path}>{t.affiliatePolicy}</a>
+          </>
+        )}
+      </p>
+    </aside>
+  )}
+</header>

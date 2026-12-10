@@ -2,7 +2,10 @@
   "groups": [
     {
       "id": "colors",
-      "label": { "fr": "Couleurs", "en": "Colors" },
+      "label": {
+        "fr": "Couleurs",
+        "en": "Colors"
+      },
       "settings": [
         {
           "id": "primary",
@@ -16,12 +19,22 @@
           "id": "accent",
           "type": "color",
           "token": "--rl-accent",
-          "default": "#1f4d3a",
+          "default": "#8c3b1b",
           "contrastWith": "--rl-bg",
           "minContrast": 4.5
         },
-        { "id": "background", "type": "color", "token": "--rl-bg", "default": "#fbf8f3" },
-        { "id": "surface", "type": "color", "token": "--rl-surface", "default": "#f1ece3" },
+        {
+          "id": "background",
+          "type": "color",
+          "token": "--rl-bg",
+          "default": "#fbf8f3"
+        },
+        {
+          "id": "surface",
+          "type": "color",
+          "token": "--rl-surface",
+          "default": "#f1ece3"
+        },
         {
           "id": "text",
           "type": "color",
@@ -31,18 +44,10 @@
           "minContrast": 4.5
         },
         {
-          "id": "textMuted",
-          "type": "color",
-          "token": "--rl-text-muted",
-          "default": "#5e574e",
-          "contrastWith": "--rl-bg",
-          "minContrast": 4.5
-        },
-        {
           "id": "border",
           "type": "color",
           "token": "--rl-border",
-          "default": "#8c857b",
+          "default": "#8a8174",
           "contrastWith": "--rl-bg",
           "minContrast": 3
         }
@@ -50,9 +55,17 @@
     },
     {
       "id": "cta",
-      "label": { "fr": "Bouton d'achat", "en": "Buy button" },
+      "label": {
+        "fr": "Bouton d'achat",
+        "en": "Buy button"
+      },
       "settings": [
-        { "id": "background", "type": "color", "token": "--rl-cta-bg", "default": "#16130f" },
+        {
+          "id": "background",
+          "type": "color",
+          "token": "--rl-cta-bg",
+          "default": "#16130f"
+        },
         {
           "id": "text",
           "type": "color",
@@ -65,7 +78,10 @@
     },
     {
       "id": "shape",
-      "label": { "fr": "Formes", "en": "Shapes" },
+      "label": {
+        "fr": "Formes",
+        "en": "Shapes"
+      },
       "settings": [
         {
           "id": "radius",
@@ -80,7 +96,10 @@
     },
     {
       "id": "layout",
-      "label": { "fr": "Mise en page", "en": "Layout" },
+      "label": {
+        "fr": "Mise en page",
+        "en": "Layout"
+      },
       "settings": [
         {
           "id": "density",
@@ -88,9 +107,18 @@
           "token": "--rl-space",
           "default": "normal",
           "options": [
-            { "value": "compact", "css": "0.85rem" },
-            { "value": "normal", "css": "1.1rem" },
-            { "value": "airy", "css": "1.4rem" }
+            {
+              "value": "compact",
+              "css": "0.85rem"
+            },
+            {
+              "value": "normal",
+              "css": "1.1rem"
+            },
+            {
+              "value": "airy",
+              "css": "1.4rem"
+            }
           ]
         },
         {
@@ -99,9 +127,18 @@
           "token": "--rl-container",
           "default": "normal",
           "options": [
-            { "value": "narrow", "css": "66rem" },
-            { "value": "normal", "css": "74rem" },
-            { "value": "wide", "css": "82rem" }
+            {
+              "value": "narrow",
+              "css": "66rem"
+            },
+            {
+              "value": "normal",
+              "css": "74rem"
+            },
+            {
+              "value": "wide",
+              "css": "82rem"
+            }
           ]
         }
       ]

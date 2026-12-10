@@ -49,7 +49,9 @@
   --rl-radius: 12px;
   --rl-space: 1rem;
   --rl-container: 78rem;
-  --labo-elevation: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --labo-elevation:
+    0 1px 2px color-mix(in oklab, var(--rl-text) 4%, transparent),
+    0 8px 24px -12px color-mix(in oklab, var(--rl-text) 12%, transparent);
   --labo-grid: 1;
 }
 
@@ -145,7 +147,7 @@ h4 {
     linear-gradient(var(--rl-border-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--rl-border-soft) 1px, transparent 1px);
   background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, var(--rl-text) 30%, transparent 85%);
 }
 
 /* Sections numérotées automatiquement (compteur CSS, aucun texte en dur) */
@@ -257,8 +259,8 @@ h4 {
 .rl-cta {
   font-weight: 600;
   box-shadow:
-    0 1px 0 rgb(0 0 0 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
+    0 1px 0 color-mix(in oklab, var(--rl-text) 8%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--rl-bg) 14%, transparent);
   border-radius: calc(var(--rl-radius) * 0.75);
 }
 .rl-btn {
@@ -474,7 +476,7 @@ h4 {
 .rl-consent {
   box-shadow:
     var(--labo-elevation),
-    0 30px 60px -30px rgb(0 0 0 / 0.35);
+    0 30px 60px -30px color-mix(in oklab, var(--rl-text) 35%, transparent);
 }
 
 @media (min-width: 64rem) {

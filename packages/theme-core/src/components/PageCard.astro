@@ -1,14 +1,40 @@
 ---
+import type { PageContext } from '../lib/context'
 import type { RoutedPage } from '../lib/site'
+import { format } from '../i18n'
+import { formatDate } from '../lib/locale'
+import { illustration } from '../lib/teaser'
+import ProductImage from './ProductImage.astro'
 
-/** Lien vers une autre page du site (accueil, articles liés) : titre et résumé. */
-type Props = { routed: RoutedPage }
-const { routed } = Astro.props
+/**
+ * Carte d'une page du site (pages liées, accueil) : image du produit qui l'illustre, nature de la
+ * page, titre (lien), résumé, date de mise à jour. À placer dans une liste `.rl-pages`.
+ */
+type Props = { ctx: PageContext; routed: RoutedPage; headingLevel?: 2 | 3 }
+const { ctx, routed, headingLevel = 3 } = Astro.props
+const { site, market, language, fallback, locale, t } = ctx
+const { page } = routed
+const product = illustration(site, page, market)
+const kind = page.type in t.kinds ? t.kinds[page.type as keyof typeof t.kinds] : undefined
+const Heading = `h${headingLevel}` as 'h2' | 'h3'
 ---
 
-<article class="rl-pagecard">
-  <h3>
-    <a href={routed.path}>{routed.page.title}</a>
-  </h3>
-  <p>{routed.page.metaDescription}</p>
-</article>
+<li class="rl-pagecard">
+  {product && (
+    <ProductImage
+      product={product}
+      language={language}
+      fallback={fallback}
+      class="rl-pagecard__img"
+    />
+  )}
+  {kind && <p class="rl-pagecard__type">{kind}</p>}
+  <Heading class="rl-pagecard__title">
+    <a href={routed.path}>{page.title}</a>
+  </Heading>
+  <p class="rl-pagecard__excerpt">{page.metaDescription}</p>
+  <p class="rl-pagecard__date">
+    {format(t.updatedOn, { date: '' })}
+    <time datetime={page.updatedAt}>{formatDate(page.updatedAt, locale)}</time>
+  </p>
+</li>

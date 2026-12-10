@@ -1,0 +1,15 @@
+---
+import type { PageContext } from '../lib/context'
+import { formatNumber } from '../lib/locale'
+
+/** Note de la rédaction sur 10 (saisie par l'utilisateur, jamais inventée). */
+type Props = { ctx: PageContext; value: number; big?: boolean }
+const { ctx, value, big } = Astro.props
+const { locale, t } = ctx
+---
+
+<p class:list={['rl-score', { 'rl-score--big': big }]}>
+  <span class="rl-score__value">{formatNumber(value, locale)}</span>
+  <span class="rl-score__max">/10</span>
+  <span class="rl-visually-hidden"> : {t.editorialScore}</span>
+</p>

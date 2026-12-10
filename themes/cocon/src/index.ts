@@ -13,9 +13,6 @@ const here = (path: string) => fileURLToPath(new URL(path, SRC))
 export default function cocon(options: Pick<ThemeOptions, 'dataDir'> = {}): AstroIntegration {
   return rillovaTheme({
     ...options,
-    components: {
-      ProductCard: here('./components/ProductCard.astro'),
-    },
     variants: { header: 'classic', card: 'stacked' },
     styles: [here('./styles/cocon.css')],
     settings: here('../theme.settings.json'),

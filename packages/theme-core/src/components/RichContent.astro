@@ -1,4 +1,7 @@
 ---
+import CtaGroup from './CtaGroup.astro'
+import Faq from './Faq.astro'
+import Icon from './Icon.astro'
 import type { RichContent } from '../schemas'
 import type { PageContext } from '../lib/context'
 import {
@@ -70,7 +73,7 @@ const available = (reference: string) => {
       )
     case 'image':
       return (
-        <figure>
+        <figure class="rl-figure">
           <img
             src={block.src}
             alt={block.alt}
@@ -85,7 +88,7 @@ const available = (reference: string) => {
     case 'table':
       return (
         <div
-          class="rl-table-scroll"
+          class="rl-table-wrap"
           role="region"
           aria-label={block.caption ?? block.header.join(', ')}
           tabindex="0"
@@ -113,9 +116,20 @@ const available = (reference: string) => {
       )
     case 'callout':
       return (
-        <p class:list={['rl-callout', `rl-callout--${block.tone}`]}>
-          <Inline text={block.text} />
-        </p>
+        <aside
+          class:list={['rl-callout', `rl-callout--${block.tone}`]}
+          aria-label={ctx.t.callouts[block.tone]}
+        >
+          <Icon
+            name={block.tone === 'tip' ? 'tip' : block.tone === 'warning' ? 'warning' : 'info'}
+            class="rl-callout__icon"
+          />
+          <div>
+            <p>
+              <Inline text={block.text} />
+            </p>
+          </div>
+        </aside>
       )
     case 'productCard': {
       const product = available(block.product)
@@ -127,7 +141,14 @@ const available = (reference: string) => {
           {block.products.map((reference) => {
             const product = available(reference)
             return (
-              product && <ProductCard ctx={ctx} product={product} titleTag={cardTitles[index]} />
+              product && (
+                <ProductCard
+                  ctx={ctx}
+                  product={product}
+                  titleTag={cardTitles[index]}
+                  variant="stacked"
+                />
+              )
             )
           })}
         </div>
@@ -151,7 +172,7 @@ const available = (reference: string) => {
     }
     case 'ctaButton': {
       const product = available(block.product)
-      return product && <OfferButtons ctx={ctx} product={product} limit={1} />
+      return product && <CtaGroup ctx={ctx} product={product} />
     }
     case 'prosCons': {
       const product = site.products.get(block.product)
@@ -162,17 +183,6 @@ const available = (reference: string) => {
       return product && <RatingBox ctx={ctx} product={product} />
     }
     case 'faq':
-      return (
-        <div class="rl-faq">
-          {block.items.map((item) => (
-            <details>
-              <summary>{item.question}</summary>
-              <p>
-                <Inline text={item.answer} />
-              </p>
-            </details>
-          ))}
-        </div>
-      )
+      return <Faq items={block.items} />
   }
 })}

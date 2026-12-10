@@ -4,6 +4,8 @@ import type { PageContext } from '../lib/context'
 import { format } from '../i18n'
 import { formatNumber, formatPrice, formatQuantity, pick } from '../lib/locale'
 import { lowestPrice, productName } from '../lib/site'
+import Icon from './Icon.astro'
+import ProductImage from './ProductImage.astro'
 
 /**
  * Tableau comparatif calculé depuis le catalogue (caractéristiques typées, prix du marché). La
@@ -15,7 +17,8 @@ type Column =
   | { kind: 'rating' }
   | { kind: 'attribute'; attribute: string }
   | { kind: 'field'; field: 'bestFor'; label: string }
-type Row = { product: Product; bestFor?: string }
+/** `href` : ancre ou page du produit (lien depuis le tableau). */
+type Row = { product: Product; bestFor?: string; href?: string }
 type Props = { ctx: PageContext; rows: Row[]; columns: Column[]; caption: string }
 const { ctx, rows, columns, caption } = Astro.props
 const { locale, language, market, fallback, t } = ctx
@@ -89,11 +92,16 @@ const cell = (row: Row, column: Column): string => {
       return formatQuantity(attribute.value, attribute.unit, locale)
     }
   }
+} /** Oui/Non d'une caractéristique booléenne (icône + texte), sinon null. */
+const flag = (row: Row, column: Column): boolean | null => {
+  if (column.kind !== 'attribute') return null
+  const attribute = attributeOf(row.product, column.attribute)
+  return attribute?.type === 'boolean' ? attribute.value : null
 }
 ---
 
-<div class="rl-table-scroll" role="region" aria-label={caption} tabindex="0">
-  <table class="rl-table">
+<div class="rl-ctable-wrap" role="region" aria-label={caption} tabindex="0">
+  <table class="rl-ctable">
     <caption>{caption}</caption>
     <thead>
       <tr>
@@ -106,13 +114,40 @@ const cell = (row: Row, column: Column): string => {
     <tbody>
       {rows.map((row) => (
         <tr>
-          <th scope="row">{productName(row.product, language, fallback)}</th>
+          <th scope="row">
+            <span class="rl-ctable__product">
+              <ProductImage product={row.product} language={language} fallback={fallback} />
+              {row.href ? (
+                <a href={row.href}>{productName(row.product, language, fallback)}</a>
+              ) : (
+                productName(row.product, language, fallback)
+              )}
+            </span>
+          </th>
           {columns.map((column, index) => {
             const isBest = best[index] !== null && numeric(row, column) === best[index]
+            const yes = flag(row, column)
+            if (yes !== null)
+              return (
+                <td>
+                  <span class={yes ? 'rl-yes' : 'rl-no'}>
+                    <Icon name={yes ? 'check' : 'minus'} />
+                    {yes ? t.yes : t.no}
+                  </span>
+                </td>
+              )
+            if (column.kind === 'field') return <td class="rl-ctable__who">{cell(row, column)}</td>
             return (
-              <td class:list={[isBest && 'rl-best']}>
-                {cell(row, column)}
-                {isBest && <span class="rl-best__label">{t.bestValue}</span>}
+              <td class="rl-ctable__num">
+                {isBest ? (
+                  <span class="rl-best">
+                    <Icon name="check" />
+                    {cell(row, column)}
+                    <span class="rl-visually-hidden"> ({t.bestValue})</span>
+                  </span>
+                ) : (
+                  cell(row, column)
+                )}
               </td>
             )
           })}
@@ -121,3 +156,7 @@ const cell = (row: Row, column: Column): string => {
     </tbody>
   </table>
 </div>
+<p class="rl-ctable-legend">
+  <Icon name="check" />
+  {t.bestValue}
+</p>

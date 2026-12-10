@@ -3,15 +3,10 @@ import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
 import { formatQuantity, pick } from '../lib/locale'
 
-/** Caractéristiques d'un produit, rangées par groupe (depuis le catalogue, toujours à jour). */
+/** Caractéristiques d'un produit (depuis le catalogue, toujours à jour). */
 type Props = { ctx: PageContext; product: Product }
 const { ctx, product } = Astro.props
 const { locale, language, fallback, t } = ctx
-const groups = new Map<string, typeof product.attributes>()
-for (const attribute of product.attributes) {
-  const name = attribute.group ? pick(attribute.group, language, fallback) : t.other
-  groups.set(name, [...(groups.get(name) ?? []), attribute])
-}
 const value = (attribute: Product['attributes'][number]) => {
   if (attribute.type === 'boolean') return attribute.value ? t.yes : t.no
   if (attribute.type === 'text') return pick(attribute.value, language, fallback)
@@ -20,19 +15,12 @@ const value = (attribute: Product['attributes'][number]) => {
 ---
 
 {product.attributes.length > 0 && (
-  <div class="rl-specs">
-    {[...groups].map(([group, attributes]) => (
-      <div class="rl-specs__group">
-        {groups.size > 1 && <h3>{group}</h3>}
-        <dl>
-          {attributes.map((attribute) => (
-            <div>
-              <dt>{pick(attribute.label, language, fallback)}</dt>
-              <dd>{value(attribute)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+  <dl class="rl-dl">
+    {product.attributes.map((attribute) => (
+      <>
+        <dt>{pick(attribute.label, language, fallback)}</dt>
+        <dd>{value(attribute)}</dd>
+      </>
     ))}
-  </div>
+  </dl>
 )}

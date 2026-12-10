@@ -1,0 +1,50 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatPrice, formatShortDate } from '../lib/locale'
+import { productName } from '../lib/site'
+import Icon from './Icon.astro'
+
+/**
+ * Bouton multi-marchands (bloc « ctaButton ») : une offre par marchand, prix dans le bouton, puis le
+ * produit et la date de vérification des prix.
+ */
+type Props = { ctx: PageContext; product: Product; limit?: number }
+const { ctx, product, limit = 3 } = Astro.props
+const { market, locale, language, fallback, t } = ctx
+const name = productName(product, language, fallback)
+const offers = [...(product.offers[market] ?? [])]
+  .sort((a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity))
+  .slice(0, limit)
+const checked = offers.map((offer) => offer.priceCheckedAt).find(Boolean)
+---
+
+{offers.length > 0 && (
+  <div class="rl-ctas">
+    {offers.map((offer) => (
+      <a
+        class="rl-cta"
+        href={offer.url}
+        rel="sponsored noopener"
+        target="_blank"
+        data-rl-merchant={offer.merchant}
+        data-rl-product={product.reference}
+      >
+        <span class="rl-cta__label">{format(t.seeAt, { merchant: offer.merchant })}</span>
+        {offer.priceMinor !== undefined && (
+          <span class="rl-cta__price">{formatPrice(offer.priceMinor, offer.currency, locale)}</span>
+        )}
+        <Icon name="external" />
+        <span class="rl-visually-hidden">
+          {' '}
+          ({name}) {t.sponsoredNewTab}
+        </span>
+      </a>
+    ))}
+    <p class="rl-ctas__note">
+      {name}
+      {checked && <> · {format(t.priceCheckedOn, { date: formatShortDate(checked, locale) })}</>}
+    </p>
+  </div>
+)}

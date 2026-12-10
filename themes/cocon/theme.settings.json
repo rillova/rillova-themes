@@ -19,7 +19,7 @@
           "id": "accent",
           "type": "color",
           "token": "--rl-accent",
-          "default": "#a84a22",
+          "default": "#9a431f",
           "contrastWith": "--rl-bg",
           "minContrast": 4.5
         },
@@ -44,18 +44,10 @@
           "minContrast": 4.5
         },
         {
-          "id": "textMuted",
-          "type": "color",
-          "token": "--rl-text-muted",
-          "default": "#55504a",
-          "contrastWith": "--rl-bg",
-          "minContrast": 4.5
-        },
-        {
           "id": "border",
           "type": "color",
           "token": "--rl-border",
-          "default": "#8f887e",
+          "default": "#80796f",
           "contrastWith": "--rl-bg",
           "minContrast": 3
         }

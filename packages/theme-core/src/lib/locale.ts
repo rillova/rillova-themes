@@ -52,3 +52,12 @@ export function formatDate(date: string, locale: string): string {
 export function formatNumber(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
 }
+
+/** Date courte (« 8 déc. ») : prix vérifiés, cartes. */
+export function formatShortDate(date: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(date))
+}

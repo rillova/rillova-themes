@@ -44,18 +44,10 @@
           "minContrast": 4.5
         },
         {
-          "id": "textMuted",
-          "type": "color",
-          "token": "--rl-text-muted",
-          "default": "#526071",
-          "contrastWith": "--rl-bg",
-          "minContrast": 4.5
-        },
-        {
           "id": "border",
           "type": "color",
           "token": "--rl-border",
-          "default": "#8a95a6",
+          "default": "#7d889b",
           "contrastWith": "--rl-bg",
           "minContrast": 3
         }

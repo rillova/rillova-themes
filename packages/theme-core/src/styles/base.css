@@ -2424,3 +2424,42 @@ table {
     border: 1px solid;
   }
 }
+
+/* Amélioration progressive : filtres et tri de la catégorie n'existent qu'avec JavaScript (classe
+   rl-js posée avant le premier rendu) ; sans lui, la liste reste complète. */
+html:not(.rl-js) .rl-filters,
+html:not(.rl-js) .rl-sortbar label,
+html:not(.rl-js) .rl-sortbar select {
+  display: none;
+}
+
+/* Ajout d'intégration : face-à-face lisible sur petit écran (colonnes l'une sous l'autre plutôt que
+   des colonnes trop étroites pour l'image et les caractéristiques). */
+.rl-vs__col,
+.rl-vs__col > * {
+  min-inline-size: 0;
+}
+@media (max-width: 30rem) {
+  .rl-vs,
+  .rl-vs--3,
+  .rl-vs--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ajout d'intégration : bouton d'achat robuste aux noms de marchands longs (le libellé se replie au
+   lieu de faire déborder la page) ; pleine largeur dans le verdict sur petit écran. */
+.rl-cta {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+}
+.rl-cta__label {
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 30rem) {
+  .rl-verdict__winner .rl-cta {
+    inline-size: 100%;
+    margin-inline-start: 0;
+  }
+}

@@ -68,6 +68,11 @@ describe('réglages de Folio', () => {
     expect(problems.join('\n')).toMatch(/réglage inconnu « colors.inconnu »/)
   })
 
+  it('ignore un réglage retiré du thème (valeur encore enregistrée par un site)', () => {
+    const { problems } = resolve('encre', { 'colors.textMuted': '#5e574e' })
+    expect(problems).toEqual([])
+  })
+
   it('refuse une valeur qui n’est pas une couleur (pas d’injection de CSS)', () => {
     const { problems } = resolve('encre', { 'colors.primary': 'red; } body { display: none' })
     expect(problems.join('\n')).toMatch(/valeur refusée pour « colors.primary »/)

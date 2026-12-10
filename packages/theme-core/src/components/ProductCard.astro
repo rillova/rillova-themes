@@ -1,29 +1,87 @@
 ---
+import { variants } from 'virtual:rillova/options'
 import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
-import { OfferButtons } from 'virtual:rillova/components'
+import { formatQuantity, pick } from '../lib/locale'
 import { productName } from '../lib/site'
+import Cta from './Cta.astro'
+import Price from './Price.astro'
 import ProductImage from './ProductImage.astro'
+import Score from './Score.astro'
 
-/** Carte d'un produit : image, nom, badge éventuel, meilleure offre du marché. */
+/**
+ * Carte produit commune aux thèmes : image et badge, marque, nom (lien vers le test), raison du
+ * choix, caractéristiques principales, note de la rédaction, prix daté et bouton d'achat. Variante du
+ * thème (verticale, en ligne ou compacte), modifiable par l'appelant.
+ */
 type Props = {
   ctx: PageContext
   product: Product
   badge?: string
   href?: string
+  reason?: string
   /** Niveau du titre, selon la place de la carte dans la page (h3 par défaut). */
   titleTag?: 'h2' | 'h3' | 'h4'
+  variant?: 'stacked' | 'row' | 'compact'
 }
-const { ctx, product, badge, href, titleTag: Title = 'h3' } = Astro.props
-const { language, fallback } = ctx
+const {
+  ctx,
+  product,
+  badge,
+  href,
+  reason,
+  titleTag: Title = 'h3',
+  variant = variants.card,
+} = Astro.props
+const { market, locale, language, fallback, t } = ctx
 const name = productName(product, language, fallback)
+const best = [...(product.offers[market] ?? [])].sort(
+  (a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity),
+)[0]
+const specs = product.attributes.slice(0, 3).map((attribute) => ({
+  key: pick(attribute.label, language, fallback),
+  value:
+    attribute.type === 'boolean'
+      ? attribute.value
+        ? t.yes
+        : t.no
+      : attribute.type === 'text'
+        ? pick(attribute.value, language, fallback)
+        : formatQuantity(attribute.value, attribute.unit, locale),
+  numeric: attribute.type === 'number',
+}))
+const score = product.rating?.overall
 ---
 
-<article class="rl-card">
-  <ProductImage product={product} language={language} fallback={fallback} class="rl-card__image" />
-  <div class="rl-card__body">
-    {badge && <p class="rl-badge">{badge}</p>}
-    <Title class="rl-card__title">{href ? <a href={href}>{name}</a> : name}</Title>
-    <OfferButtons ctx={ctx} product={product} limit={1} />
+<article class={`rl-pcard rl-pcard--${variant}`}>
+  <div class="rl-pcard__media">
+    <ProductImage product={product} language={language} fallback={fallback} class="rl-pcard__img" />
+    {badge && <span class="rl-badge rl-pcard__badge">{badge}</span>}
   </div>
+  <div class="rl-pcard__body">
+    <p class="rl-pcard__brand">{product.brand}</p>
+    <Title class="rl-pcard__title">{href ? <a href={href}>{name}</a> : name}</Title>
+    {reason && <p class="rl-pcard__reason">{reason}</p>}
+    {variant !== 'compact' && specs.length > 0 && (
+      <ul class="rl-specs" aria-label={t.keySpecsShort}>
+        {specs.map((spec) => (
+          <li>
+            <span class="rl-specs__k">{spec.key}</span>{' '}
+            {spec.numeric ? <span class="rl-num">{spec.value}</span> : spec.value}
+          </li>
+        ))}
+      </ul>
+    )}
+    {score !== undefined && (
+      <div class="rl-pcard__row">
+        <Score ctx={ctx} value={score} />
+      </div>
+    )}
+  </div>
+  {best && (
+    <div class="rl-pcard__foot">
+      <Price ctx={ctx} offer={best} />
+      <Cta ctx={ctx} product={product} offer={best} />
+    </div>
+  )}
 </article>

@@ -1,19 +1,13 @@
 ---
 import type { Product } from '../schemas'
 import type { PageContext } from '../lib/context'
-import { format } from '../i18n'
-import { formatDate, formatPrice } from '../lib/locale'
-import { productName } from '../lib/site'
+import Cta from './Cta.astro'
+import Price from './Price.astro'
 
-/**
- * Offres du marché de la page, de la moins chère à la plus chère : lien direct vers le marchand,
- * toujours `rel="sponsored noopener"` (Google), prix daté (prix figés au build).
- */
+/** Offres du marché de la page, de la moins chère à la plus chère : marchand, prix daté, bouton. */
 type Props = { ctx: PageContext; product: Product; limit?: number }
 const { ctx, product, limit = 3 } = Astro.props
-const { market, locale, language, fallback, t } = ctx
-// Nom du produit dans chaque lien : plusieurs « Voir l'offre » sur une page restent distinguables.
-const name = productName(product, language, fallback)
+const { market, t } = ctx
 const offers = [...(product.offers[market] ?? [])]
   .sort((a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity))
   .slice(0, limit)
@@ -21,35 +15,18 @@ const offers = [...(product.offers[market] ?? [])]
 
 {offers.length > 0 && (
   <ul class="rl-offers">
-    {offers.map((offer, index) => (
+    {offers.map((offer) => (
       <li class="rl-offer">
-        <a
-          class:list={['rl-cta', index > 0 && 'rl-cta--secondary']}
-          href={offer.url}
-          rel="sponsored noopener"
-          target="_blank"
-          data-rl-merchant={offer.merchant}
-          data-rl-product={product.reference}
-        >
-          {format(t.seeOffer, { merchant: offer.merchant })}
-          <span class="rl-sr">
-            {' '}
-            ({name}) {t.newTab}
-          </span>
-        </a>
-        <span class="rl-offer__meta">
-          {offer.priceMinor !== undefined && (
-            <strong class="rl-price">
-              {formatPrice(offer.priceMinor, offer.currency, locale)}
-            </strong>
-          )}
-          <span>{t.availability[offer.availability]}</span>
-          {offer.priceCheckedAt && (
-            <span class="rl-muted">
-              {format(t.priceCheckedOn, { date: formatDate(offer.priceCheckedAt, locale) })}
-            </span>
-          )}
-        </span>
+        <div>
+          <span class="rl-offer__merchant">{offer.merchant}</span>
+          <div class="rl-offer__meta">
+            <Price ctx={ctx} offer={offer} tag="span" />
+            {offer.availability !== 'IN_STOCK' && offer.availability !== 'UNKNOWN' && (
+              <span>{t.availability[offer.availability]}</span>
+            )}
+          </div>
+        </div>
+        <Cta ctx={ctx} product={product} offer={offer} />
       </li>
     ))}
   </ul>

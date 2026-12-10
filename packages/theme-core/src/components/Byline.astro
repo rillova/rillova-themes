@@ -5,7 +5,8 @@ import { formatDate } from '../lib/locale'
 import Icon from './Icon.astro'
 
 /** Auteur (photo, nom, rôle), date de mise à jour (fraîcheur visible) et temps de lecture. */
-type Props = { ctx: PageContext; minutes: number }
+/** `minutes` absent : pas de temps de lecture (accueil). */
+type Props = { ctx: PageContext; minutes?: number }
 const { ctx, minutes } = Astro.props
 const { site, page, locale, language, fallback, t } = ctx
 const author = page.author ? site.authors.get(page.author) : undefined
@@ -34,8 +35,10 @@ const role = (author?.localizations[language] ?? author?.localizations[fallback]
       <time datetime={page.updatedAt}>{formatDate(page.updatedAt, locale)}</time>
     </span>
   </span>
-  <span class="rl-meta__item">
-    <Icon name="clock" />
-    {format(t.readingTime, { minutes })}
-  </span>
+  {minutes !== undefined && (
+    <span class="rl-meta__item">
+      <Icon name="clock" />
+      {format(t.readingTime, { minutes })}
+    </span>
+  )}
 </div>

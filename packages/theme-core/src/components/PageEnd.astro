@@ -1,0 +1,39 @@
+---
+import type { PageContext } from '../lib/context'
+import { absolute } from '../lib/jsonld'
+import AuthorBox from './AuthorBox.astro'
+import Icon from './Icon.astro'
+
+/**
+ * Fin d'une page éditoriale : liens de partage (simples liens, aucun script tiers) et bloc auteur ;
+ * les pages liées sont passées dans le slot.
+ */
+type Props = { ctx: PageContext }
+const { ctx } = Astro.props
+const { site, routed, page, t } = ctx
+const url = encodeURIComponent(absolute(site, routed.path))
+const title = encodeURIComponent(page.title)
+const networks = [
+  { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+  { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
+  { name: 'X', href: `https://x.com/intent/post?url=${url}&text=${title}` },
+]
+---
+
+<div class="rl-endmatter">
+  <div class="rl-share">
+    <span class="rl-share__label">{t.share}</span>
+    <a href={`mailto:?subject=${title}&body=${url}`}>
+      <Icon name="mail" />
+      {t.email}
+    </a>
+    {networks.map((network) => (
+      <a href={network.href} rel="noopener" target="_blank">
+        {network.name}
+        <span class="rl-visually-hidden"> {t.newTab}</span>
+      </a>
+    ))}
+  </div>
+  <AuthorBox ctx={ctx} />
+</div>
+<slot />

@@ -51,6 +51,11 @@ export const manifestSchema = z.object({
   id: z.string(),
   name: z.string(),
   contractVersion: z.literal(1),
+  /**
+   * Réglages retirés dans une version du thème (ex. couleur désormais calculée) : une valeur encore
+   * enregistrée pour un site est ignorée au lieu de bloquer son build.
+   */
+  retiredSettings: z.array(z.string()).default([]),
   /** Paires propres au thème (ses jetons --<thème>-…), vérifiées comme les paires communes. */
   contrastPairs: z.array(z.tuple([token, token, z.number().min(1).max(21)])).default([]),
   presets: z.array(
@@ -107,7 +112,7 @@ export function resolveTokens(
   for (const [key, value] of Object.entries(theme.settings)) {
     const s = all.find((candidate) => candidate.key === key)
     if (!s) {
-      problems.push(`réglage inconnu « ${key} »`)
+      if (!manifest.retiredSettings.includes(key)) problems.push(`réglage inconnu « ${key} »`)
       continue
     }
     const css = checkedValue(s, value)

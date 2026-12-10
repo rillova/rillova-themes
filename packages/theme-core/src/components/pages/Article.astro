@@ -2,60 +2,102 @@
 import type { Page } from '../../schemas'
 import type { PageContext } from '../../lib/context'
 import { ProductCard } from 'virtual:rillova/components'
-import AuthorBox from '../AuthorBox.astro'
+import { anchor } from '../../lib/inline'
 import PageCard from '../PageCard.astro'
-import Breadcrumb from '../Breadcrumb.astro'
-import Byline from '../Byline.astro'
+import PageEnd from '../PageEnd.astro'
+import PageHead from '../PageHead.astro'
 import RichContent from '../RichContent.astro'
+import Toc from '../Toc.astro'
 
-/** Guide, page libre, page légale : un titre et du contenu riche. */
+/**
+ * Guide (article long avec sommaire, produits cités, pages liées), page libre et page légale (texte
+ * sobre, colonne étroite, sans auteur ni partage).
+ */
 type Article = Extract<Page, { type: 'guide' | 'page' | 'legal' }>
 type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
 const { ctx, trail, minutes } = Astro.props
 const page = ctx.page as Article
 const { site, market, locale, t } = ctx
-const relatedProducts =
-  page.type === 'guide'
-    ? page.relatedProducts.flatMap((reference) => {
-        const product = site.products.get(reference)
-        return product && (product.offers[market]?.length ?? 0) > 0 ? [product] : []
-      })
-    : []
-const relatedPages =
-  page.type === 'guide'
-    ? page.relatedPages.flatMap((id) => {
-        const found = site.pages.find((p) => p.page.id === id && p.page.locale === locale)
-        return found ? [found] : []
-      })
-    : []
+const guide = page.type === 'guide'
+const relatedProducts = guide
+  ? page.relatedProducts.flatMap((reference) => {
+      const product = site.products.get(reference)
+      return product && (product.offers[market]?.length ?? 0) > 0 ? [product] : []
+    })
+  : []
+const relatedPages = guide
+  ? page.relatedPages.flatMap((id) => {
+      const found = site.pages.find((p) => p.page.id === id && p.page.locale === locale)
+      return found ? [found] : []
+    })
+  : []
+const sections = [
+  ...page.content
+    .filter((block) => block.type === 'heading' && block.level === 2)
+    .map((block) => {
+      const text = (block as { text: string }).text
+      return { id: anchor(text), label: text }
+    }),
+  ...(relatedProducts.length > 0 ? [{ id: 'produits-lies', label: t.relatedProducts }] : []),
+]
+const affiliate =
+  relatedProducts.length > 0 ||
+  page.content.some((block) =>
+    ['productCard', 'productGrid', 'comparisonTable', 'ctaButton'].includes(block.type),
+  )
 ---
 
-<Breadcrumb ctx={ctx} trail={trail} />
-<article class="rl-article">
-  <header class="rl-article__header">
-    <h1>{page.title}</h1>
-    {page.type === 'guide' && <Byline ctx={ctx} minutes={minutes} />}
-  </header>
-  <RichContent ctx={ctx} blocks={page.content} />
-  {relatedProducts.length > 0 && (
-    <section aria-labelledby="produits-cites">
-      <h2 id="produits-cites">{t.relatedProducts}</h2>
-      <div class="rl-grid">
-        {relatedProducts.map((product) => (
-          <ProductCard ctx={ctx} product={product} />
-        ))}
+{page.type === 'legal' ? (
+  <>
+    <PageHead ctx={ctx} trail={trail} />
+    <div class="rl-container rl-container--narrow rl-legal">
+      <div class="rl-prose">
+        <RichContent ctx={ctx} blocks={page.content} />
       </div>
-    </section>
-  )}
-  {relatedPages.length > 0 && (
-    <section aria-labelledby="a-lire">
-      <h2 id="a-lire">{t.relatedPages}</h2>
-      <div class="rl-grid">
-        {relatedPages.map((p) => (
-          <PageCard routed={p} />
-        ))}
+    </div>
+  </>
+) : (
+  <>
+    <PageHead ctx={ctx} trail={trail} minutes={guide ? minutes : undefined} affiliate={affiliate} />
+    <div class:list={['rl-container', guide ? 'rl-layout rl-layout--toc' : 'rl-container--narrow']}>
+      {guide && <Toc ctx={ctx} sections={sections} />}
+      <div class="rl-content">
+        <article class:list={['rl-prose', { 'rl-prose--lead': guide }]}>
+          <RichContent ctx={ctx} blocks={page.content} />
+        </article>
+        {relatedProducts.length > 0 && (
+          <section class="rl-section" aria-labelledby="produits-lies">
+            <div class="rl-section__head">
+              <h2 class="rl-section__title" id="produits-lies">
+                {t.relatedProducts}
+              </h2>
+            </div>
+            <div class="rl-grid rl-grid--2">
+              {relatedProducts.map((product) => (
+                <ProductCard ctx={ctx} product={product} variant="stacked" />
+              ))}
+            </div>
+          </section>
+        )}
+        {guide && (
+          <PageEnd ctx={ctx}>
+            {relatedPages.length > 0 && (
+              <section class="rl-section rl-related" aria-labelledby="a-lire">
+                <div class="rl-section__head">
+                  <h2 class="rl-section__title" id="a-lire">
+                    {t.relatedPages}
+                  </h2>
+                </div>
+                <ul class="rl-pages">
+                  {relatedPages.map((p) => (
+                    <PageCard ctx={ctx} routed={p} />
+                  ))}
+                </ul>
+              </section>
+            )}
+          </PageEnd>
+        )}
       </div>
-    </section>
-  )}
-  {page.type === 'guide' && <AuthorBox ctx={ctx} />}
-</article>
+    </div>
+  </>
+)}

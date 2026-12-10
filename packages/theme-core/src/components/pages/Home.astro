@@ -1,28 +1,21 @@
 ---
-import type { Page, Product } from '../../schemas'
+import type { Page } from '../../schemas'
 import type { PageContext } from '../../lib/context'
 import type { RoutedPage } from '../../lib/site'
-import {
-  ComparisonTable,
-  OfferButtons,
-  ProductCard,
-  ProsCons,
-  RatingBox,
-} from 'virtual:rillova/components'
+import { ProductCard } from 'virtual:rillova/components'
 import { format } from '../../i18n'
-import { formatPrice } from '../../lib/locale'
-import { lowestPrice, productName } from '../../lib/site'
+import { illustration } from '../../lib/teaser'
+import Byline from '../Byline.astro'
+import Icon from '../Icon.astro'
 import Inline from '../Inline.astro'
 import PageCard from '../PageCard.astro'
-import PageTeaser from '../PageTeaser.astro'
 import ProductImage from '../ProductImage.astro'
 import RichContent from '../RichContent.astro'
 
 /**
- * Accueil, selon le modèle du site (site.config.json → model) : mêmes données (`featured`), mise en
- * avant différente. Comparateur : comparatifs et classement ; budget : tranches de prix ; tops et
- * guides : une page à la une puis la grille ; tests : derniers tests et mieux notés ; niche : un
- * produit en vedette.
+ * Accueil : bandeau (titre, texte, mention d'affiliation, image), catégories, « À la une », produits
+ * mis en avant, introduction. Même mise en page pour tous les modèles ; « À la une » met en avant les
+ * pages propres au modèle du site (comparatifs, budgets, tops, tests), à défaut les pages choisies.
  */
 type Home = Extract<Page, { type: 'home' }>
 type Props = { ctx: PageContext }
@@ -45,250 +38,160 @@ const inLocale = (type: Page['type']) =>
     .filter((p) => p.page.type === type && p.page.locale === locale && !p.page.noindex)
     .sort((a, b) => b.page.updatedAt.localeCompare(a.page.updatedAt))
 
-const featuredPages = page.featured.pages.flatMap((id) => {
+const chosen = page.featured.pages.flatMap((id) => {
   const found = byId(id)
   return found ? [found] : []
 })
-const featuredProducts = page.featured.products.flatMap((reference) => {
-  const product = available(reference)
-  return product ? [product] : []
-})
-const categoryPages = page.featured.categories.flatMap((id) => {
-  const found = site.pages.find(
-    (p) => p.page.type === 'category' && p.page.category === id && p.page.locale === locale,
-  )
+const byModel: Record<string, { type: Page['type']; title: string }> = {
+  comparator: { type: 'comparison', title: t.homeSections.comparisons },
+  budget: { type: 'budget', title: t.homeSections.byBudget },
+  roundups: { type: 'roundup', title: t.homeSections.featured },
+  reviews: { type: 'product', title: t.homeSections.latestReviews },
+}
+const emphasis = model ? byModel[model] : undefined
+const modelPages = emphasis ? inLocale(emphasis.type) : []
+const featured: RoutedPage[] = [
+  ...modelPages,
+  ...chosen.filter((p) => !modelPages.includes(p)),
+].slice(0, 6)
+const featuredTitle = emphasis && modelPages.length > 0 ? emphasis.title : t.homeSections.featured
+const products = page.featured.products.flatMap((reference) => {
+  const found = available(reference)
   return found ? [found] : []
 })
-
-/** Pages mises en avant, sinon les plus récentes des types donnés (jamais de section vide). */
-const pagesOf = (types: Page['type'][], limit = 6): RoutedPage[] => {
-  const chosen = featuredPages.filter((p) => types.includes(p.page.type))
-  if (chosen.length > 0) return chosen.slice(0, limit)
-  return types.flatMap((type) => inLocale(type)).slice(0, limit)
-}
-
-// Budget : une tranche par page budget, de la moins chère à la plus chère, avec son premier choix.
-const tiers = (model === 'budget' ? inLocale('budget') : [])
-  .flatMap((routed) => {
-    if (routed.page.type !== 'budget') return []
-    const best = [...routed.page.items]
-      .sort((a, b) => a.rank - b.rank)
-      .map((item) => available(item.product))
-      .find((p): p is Product => !!p)
-    const currency = best?.offers[market]?.[0]?.currency ?? 'EUR'
-    return [{ routed, maxPrice: routed.page.maxPrice, currency, best }]
-  })
-  .sort((a, b) => a.maxPrice - b.maxPrice)
-
-// Tests : produits les mieux notés parmi ceux qui ont un test publié.
-const topRated = (model === 'reviews' ? inLocale('product') : [])
-  .flatMap((routed) => {
-    if (routed.page.type !== 'product') return []
-    const product = available(routed.page.product)
-    return product?.rating?.overall !== undefined ? [{ product, routed }] : []
-  })
-  .sort((a, b) => (b.product.rating?.overall ?? 0) - (a.product.rating?.overall ?? 0))
-
-const spotlight = model === 'niche' ? featuredProducts[0] : undefined
-const spotlightReview = spotlight ? reviewOf(spotlight.reference) : undefined
-const roundupPages = pagesOf(['roundup', 'budget', 'guide', 'comparison'], 7)
-const comparisonPages = pagesOf(['comparison'])
-const reviewPages = pagesOf(['product'])
-const guidePages = pagesOf(['guide', 'comparison', 'product', 'roundup'])
-
-// « Les mieux notés » seulement s'il montre au moins un produit absent des derniers avis : sur un
-// petit site, les deux sections répéteraient les mêmes produits.
-const reviewedAbove = new Set(
-  model === 'reviews'
-    ? reviewPages.flatMap((p) => (p.page.type === 'product' ? [p.page.product] : []))
-    : [],
+const categories = page.featured.categories.flatMap((id) => {
+  const category = site.categories.get(id)
+  const routed = site.pages.find(
+    (p) => p.page.type === 'category' && p.page.category === id && p.page.locale === locale,
+  )
+  if (!category || !routed) return []
+  const name = category.localizations[language]?.name ?? category.localizations[fallback]?.name
+  const count = category.products.filter((reference) => available(reference)).length
+  return [
+    {
+      routed,
+      name: name ?? routed.page.title,
+      count,
+      image: illustration(site, routed.page, market),
+    },
+  ]
+})
+const heroProduct = products[0]
+const policy = site.pages.find(
+  (p) =>
+    p.page.locale === locale &&
+    p.page.type === 'legal' &&
+    'legalType' in p.page &&
+    p.page.legalType === 'affiliation',
 )
-const topRatedShown = topRated.some(({ product }) => !reviewedAbove.has(product.reference))
-  ? topRated.slice(0, 6)
-  : []
 ---
 
-<section class="rl-hero">
-  <h1>{page.hero.title}</h1>
-  <p class="rl-lead">
-    <Inline text={page.hero.text} />
-  </p>
-</section>
-<div class="rl-article">
-  <RichContent ctx={ctx} blocks={page.intro} />
-</div>
-
-{spotlight && (
-  <section class="rl-spotlight" aria-labelledby="rl-spotlight-title">
-    <div class="rl-spotlight__media">
-      <ProductImage
-        product={spotlight}
-        language={language}
-        fallback={fallback}
-        priority
-        class="rl-spotlight__image"
-      />
+<section class="rl-hero rl-container" aria-labelledby="hero-titre">
+  <div class="rl-hero__copy">
+    <h1 class="rl-hero__title" id="hero-titre">
+      {page.hero.title}
+    </h1>
+    <p class="rl-hero__text">
+      <Inline text={page.hero.text} />
+    </p>
+    <div class="rl-disclosure">
+      <Icon name="info" />
+      <p>
+        {t.affiliateDisclosure}
+        {policy && (
+          <>
+            {' '}
+            <a href={policy.path}>{t.affiliatePolicy}</a>
+          </>
+        )}
+      </p>
     </div>
-    <div class="rl-spotlight__body">
-      <p class="rl-kicker">{t.homeSections.spotlight}</p>
-      <h2 id="rl-spotlight-title">{productName(spotlight, language, fallback)}</h2>
-      <RatingBox ctx={ctx} product={spotlight} />
-      <ProsCons ctx={ctx} product={spotlight} />
-      <OfferButtons ctx={ctx} product={spotlight} limit={1} />
-      {spotlightReview && (
-        <p>
-          <a href={spotlightReview.path}>{t.homeSections.readReview}</a>
-        </p>
-      )}
-    </div>
-  </section>
-)}
-
-{tiers.length > 0 && (
-  <section aria-labelledby="rl-tiers">
-    <h2 id="rl-tiers">{t.homeSections.byBudget}</h2>
-    <ul class="rl-grid rl-list rl-tiers">
-      {tiers.map((tier) => (
-        <li class="rl-tier">
-          <p class="rl-tier__price">
-            {format(t.homeSections.under, {
-              price: formatPrice(tier.maxPrice, tier.currency, locale, true),
-            })}
-          </p>
-          {tier.best && (
-            <div class="rl-tier__best">
-              <ProductImage
-                product={tier.best}
-                language={language}
-                fallback={fallback}
-                class="rl-tier__image"
-              />
-              <p>
-                <span class="rl-tier__label">{t.homeSections.bestInTier}</span>
-                <strong>{productName(tier.best, language, fallback)}</strong>
-                {lowestPrice(tier.best, market) !== null && (
-                  <span>
-                    {formatPrice(lowestPrice(tier.best, market) ?? 0, tier.currency, locale)}
-                  </span>
-                )}
-              </p>
-            </div>
-          )}
-          <a class="rl-cta rl-cta--secondary" href={tier.routed.path}>
-            {t.homeSections.seeSelection}
-            <span class="rl-sr"> : {tier.routed.page.title}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
-
-{model === 'comparator' && comparisonPages.length > 0 && (
-  <section aria-labelledby="rl-comparisons">
-    <h2 id="rl-comparisons">{t.homeSections.comparisons}</h2>
-    <div class="rl-grid">
-      {comparisonPages.map((p) => (
-        <PageTeaser ctx={ctx} routed={p} />
-      ))}
-    </div>
-  </section>
-)}
-
-{model === 'comparator' && featuredProducts.length > 1 && (
-  <section aria-labelledby="rl-top-products">
-    <h2 id="rl-top-products">{t.homeSections.topProducts}</h2>
-    <ComparisonTable
-      ctx={ctx}
-      caption={t.comparison}
-      rows={featuredProducts.map((product) => ({ product }))}
-      columns={[
-        { kind: 'price' },
-        { kind: 'rating' },
-        ...(featuredProducts[0]?.attributes ?? [])
-          .slice(0, 2)
-          .map((a) => ({ kind: 'attribute' as const, attribute: a.key })),
-      ]}
+  </div>
+  {heroProduct && (
+    <ProductImage
+      product={heroProduct}
+      language={language}
+      fallback={fallback}
+      priority
+      class="rl-hero__img"
     />
-  </section>
-)}
+  )}
+</section>
 
-{model === 'roundups' && roundupPages[0] && (
-  <section aria-labelledby="rl-featured">
-    <h2 id="rl-featured">{t.homeSections.featured}</h2>
-    <div class="rl-magazine">
-      <PageTeaser ctx={ctx} routed={roundupPages[0]} feature />
-      <div class="rl-grid">
-        {roundupPages.slice(1).map((p) => (
-          <PageTeaser ctx={ctx} routed={p} />
-        ))}
+<div class="rl-container">
+  {categories.length > 0 && (
+    <section class="rl-section" aria-labelledby="categories">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="categories">
+          {t.exploreCategories}
+        </h2>
       </div>
-    </div>
-  </section>
-)}
+      <ul class="rl-cats">
+        {categories.map((category) => (
+          <li class="rl-cat">
+            <a href={category.routed.path}>
+              {category.image && (
+                <ProductImage product={category.image} language={language} fallback={fallback} />
+              )}
+              <span class="rl-cat__name">{category.name}</span>
+              <span class="rl-cat__count">{format(t.productCount, { count: category.count })}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
-{model === 'reviews' && reviewPages.length > 0 && (
-  <section aria-labelledby="rl-latest-reviews">
-    <h2 id="rl-latest-reviews">{t.homeSections.latestReviews}</h2>
-    <div class="rl-grid">
-      {reviewPages.map((p) => (
-        <PageTeaser ctx={ctx} routed={p} />
-      ))}
-    </div>
-  </section>
-)}
+  {featured.length > 0 && (
+    <section class="rl-section" aria-labelledby="a-la-une">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="a-la-une">
+          {featuredTitle}
+        </h2>
+      </div>
+      <ul class="rl-pages">
+        {featured.map((routed) => (
+          <PageCard ctx={ctx} routed={routed} />
+        ))}
+      </ul>
+    </section>
+  )}
 
-{topRatedShown.length > 0 && (
-  <section aria-labelledby="rl-top-rated">
-    <h2 id="rl-top-rated">{t.homeSections.topRated}</h2>
-    <div class="rl-grid">
-      {topRatedShown.map(({ product, routed }) => (
-        <ProductCard ctx={ctx} product={product} href={routed.path} />
-      ))}
-    </div>
-  </section>
-)}
+  {products.length > 0 && (
+    <section class="rl-section" aria-labelledby="produits">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="produits">
+          {t.featuredProducts}
+        </h2>
+      </div>
+      <ul class="rl-list rl-list--stacked rl-grid">
+        {products.map((product) => (
+          <li>
+            <ProductCard
+              ctx={ctx}
+              product={product}
+              href={reviewOf(product.reference)?.path}
+              variant="stacked"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
-{categoryPages.length > 0 && (
-  <section aria-labelledby="rl-categories">
-    <h2 id="rl-categories">{t.featuredCategories}</h2>
-    <div class="rl-grid">
-      {categoryPages.map((p) => (
-        <PageCard routed={p} />
-      ))}
-    </div>
-  </section>
-)}
-
-{model === 'niche' && featuredProducts.length > 1 && (
-  <section aria-labelledby="rl-alternatives">
-    <h2 id="rl-alternatives">{t.homeSections.alternatives}</h2>
-    <div class="rl-grid">
-      {featuredProducts.slice(1).map((product) => (
-        <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
-      ))}
-    </div>
-  </section>
-)}
-
-{model === 'budget' && featuredProducts.length > 0 && (
-  <section aria-labelledby="rl-products">
-    <h2 id="rl-products">{t.featuredProducts}</h2>
-    <div class="rl-grid">
-      {featuredProducts.map((product) => (
-        <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
-      ))}
-    </div>
-  </section>
-)}
-
-{(model === 'budget' || model === 'niche') && guidePages.length > 0 && (
-  <section aria-labelledby="rl-guides">
-    <h2 id="rl-guides">{t.homeSections.guides}</h2>
-    <div class="rl-grid">
-      {guidePages.map((p) => (
-        <PageTeaser ctx={ctx} routed={p} />
-      ))}
-    </div>
-  </section>
-)}
+  {page.intro.length > 0 && (
+    <section class="rl-section" aria-labelledby="introduction">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="introduction">
+          {t.aboutSite}
+        </h2>
+      </div>
+      <div class="rl-intro">
+        <div class="rl-prose">
+          <RichContent ctx={ctx} blocks={page.intro} level={2} />
+        </div>
+        <Byline ctx={ctx} />
+      </div>
+    </section>
+  )}
+</div>

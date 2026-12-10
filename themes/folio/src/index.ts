@@ -13,9 +13,6 @@ const here = (path: string) => fileURLToPath(new URL(path, SRC))
 export default function folio(options: Pick<ThemeOptions, 'dataDir'> = {}): AstroIntegration {
   return rillovaTheme({
     ...options,
-    components: {
-      ProductCard: here('./components/ProductCard.astro'),
-    },
     variants: { header: 'masthead', card: 'row' },
     styles: [here('./styles/folio.css')],
     settings: here('../theme.settings.json'),

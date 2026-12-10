@@ -1,20 +1,26 @@
 ---
 import type { Page } from '../../schemas'
 import type { PageContext } from '../../lib/context'
-import { OfferButtons, ProductCard, ProsCons, RatingBox } from 'virtual:rillova/components'
+import { OfferButtons, ProsCons, RatingBox } from 'virtual:rillova/components'
+import { format } from '../../i18n'
 import { productName } from '../../lib/site'
-import AuthorBox from '../AuthorBox.astro'
-import Breadcrumb from '../Breadcrumb.astro'
-import Byline from '../Byline.astro'
+import Cta from '../Cta.astro'
+import CtaGroup from '../CtaGroup.astro'
+import Faq from '../Faq.astro'
+import Icon from '../Icon.astro'
 import Inline from '../Inline.astro'
-import Kicker from '../Kicker.astro'
+import PageEnd from '../PageEnd.astro'
+import PageHead from '../PageHead.astro'
+import Price from '../Price.astro'
 import ProductImage from '../ProductImage.astro'
 import RichContent from '../RichContent.astro'
 import SpecsTable from '../SpecsTable.astro'
+import Toc from '../Toc.astro'
 
 /**
- * Test d'un produit : achat accessible dès le haut (image, note, offres datées), test, méthode de test
- * (preuve de première main), caractéristiques, points forts / faibles, verdict, alternatives.
+ * Test d'un produit : achat accessible dès le haut (image, note, caractéristiques, offres datées),
+ * introduction, avis, méthode de test (preuve de première main), points forts et faibles,
+ * alternatives, verdict, FAQ.
  */
 type Review = Extract<Page, { type: 'product' }>
 type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
@@ -26,98 +32,162 @@ const available = (reference: string) => {
   const found = site.products.get(reference)
   return found && (found.offers[market]?.length ?? 0) > 0 ? found : undefined
 }
+const bestOffer = (data: NonNullable<typeof product>) =>
+  [...(data.offers[market] ?? [])].sort(
+    (a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity),
+  )[0]
 const alternatives = page.alternatives.flatMap((alternative) => {
   const found = available(alternative.product)
   return found ? [{ ...alternative, data: found }] : []
 })
+const pathOf = (reference: string) =>
+  site.pages.find(
+    (p) =>
+      p.page.type === 'product' && p.page.product === reference && p.page.locale === ctx.locale,
+  )?.path
+const name = product ? productName(product, language, fallback) : page.title
+const sections = [
+  { id: 'introduction', label: t.introduction, show: true },
+  { id: 'avis', label: t.ourReview, show: page.review.length > 0 },
+  { id: 'methode', label: t.testMethod, show: !!page.testMethod },
+  { id: 'avantages', label: t.prosAndCons, show: !!product },
+  { id: 'alternatives', label: t.alternatives, show: alternatives.length > 0 },
+  { id: 'verdict', label: t.verdict, show: true },
+  { id: 'faq', label: t.faq, show: page.faq.length > 0 },
+].filter((section) => section.show)
 ---
 
-<Breadcrumb ctx={ctx} trail={trail} />
-<article class="rl-article">
-  <header class="rl-article__header">
-    <Kicker ctx={ctx} />
-    <h1>{page.title}</h1>
-    <Byline ctx={ctx} minutes={minutes} />
-  </header>
+<PageHead ctx={ctx} trail={trail} minutes={minutes} affiliate />
 
-  {product && (
-    <section class="rl-review-hero" aria-label={productName(product, language, fallback)}>
-      <ProductImage
-        product={product}
-        language={language}
-        fallback={fallback}
-        priority
-        class="rl-review-hero__image"
-      />
-      <div class="rl-review-hero__body">
-        <RatingBox ctx={ctx} product={product} />
-        <OfferButtons ctx={ctx} product={product} />
-      </div>
-    </section>
-  )}
-
-  <p class="rl-lead">
-    <Inline text={page.intro} />
-  </p>
-  <RichContent ctx={ctx} blocks={page.review} />
-
-  {page.testMethod && (
-    <section class="rl-callout rl-callout--info" aria-labelledby="methode">
-      <h2 id="methode">{t.testMethod}</h2>
-      <p>
-        <Inline text={page.testMethod} />
+{product && (
+  <section class="rl-product rl-container" aria-labelledby="fiche">
+    <ProductImage
+      product={product}
+      language={language}
+      fallback={fallback}
+      priority
+      class="rl-product__img"
+    />
+    <div class="rl-product__info">
+      <p class="rl-product__brand">
+        {format(t.brandModel, { brand: product.brand, model: product.model })}
       </p>
-    </section>
-  )}
-
-  {product && product.attributes.length > 0 && (
-    <section aria-labelledby="caracteristiques">
-      <h2 id="caracteristiques">{t.keySpecs}</h2>
+      <h2 class="rl-product__name" id="fiche">
+        {name}
+      </h2>
+      <RatingBox ctx={ctx} product={product} />
       <SpecsTable ctx={ctx} product={product} />
-    </section>
-  )}
-
-  {product && <ProsCons ctx={ctx} product={product} />}
-
-  <section class="rl-final" aria-labelledby="verdict">
-    <h2 id="verdict">{t.ourVerdict}</h2>
-    <p>
-      <Inline text={page.verdict} />
-    </p>
-    {product && <OfferButtons ctx={ctx} product={product} limit={1} />}
+      <h3 class="rl-product__offers-title">{t.offers}</h3>
+      <OfferButtons ctx={ctx} product={product} />
+    </div>
   </section>
+)}
 
-  {alternatives.length > 0 && (
-    <section aria-labelledby="alternatives">
-      <h2 id="alternatives">{t.alternatives}</h2>
-      <div class="rl-grid">
-        {alternatives.map((alternative) => (
-          <div class="rl-alternative">
-            <ProductCard ctx={ctx} product={alternative.data} />
-            <p>
-              <Inline text={alternative.reason} />
+<div class="rl-container rl-layout rl-layout--toc">
+  <Toc ctx={ctx} sections={sections} />
+  <div class="rl-content">
+    <section aria-labelledby="introduction">
+      <h2 class="rl-visually-hidden" id="introduction">
+        {t.introduction}
+      </h2>
+      <div class="rl-prose rl-prose--lead">
+        <p>
+          <Inline text={page.intro} />
+        </p>
+      </div>
+    </section>
+
+    {page.review.length > 0 && (
+      <section aria-labelledby="avis">
+        <h2 class="rl-section__title" id="avis">
+          {t.ourReview}
+        </h2>
+        <div class="rl-prose">
+          <RichContent ctx={ctx} blocks={page.review} level={2} />
+        </div>
+      </section>
+    )}
+
+    {page.testMethod && (
+      <section class="rl-method" aria-labelledby="methode">
+        <h2 class="rl-section__title" id="methode">
+          <Icon name="lab" /> {t.testMethod}
+        </h2>
+        <p>
+          <Inline text={page.testMethod} />
+        </p>
+      </section>
+    )}
+
+    {product && (
+      <section aria-labelledby="avantages">
+        <h2 class="rl-section__title" id="avantages">
+          {t.prosAndCons}
+        </h2>
+        <ProsCons ctx={ctx} product={product} />
+      </section>
+    )}
+
+    {alternatives.length > 0 && (
+      <section aria-labelledby="alternatives">
+        <h2 class="rl-section__title" id="alternatives">
+          {t.alternatives}
+        </h2>
+        <ul class="rl-alts">
+          {alternatives.map((alternative) => {
+            const offer = bestOffer(alternative.data)
+            const href = pathOf(alternative.product)
+            const altName = productName(alternative.data, language, fallback)
+            return (
+              <li class="rl-alt">
+                <ProductImage product={alternative.data} language={language} fallback={fallback} />
+                <div>
+                  <h3 class="rl-alt__name">{href ? <a href={href}>{altName}</a> : altName}</h3>
+                  {offer && <Price ctx={ctx} offer={offer} />}
+                </div>
+                <p class="rl-alt__reason">
+                  <Inline text={alternative.reason} />
+                </p>
+                <CtaGroup ctx={ctx} product={alternative.data} />
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )}
+
+    <section class="rl-verdict" aria-labelledby="verdict">
+      <h2 class="rl-verdict__title" id="verdict">
+        {t.verdict}
+      </h2>
+      <p>
+        <Inline text={page.verdict} />
+      </p>
+      {product && bestOffer(product) && (
+        <div class="rl-verdict__winner">
+          <ProductImage product={product} language={language} fallback={fallback} />
+          <div>
+            <p class="rl-verdict__name">
+              <strong>{name}</strong>
             </p>
+            <Price ctx={ctx} offer={bestOffer(product)!} />
           </div>
-        ))}
-      </div>
+          <Cta ctx={ctx} product={product} offer={bestOffer(product)!} price />
+        </div>
+      )}
     </section>
-  )}
 
-  {page.faq.length > 0 && (
-    <section aria-labelledby="faq">
-      <h2 id="faq">{t.faq}</h2>
-      <div class="rl-faq">
-        {page.faq.map((item) => (
-          <details>
-            <summary>{item.question}</summary>
-            <p>
-              <Inline text={item.answer} />
-            </p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )}
+    {page.faq.length > 0 && (
+      <section class="rl-section" aria-labelledby="faq">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="faq">
+            {t.faq}
+          </h2>
+        </div>
+        <Faq items={page.faq} />
+      </section>
+    )}
 
-  <AuthorBox ctx={ctx} />
-</article>
+    <PageEnd ctx={ctx} />
+  </div>
+</div>

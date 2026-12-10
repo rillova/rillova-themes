@@ -1,13 +1,14 @@
 ---
+import { variants } from 'virtual:rillova/options'
+import Faq from '../Faq.astro'
+import PageHead from '../PageHead.astro'
 import type { Page } from '../../schemas'
 import type { PageContext } from '../../lib/context'
 import { ProductCard } from 'virtual:rillova/components'
 import { format } from '../../i18n'
 import { lowestPrice } from '../../lib/site'
 import { pick } from '../../lib/locale'
-import Breadcrumb from '../Breadcrumb.astro'
 import CategoryFilters from '../CategoryFilters.astro'
-import Inline from '../Inline.astro'
 import RichContent from '../RichContent.astro'
 
 /**
@@ -55,46 +56,51 @@ const reviewOf = (reference: string) =>
   )
 ---
 
-<Breadcrumb ctx={ctx} trail={trail} />
-<div class="rl-category">
-  <header class="rl-article__header">
-    <h1>{page.title}</h1>
-    <p class="rl-muted">{format(t.productCount, { count: sorted.length })}</p>
-  </header>
-  <div class="rl-article">
-    <RichContent ctx={ctx} blocks={page.intro} />
-  </div>
-  <section aria-labelledby="rl-all-products">
-    <h2 id="rl-all-products">{t.allProducts}</h2>
-    {page.filters.length > 0 && sorted.length > 1 && (
+<PageHead ctx={ctx} trail={trail} affiliate />
+
+<div class="rl-container">
+  {page.intro.length > 0 && (
+    <div class="rl-prose rl-prose--lead">
+      <RichContent ctx={ctx} blocks={page.intro} />
+    </div>
+  )}
+  <section class="rl-section" aria-labelledby="catalogue">
+    <h2 class="rl-visually-hidden" id="catalogue">
+      {t.allProducts}
+    </h2>
+    {page.filters.length > 0 && sorted.length > 1 ? (
       <CategoryFilters
         ctx={ctx}
         products={sorted.map(({ product }) => product)}
         filters={page.filters}
         listId="rl-category-list"
-      />
+      >
+        <ol class={`rl-list rl-list--${variants.card}`} id="rl-category-list">
+          {sorted.map(({ product }, index) => (
+            <li {...dataAttributes(product, index + 1)}>
+              <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+            </li>
+          ))}
+        </ol>
+      </CategoryFilters>
+    ) : (
+      <ol class={`rl-list rl-list--${variants.card}`} id="rl-category-list">
+        {sorted.map(({ product }) => (
+          <li>
+            <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
+          </li>
+        ))}
+      </ol>
     )}
-    <ul class="rl-grid rl-list" id="rl-category-list">
-      {sorted.map(({ product }, index) => (
-        <li {...dataAttributes(product, index + 1)}>
-          <ProductCard ctx={ctx} product={product} href={reviewOf(product.reference)?.path} />
-        </li>
-      ))}
-    </ul>
   </section>
   {page.faq.length > 0 && (
-    <section class="rl-article" aria-labelledby="faq">
-      <h2 id="faq">{t.faq}</h2>
-      <div class="rl-faq">
-        {page.faq.map((item) => (
-          <details>
-            <summary>{item.question}</summary>
-            <p>
-              <Inline text={item.answer} />
-            </p>
-          </details>
-        ))}
+    <section class="rl-section" aria-labelledby="faq">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="faq">
+          {t.faq}
+        </h2>
       </div>
+      <Faq items={page.faq} />
     </section>
   )}
 </div>

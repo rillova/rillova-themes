@@ -1,38 +1,44 @@
 ---
-import type { Page } from '../../schemas'
+import type { Page, Product } from '../../schemas'
 import type { PageContext } from '../../lib/context'
-import {
-  ComparisonTable,
-  OfferButtons,
-  ProductCard,
-  ProsCons,
-  RatingBox,
-} from 'virtual:rillova/components'
+import { ComparisonTable, ProsCons, RatingBox } from 'virtual:rillova/components'
 import { anchor } from '../../lib/inline'
+import { formatPrice } from '../../lib/locale'
 import { productName } from '../../lib/site'
-import AuthorBox from '../AuthorBox.astro'
-import Breadcrumb from '../Breadcrumb.astro'
-import Byline from '../Byline.astro'
+import Cta from '../Cta.astro'
+import CtaGroup from '../CtaGroup.astro'
+import Faq from '../Faq.astro'
 import Inline from '../Inline.astro'
-import Kicker from '../Kicker.astro'
+import PageEnd from '../PageEnd.astro'
+import PageHead from '../PageHead.astro'
+import Price from '../Price.astro'
 import ProductImage from '../ProductImage.astro'
 import RichContent from '../RichContent.astro'
+import Score from '../Score.astro'
+import SpecsTable from '../SpecsTable.astro'
+import Toc from '../Toc.astro'
 
 /**
- * Top, budget, comparatif : résumé → choix rapides → tableau → une section par produit → profils →
- * critères d'achat → FAQ → verdict (référentiel des thèmes §2). Un produit sans offre sur le marché
- * de la page est retiré partout.
+ * Top, budget, comparatif : en bref → (face-à-face, gagnant selon l'usage) → choix rapides → tableau
+ * → sélection détaillée → profils → critères d'achat → FAQ → verdict (référentiel des thèmes §2). Un
+ * produit sans offre sur le marché de la page est retiré partout.
  */
 type Selection = Extract<Page, { type: 'roundup' | 'budget' | 'comparison' }>
 type Props = { ctx: PageContext; trail: { name: string; path: string }[]; minutes: number }
 const { ctx, trail, minutes } = Astro.props
 const page = ctx.page as Selection
-const { site, market, language, fallback, t } = ctx
+const { site, market, locale, language, fallback, t } = ctx
 
 const product = (reference: string) => {
   const found = site.products.get(reference)
   return found && (found.offers[market]?.length ?? 0) > 0 ? found : undefined
 }
+const nameOf = (data: Product) => productName(data, language, fallback)
+const idOf = (data: Product) => anchor(nameOf(data))
+const bestOffer = (data: Product) =>
+  [...(data.offers[market] ?? [])].sort(
+    (a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity),
+  )[0]
 const items = [...page.items]
   .sort((a, b) => a.rank - b.rank)
   .flatMap((item) => {
@@ -43,18 +49,23 @@ const quickPicks = page.quickPicks.flatMap((pick) => {
   const found = product(pick.product)
   return found ? [{ ...pick, data: found }] : []
 })
+const winners =
+  page.type === 'comparison'
+    ? page.winnerByUseCase.flatMap((winner) => {
+        const found = product(winner.product)
+        return found ? [{ ...winner, data: found }] : []
+      })
+    : []
+const versus = page.type === 'comparison' ? items : []
+const winner = items[0]
+const currency = winner ? (bestOffer(winner.data)?.currency ?? 'EUR') : 'EUR'
 const sections = [
+  { id: 'en-bref', label: t.summary, show: true },
+  { id: 'face-a-face', label: t.faceToFace, show: versus.length > 1 },
+  { id: 'gagnant', label: t.winnerByUseCase, show: winners.length > 0 },
+  { id: 'choix', label: t.quickPicks, show: quickPicks.length > 0 },
   { id: 'comparatif', label: t.comparison, show: !!page.comparisonTable },
-  ...items.map((item) => ({
-    id: anchor(productName(item.data, language, fallback)),
-    label: productName(item.data, language, fallback),
-    show: true,
-  })),
-  {
-    id: 'usages',
-    label: t.winnerByUseCase,
-    show: page.type === 'comparison' && page.winnerByUseCase.length > 0,
-  },
+  { id: 'selection', label: t.detailedSelection, show: items.length > 0 },
   { id: 'profils', label: t.useCases, show: page.useCases.length > 0 },
   { id: 'criteres', label: t.buyingCriteria, show: page.buyingCriteria.length > 0 },
   { id: 'faq', label: t.faq, show: page.faq.length > 0 },
@@ -62,184 +73,302 @@ const sections = [
 ].filter((section) => section.show)
 ---
 
-<Breadcrumb ctx={ctx} trail={trail} />
-<article class="rl-article">
-  <header class="rl-article__header">
-    <Kicker ctx={ctx} />
-    <h1>{page.title}</h1>
-    <Byline ctx={ctx} minutes={minutes} />
-  </header>
-
-  <section class="rl-summary" aria-labelledby="rl-summary-title">
-    <h2 id="rl-summary-title">{t.summary}</h2>
-    <p>
-      <Inline text={page.summary} />
-    </p>
-  </section>
-
-  {quickPicks.length > 0 && (
-    <section aria-labelledby="rl-picks-title">
-      <h2 id="rl-picks-title">{t.quickPicks}</h2>
-      <div class="rl-grid">
-        {quickPicks.map((pick) => (
-          <ProductCard
-            ctx={ctx}
-            product={pick.data}
-            badge={pick.badge}
-            href={`#${anchor(productName(pick.data, language, fallback))}`}
-          />
-        ))}
-      </div>
-    </section>
+<PageHead ctx={ctx} trail={trail} minutes={minutes} affiliate>
+  {page.type === 'budget' && (
+    <div class="rl-maxprice">
+      <span class="rl-maxprice__label">{t.maxPrice}</span>
+      <span class="rl-maxprice__value">
+        <data value={page.maxPrice / 100}>
+          {formatPrice(page.maxPrice, currency, locale, true)}
+        </data>
+      </span>
+    </div>
   )}
+</PageHead>
 
-  <nav class="rl-toc" aria-labelledby="rl-toc-title">
-    <h2 id="rl-toc-title">{t.toc}</h2>
-    <ol>
-      {sections.map((section) => (
-        <li>
-          <a href={`#${section.id}`}>{section.label}</a>
-        </li>
-      ))}
-    </ol>
-  </nav>
-  <script>
-    /**
-     * Section en cours de lecture signalée dans le sommaire (aria-current), en amélioration
-     * progressive : sans JavaScript, le sommaire reste un simple sommaire. Aucun écouteur de
-     * défilement : l'observateur ne se déclenche que lorsqu'un titre franchit le haut de l'écran, et le recalcul se fait au plus une fois par image.
-     */
-    for (const toc of document.querySelectorAll<HTMLElement>('.rl-toc')) {
-      const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
-      const targets = links.flatMap((link) => {
-        const target = document.getElementById(decodeURIComponent(link.hash.slice(1)))
-        return target ? [{ link, target }] : []
-      })
-      if (targets.length === 0) continue
-      let current: HTMLAnchorElement | undefined
-      let pending = false
-      const update = () => {
-        pending = false
-        // Section active : la dernière dont le titre a atteint le haut de l'écran (15 %).
-        const line = window.innerHeight * 0.15
-        const active = targets
-          .filter(({ target }) => target.getBoundingClientRect().top <= line)
-          .at(-1)
-        const link = active?.link
-        if (link === current) return
-        current?.removeAttribute('aria-current')
-        link?.setAttribute('aria-current', 'location')
-        current = link
-      }
-      const schedule = () => {
-        if (pending) return
-        pending = true
-        requestAnimationFrame(update)
-      }
-      const observer = new IntersectionObserver(schedule, {
-        rootMargin: '0px 0px -85% 0px',
-      })
-      for (const { target } of targets) observer.observe(target)
-      schedule()
-    }
-  </script>
-
-  {page.comparisonTable && (
-    <section aria-labelledby="comparatif">
-      <h2 id="comparatif">{t.comparison}</h2>
-      <ComparisonTable
-        ctx={ctx}
-        caption={page.title}
-        columns={page.comparisonTable.columns}
-        rows={items.map((item) => ({ product: item.data, bestFor: item.bestFor }))}
-      />
+<div class="rl-container rl-layout rl-layout--toc">
+  <Toc ctx={ctx} sections={sections} />
+  <div class="rl-content">
+    <section class="rl-summary" aria-labelledby="en-bref">
+      <h2 class="rl-summary__label" id="en-bref">
+        {t.summary}
+      </h2>
+      <p>
+        <Inline text={page.summary} />
+      </p>
     </section>
-  )}
 
-  {items.map((item, index) => {
-    const name = productName(item.data, language, fallback)
-    return (
-      <section class="rl-item" aria-labelledby={anchor(name)}>
-        <h2 id={anchor(name)}>
-          <span class="rl-rank">
-            <span class="rl-rank__label">{t.rankLabel}</span>
-            <span class="rl-rank__number">{item.rank}</span>
-          </span>{' '}
-          {name}
-        </h2>
-        {item.badge && <p class="rl-badge">{item.badge}</p>}
-        <div class="rl-item__media">
-          <ProductImage
-            product={item.data}
-            language={language}
-            fallback={fallback}
-            priority={index === 0}
-            class="rl-item__image"
-          />
-          <RatingBox ctx={ctx} product={item.data} />
+    {versus.length > 1 && (
+      <section class="rl-section" aria-labelledby="face-a-face">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="face-a-face">
+            {t.faceToFace}
+          </h2>
         </div>
-        <RichContent ctx={ctx} blocks={item.review} level={2} />
-        <ProsCons ctx={ctx} product={item.data} />
-        <p class="rl-verdict">
-          <strong class="rl-verdict-label">{t.verdict}</strong>
-          <span class="rl-verdict-sep"> : </span>
-          <Inline text={item.verdict} />
-        </p>
-        <OfferButtons ctx={ctx} product={item.data} />
+        <div
+          class:list={[
+            'rl-vs',
+            { 'rl-vs--3': versus.length === 3, 'rl-vs--4': versus.length === 4 },
+          ]}
+        >
+          <span class="rl-vs__mark" aria-hidden="true">
+            vs
+          </span>
+          {versus.map((item) => {
+            const offer = bestOffer(item.data)
+            return (
+              <article class="rl-vs__col">
+                <ProductImage
+                  product={item.data}
+                  language={language}
+                  fallback={fallback}
+                  class="rl-vs__img"
+                />
+                {item.badge && <span class="rl-badge">{item.badge}</span>}
+                <h3 class="rl-vs__name">{nameOf(item.data)}</h3>
+                {item.data.rating?.overall !== undefined && (
+                  <Score ctx={ctx} value={item.data.rating.overall} />
+                )}
+                <SpecsTable ctx={ctx} product={item.data} />
+                {offer && <Price ctx={ctx} offer={offer} />}
+                {offer && <Cta ctx={ctx} product={item.data} offer={offer} block price />}
+              </article>
+            )
+          })}
+        </div>
       </section>
-    )
-  })}
+    )}
 
-  {page.useCases.length > 0 && (
-    <section aria-labelledby="profils">
-      <h2 id="profils">{t.useCases}</h2>
-      {page.useCases.map((useCase) => (
-        <div class="rl-usecase">
-          <h3>{useCase.title}</h3>
-          <p>
-            <Inline text={useCase.text} />
-          </p>
+    {winners.length > 0 && (
+      <section class="rl-section" aria-labelledby="gagnant">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="gagnant">
+            {t.winnerByUseCase}
+          </h2>
         </div>
-      ))}
-    </section>
-  )}
+        <ul class="rl-winners">
+          {winners.map((entry) => (
+            <li class="rl-winner">
+              <span class="rl-winner__usage">{entry.useCase}</span>
+              <span class="rl-winner__product">
+                <ProductImage product={entry.data} language={language} fallback={fallback} />
+                {nameOf(entry.data)}
+              </span>
+              <span class="rl-winner__reason">
+                <Inline text={entry.reason} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-  {page.buyingCriteria.length > 0 && (
-    <section aria-labelledby="criteres">
-      <h2 id="criteres">{t.buyingCriteria}</h2>
-      {page.buyingCriteria.map((criterion) => (
-        <div>
-          <h3>{criterion.title}</h3>
-          <p>
-            <Inline text={criterion.text} />
-          </p>
+    {quickPicks.length > 0 && (
+      <section class="rl-section" aria-labelledby="choix">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="choix">
+            {t.quickPicks}
+          </h2>
         </div>
-      ))}
-    </section>
-  )}
+        <ul class="rl-picks">
+          {quickPicks.map((pick) => {
+            const offer = bestOffer(pick.data)
+            return (
+              <li class="rl-pick">
+                {pick.badge && <span class="rl-badge">{pick.badge}</span>}
+                <div class="rl-pick__top">
+                  <ProductImage
+                    product={pick.data}
+                    language={language}
+                    fallback={fallback}
+                    class="rl-pick__img"
+                  />
+                  <div>
+                    <h3 class="rl-pick__name">
+                      <a href={`#${idOf(pick.data)}`}>{nameOf(pick.data)}</a>
+                    </h3>
+                    {offer && <Price ctx={ctx} offer={offer} />}
+                  </div>
+                </div>
+                {pick.reason && (
+                  <p class="rl-pick__reason">
+                    <Inline text={pick.reason} />
+                  </p>
+                )}
+                {offer && <Cta ctx={ctx} product={pick.data} offer={offer} />}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )}
 
-  {page.faq.length > 0 && (
-    <section aria-labelledby="faq">
-      <h2 id="faq">{t.faq}</h2>
-      <div class="rl-faq">
-        {page.faq.map((item) => (
-          <details>
-            <summary>{item.question}</summary>
-            <p>
-              <Inline text={item.answer} />
+    {page.comparisonTable && (
+      <section class="rl-section" aria-labelledby="comparatif">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="comparatif">
+            {t.comparison}
+          </h2>
+        </div>
+        <ComparisonTable
+          ctx={ctx}
+          caption={page.title}
+          columns={page.comparisonTable.columns}
+          rows={items.map((item) => ({
+            product: item.data,
+            bestFor: item.bestFor,
+            href: `#${idOf(item.data)}`,
+          }))}
+        />
+      </section>
+    )}
+
+    {items.length > 0 && (
+      <section class="rl-section" aria-labelledby="selection">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="selection">
+            {t.detailedSelection}
+          </h2>
+        </div>
+        <ol class="rl-ranked">
+          {items.map((item, index) => {
+            const offer = bestOffer(item.data)
+            return (
+              <li class="rl-rank" id={idOf(item.data)}>
+                <div class="rl-rank__head">
+                  <p class="rl-rank__no">
+                    <span class="rl-visually-hidden">{t.rankWord} </span>
+                    {item.rank}
+                  </p>
+                  {item.badge && <span class="rl-badge">{item.badge}</span>}
+                  <h3 class="rl-rank__title">{nameOf(item.data)}</h3>
+                  {item.bestFor && (
+                    <p class="rl-rank__who">
+                      <strong>{t.forWhom}</strong> {item.bestFor}
+                    </p>
+                  )}
+                  <RatingBox ctx={ctx} product={item.data} />
+                </div>
+                <div class="rl-rank__aside">
+                  <ProductImage
+                    product={item.data}
+                    language={language}
+                    fallback={fallback}
+                    priority={index === 0}
+                    class="rl-rank__img"
+                  />
+                  {offer && <Price ctx={ctx} offer={offer} />}
+                  <div class="rl-rank__ctas">
+                    <CtaGroup ctx={ctx} product={item.data} />
+                  </div>
+                </div>
+                <div class="rl-rank__body">
+                  <RichContent ctx={ctx} blocks={item.review} level={3} />
+                  <ProsCons ctx={ctx} product={item.data} headingLevel={4} />
+                  <div class="rl-rank__verdict">
+                    <h4>{t.verdict}</h4>
+                    <p>
+                      <Inline text={item.verdict} />
+                    </p>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+    )}
+
+    {page.useCases.length > 0 && (
+      <section class="rl-section" aria-labelledby="profils">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="profils">
+            {t.useCases}
+          </h2>
+        </div>
+        <div class="rl-usecases">
+          {page.useCases.map((useCase) => (
+            <article class="rl-usecase">
+              <h3 class="rl-usecase__title">{useCase.title}</h3>
+              <ul class="rl-usecase__products">
+                {useCase.products.flatMap((reference) => {
+                  const found = product(reference)
+                  return found
+                    ? [
+                        <li>
+                          <a href={`#${idOf(found)}`}>
+                            <ProductImage product={found} language={language} fallback={fallback} />
+                            {nameOf(found)}
+                          </a>
+                        </li>,
+                      ]
+                    : []
+                })}
+              </ul>
+              <p>
+                <Inline text={useCase.text} />
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {page.buyingCriteria.length > 0 && (
+      <section class="rl-section" aria-labelledby="criteres">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="criteres">
+            {t.buyingCriteria}
+          </h2>
+        </div>
+        <ol class="rl-criteria">
+          {page.buyingCriteria.map((criterion) => (
+            <li class="rl-criterion">
+              <h3>{criterion.title}</h3>
+              <p>
+                <Inline text={criterion.text} />
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {page.faq.length > 0 && (
+      <section class="rl-section" aria-labelledby="faq">
+        <div class="rl-section__head">
+          <h2 class="rl-section__title" id="faq">
+            {t.faq}
+          </h2>
+        </div>
+        <Faq items={page.faq} />
+      </section>
+    )}
+
+    <section class="rl-verdict" aria-labelledby="verdict">
+      <h2 class="rl-verdict__title" id="verdict">
+        {t.ourVerdict}
+      </h2>
+      <p>
+        <Inline text={page.verdict} />
+      </p>
+      {winner && (
+        <div class="rl-verdict__winner">
+          <ProductImage product={winner.data} language={language} fallback={fallback} />
+          <div>
+            {winner.badge && <span class="rl-badge">{winner.badge}</span>}
+            <p class="rl-verdict__name">
+              <strong>{nameOf(winner.data)}</strong>
             </p>
-          </details>
-        ))}
-      </div>
+            {bestOffer(winner.data) && <Price ctx={ctx} offer={bestOffer(winner.data)!} />}
+          </div>
+          {bestOffer(winner.data) && (
+            <Cta ctx={ctx} product={winner.data} offer={bestOffer(winner.data)!} price />
+          )}
+        </div>
+      )}
     </section>
-  )}
 
-  <section class="rl-final" aria-labelledby="verdict">
-    <h2 id="verdict">{t.ourVerdict}</h2>
-    <p>
-      <Inline text={page.verdict} />
-    </p>
-  </section>
-
-  <AuthorBox ctx={ctx} />
-</article>
+    <PageEnd ctx={ctx} />
+  </div>
+</div>

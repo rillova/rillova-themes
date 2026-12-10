@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro'
+import Inline from './Inline.astro'
+
+/** Questions fréquentes en accordéons sans JavaScript (<details>) ; JSON-LD FAQ porté par la page. */
+type Props = { items: { question: string; answer: string }[]; headingLevel?: 3 | 4 }
+const { items, headingLevel = 3 } = Astro.props
+const Heading = `h${headingLevel}` as 'h3' | 'h4'
+---
+
+{items.length > 0 && (
+  <div class="rl-faq">
+    {items.map((item) => (
+      <details>
+        <summary>
+          <Heading>{item.question}</Heading>
+          <Icon name="plus" />
+        </summary>
+        <div class="rl-faq__answer">
+          <p>
+            <Inline text={item.answer} />
+          </p>
+        </div>
+      </details>
+    ))}
+  </div>
+)}

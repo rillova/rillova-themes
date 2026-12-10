@@ -1,0 +1,38 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatPrice } from '../lib/locale'
+import { productName } from '../lib/site'
+import Icon from './Icon.astro'
+
+/**
+ * Bouton d'achat : lien direct vers le marchand, toujours `rel="sponsored noopener"` (Google), jamais
+ * confondu avec un bouton du site. Le nom du produit est annoncé aux lecteurs d'écran (plusieurs
+ * boutons sur une page restent distinguables).
+ */
+type Offer = NonNullable<Product['offers'][string]>[number]
+/** `price` : prix affiché dans le bouton (verdict, face-à-face). */
+type Props = { ctx: PageContext; product: Product; offer: Offer; block?: boolean; price?: boolean }
+const { ctx, product, offer, block, price } = Astro.props
+const { language, fallback, locale, t } = ctx
+---
+
+<a
+  class:list={['rl-cta', { 'rl-cta--block': block }]}
+  href={offer.url}
+  rel="sponsored noopener"
+  target="_blank"
+  data-rl-merchant={offer.merchant}
+  data-rl-product={product.reference}
+>
+  <span class="rl-cta__label">{format(t.seeAt, { merchant: offer.merchant })}</span>
+  {price && offer.priceMinor !== undefined && (
+    <span class="rl-cta__price">{formatPrice(offer.priceMinor, offer.currency, locale)}</span>
+  )}
+  <Icon name="external" />
+  <span class="rl-visually-hidden">
+    {' '}
+    ({productName(product, language, fallback)}) {t.sponsoredNewTab}
+  </span>
+</a>

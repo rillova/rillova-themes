@@ -1,0 +1,25 @@
+---
+import type { Product } from '../schemas'
+import type { PageContext } from '../lib/context'
+import { format } from '../i18n'
+import { formatPrice, formatShortDate, minorToAmount } from '../lib/locale'
+
+/** Prix d'une offre, toujours daté (« Prix vérifié le 8 déc. ») : prix figés au build. */
+type Offer = NonNullable<Product['offers'][string]>[number]
+type Props = { ctx: PageContext; offer: Offer; tag?: 'p' | 'span' }
+const { ctx, offer, tag: Tag = 'p' } = Astro.props
+const { locale, t } = ctx
+---
+
+{offer.priceMinor !== undefined && (
+  <Tag class="rl-price">
+    <data class="rl-price__value" value={minorToAmount(offer.priceMinor, offer.currency)}>
+      {formatPrice(offer.priceMinor, offer.currency, locale)}
+    </data>{' '}
+    {offer.priceCheckedAt && (
+      <span class="rl-price__checked">
+        {format(t.priceCheckedOn, { date: formatShortDate(offer.priceCheckedAt, locale) })}
+      </span>
+    )}
+  </Tag>
+)}

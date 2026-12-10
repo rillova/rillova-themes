@@ -1,0 +1,68 @@
+---
+import type { PageContext } from '../lib/context'
+import Icon from './Icon.astro'
+
+/**
+ * Sommaire (<details>, ouvert d'office sur grand écran par la feuille de style) ; la section en cours
+ * de lecture est signalée en amélioration progressive (aria-current).
+ */
+type Props = { ctx: PageContext; sections: { id: string; label: string }[] }
+const { ctx, sections } = Astro.props
+const { t } = ctx
+---
+
+{sections.length > 1 && (
+  <details class="rl-toc">
+    <summary>
+      {t.toc}
+      <Icon name="chevron" />
+    </summary>
+    <nav aria-label={t.toc}>
+      <ol>
+        {sections.map((section) => (
+          <li>
+            <a href={`#${section.id}`}>{section.label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}
+
+<script>
+  /**
+   * Section en cours de lecture signalée dans le sommaire (aria-current). Aucun écouteur de
+   * défilement : l'observateur ne se déclenche que lorsqu'un titre franchit le haut de l'écran, et
+   * le recalcul se fait au plus une fois par image.
+   */
+  for (const toc of document.querySelectorAll<HTMLElement>('.rl-toc')) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+    const targets = links.flatMap((link) => {
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)))
+      return target ? [{ link, target }] : []
+    })
+    if (targets.length === 0) continue
+    let current: HTMLAnchorElement | undefined
+    let pending = false
+    const update = () => {
+      pending = false
+      const line = window.innerHeight * 0.15
+      const active = targets
+        .filter(({ target }) => target.getBoundingClientRect().top <= line)
+        .at(-1)
+      const link = active?.link
+      if (link === current) return
+      current?.removeAttribute('aria-current')
+      link?.setAttribute('aria-current', 'location')
+      current = link
+    }
+    const schedule = () => {
+      if (pending) return
+      pending = true
+      requestAnimationFrame(update)
+    }
+    const observer = new IntersectionObserver(schedule, { rootMargin: '0px 0px -85% 0px' })
+    for (const { target } of targets) observer.observe(target)
+    schedule()
+  }
+</script>

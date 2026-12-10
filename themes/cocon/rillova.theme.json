@@ -33,20 +33,13 @@
       },
       "tokens": {
         "--rl-primary": "#33513a",
-        "--rl-accent": "#a84a22",
+        "--rl-accent": "#9a431f",
         "--rl-bg": "#f4f1ec",
         "--rl-surface": "#ebe6de",
         "--rl-text": "#1d1b19",
-        "--rl-text-muted": "#55504a",
-        "--rl-border": "#8f887e",
+        "--rl-border": "#80796f",
         "--rl-cta-bg": "#a84a22",
-        "--rl-cta-text": "#ffffff",
-        "--cocon-card": "#ffffff",
-        "--cocon-tint": "#e3ebdf",
-        "--cocon-blend": "multiply",
-        "--cocon-footer-bg": "#1d1b19",
-        "--cocon-footer-text": "#f4f1ec",
-        "--cocon-footer-muted": "#beb6aa"
+        "--rl-cta-text": "#ffffff"
       }
     },
     {
@@ -61,16 +54,9 @@
         "--rl-bg": "#f8f2f0",
         "--rl-surface": "#f0e6e3",
         "--rl-text": "#221a1b",
-        "--rl-text-muted": "#5e5254",
-        "--rl-border": "#968a8b",
+        "--rl-border": "#867679",
         "--rl-cta-bg": "#843a4c",
-        "--rl-cta-text": "#ffffff",
-        "--cocon-card": "#ffffff",
-        "--cocon-tint": "#f6e5e8",
-        "--cocon-blend": "multiply",
-        "--cocon-footer-bg": "#221a1b",
-        "--cocon-footer-text": "#f8f2f0",
-        "--cocon-footer-muted": "#c4b6b8"
+        "--rl-cta-text": "#ffffff"
       }
     },
     {
@@ -85,16 +71,9 @@
         "--rl-bg": "#f5f3f8",
         "--rl-surface": "#ebe7f1",
         "--rl-text": "#1d1a24",
-        "--rl-text-muted": "#565164",
-        "--rl-border": "#8e889c",
+        "--rl-border": "#7d778c",
         "--rl-cta-bg": "#54479a",
-        "--rl-cta-text": "#ffffff",
-        "--cocon-card": "#ffffff",
-        "--cocon-tint": "#e9e4f5",
-        "--cocon-blend": "multiply",
-        "--cocon-footer-bg": "#1d1a24",
-        "--cocon-footer-text": "#f5f3f8",
-        "--cocon-footer-muted": "#bcb6c8"
+        "--rl-cta-text": "#ffffff"
       }
     },
     {
@@ -109,32 +88,31 @@
         "--rl-bg": "#1b1916",
         "--rl-surface": "#26231f",
         "--rl-text": "#f1ece4",
-        "--rl-text-muted": "#bdb4a7",
-        "--rl-border": "#7a7266",
+        "--rl-border": "#77706a",
         "--rl-cta-bg": "#e8a582",
-        "--rl-cta-text": "#1b1916",
-        "--cocon-card": "#221f1b",
-        "--cocon-tint": "#2a3027",
-        "--cocon-blend": "normal",
-        "--cocon-footer-bg": "#121110",
-        "--cocon-footer-text": "#f1ece4",
-        "--cocon-footer-muted": "#bdb4a7"
+        "--rl-cta-text": "#1b1916"
+      }
+    },
+    {
+      "id": "argile",
+      "label": {
+        "fr": "Argile",
+        "en": "Clay"
+      },
+      "tokens": {
+        "--rl-primary": "#8a4b2c",
+        "--rl-accent": "#3f5a4a",
+        "--rl-bg": "#f7f0e8",
+        "--rl-surface": "#efe4d7",
+        "--rl-text": "#231a14",
+        "--rl-border": "#84766c",
+        "--rl-cta-bg": "#3f5a4a",
+        "--rl-cta-text": "#ffffff"
       }
     }
   ],
   "settings": "./theme.settings.json",
   "rtl": true,
-  "contrastPairs": [
-    ["--rl-text", "--cocon-card", 4.5],
-    ["--rl-text-muted", "--cocon-card", 4.5],
-    ["--rl-accent", "--cocon-card", 4.5],
-    ["--rl-primary", "--cocon-card", 4.5],
-    ["--rl-text-muted", "--rl-surface", 4.5],
-    ["--rl-primary", "--rl-surface", 4.5],
-    ["--rl-accent", "--rl-surface", 4.5],
-    ["--rl-text", "--cocon-tint", 4.5],
-    ["--rl-primary", "--cocon-tint", 4.5],
-    ["--cocon-footer-text", "--cocon-footer-bg", 4.5],
-    ["--cocon-footer-muted", "--cocon-footer-bg", 4.5]
-  ]
+  "contrastPairs": [],
+  "retiredSettings": ["colors.textMuted"]
 }

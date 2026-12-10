@@ -70,7 +70,9 @@
   --rl-radius: 24px;
   --rl-space: 1rem;
   --rl-container: 74rem;
-  --cocon-shadow: 0 1px 2px rgb(40 30 20 / 0.05), 0 18px 40px -24px rgb(40 30 20 / 0.28);
+  --cocon-shadow:
+    0 1px 2px color-mix(in oklab, var(--rl-text) 5%, transparent),
+    0 18px 40px -24px color-mix(in oklab, var(--rl-text) 28%, transparent);
   --cocon-organic: 1;
 }
 
@@ -492,6 +494,6 @@ body {
 .rl-consent {
   box-shadow:
     var(--cocon-shadow),
-    0 30px 60px -30px rgb(40 30 20 / 0.4);
+    0 30px 60px -30px color-mix(in oklab, var(--rl-text) 40%, transparent);
   border: 0;
 }
