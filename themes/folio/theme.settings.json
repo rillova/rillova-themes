@@ -140,6 +140,46 @@
               "css": "82rem"
             }
           ]
+        },
+        {
+          "id": "header",
+          "type": "select",
+          "token": "--rl-header-style",
+          "default": "masthead",
+          "options": [
+            {
+              "value": "masthead",
+              "css": "masthead"
+            },
+            {
+              "value": "bar",
+              "css": "bar"
+            },
+            {
+              "value": "classic",
+              "css": "classic"
+            }
+          ]
+        },
+        {
+          "id": "card",
+          "type": "select",
+          "token": "--rl-card-style",
+          "default": "row",
+          "options": [
+            {
+              "value": "stacked",
+              "css": "stacked"
+            },
+            {
+              "value": "row",
+              "css": "row"
+            },
+            {
+              "value": "compact",
+              "css": "compact"
+            }
+          ]
         }
       ]
     }

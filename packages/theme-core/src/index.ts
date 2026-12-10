@@ -74,6 +74,25 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         )
         // Réglages du site → fichier CSS généré (pas de style en ligne), contraste vérifié.
         const generated: string[] = []
+        // Variantes : choix du site (réglages « layout.header » et « layout.card »), sinon celles du
+        // thème. Une valeur hors liste est ignorée (le build vérifie déjà les réglages).
+        const chosen = site.config.theme.settings
+        const pick = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
+          const value = chosen[key]
+          return allowed.includes(value as T) ? (value as T) : fallback
+        }
+        const variants: Variants = {
+          header: pick(
+            'layout.header',
+            ['masthead', 'bar', 'classic'] as const,
+            options.variants?.header ?? 'classic',
+          ),
+          card: pick(
+            'layout.card',
+            ['stacked', 'row', 'compact'] as const,
+            options.variants?.card ?? 'stacked',
+          ),
+        }
         if (options.settings && options.manifest) {
           const theme = readThemeFiles(options.settings, options.manifest)
           const { tokens, problems } = resolveTokens(
@@ -96,7 +115,7 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         const virtual: Record<string, string> = {
           'virtual:rillova/options': [
             `export const dataDir = ${JSON.stringify(dataDir)}`,
-            `export const variants = ${JSON.stringify({ header: 'classic', card: 'stacked', ...options.variants })}`,
+            `export const variants = ${JSON.stringify(variants)}`,
           ].join('\n'),
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,

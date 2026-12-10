@@ -68,6 +68,11 @@ describe('réglages de Folio', () => {
     expect(problems.join('\n')).toMatch(/réglage inconnu « colors.inconnu »/)
   })
 
+  it('déduit le mode sombre du fond de la palette', () => {
+    expect(tokensCss(resolve('nuit', {}).tokens)).toContain('color-scheme: dark;')
+    expect(tokensCss(resolve('encre', {}).tokens)).toContain('color-scheme: light;')
+  })
+
   it('ignore un réglage retiré du thème (valeur encore enregistrée par un site)', () => {
     const { problems } = resolve('encre', { 'colors.textMuted': '#5e574e' })
     expect(problems).toEqual([])

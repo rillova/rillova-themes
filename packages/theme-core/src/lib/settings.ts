@@ -173,5 +173,11 @@ export function tokensCss(tokens: Record<string, string>): string {
   const lines = Object.entries(tokens)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, value]) => `  ${name}: ${value};`)
+  // Fond sombre (palette Nuit, Minuit, Veillée…) : contrôles natifs et barres de défilement sombres.
+  const bg = tokens['--rl-bg']
+  const dark = bg
+    ? (contrastRatio(bg, '#000000') ?? 21) < (contrastRatio(bg, '#ffffff') ?? 21)
+    : false
+  lines.push(`  color-scheme: ${dark ? 'dark' : 'light'};`)
   return `/* Généré par @rillova/theme-core à partir des réglages du site. */\n:root {\n${lines.join('\n')}\n}\n`
 }

@@ -1,6 +1,6 @@
 {
   "name": "@rillova/theme-core",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Socle des thèmes officiels Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
