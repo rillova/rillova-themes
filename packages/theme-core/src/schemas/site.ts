@@ -29,6 +29,22 @@ export const siteConfig = z.object({
   }),
   navigation: z.record(locale, z.array(navigationItem).max(12)),
   programs: z.array(program).max(50),
+  /**
+   * Logo et icône d'onglet fournis par l'utilisateur, contrôlés et écrits par Rillova dans public/brand/
+   * (chemins fixes : aucune adresse libre). Absents : nom du site en texte et icône générée.
+   */
+  brand: z
+    .object({
+      logo: z
+        .object({
+          src: z.enum(['/brand/logo.svg', '/brand/logo.png']),
+          width: z.number().int().min(1).max(2000),
+          height: z.number().int().min(1).max(2000),
+        })
+        .optional(),
+      favicon: z.object({ src: z.enum(['/brand/favicon.svg', '/brand/favicon.png']) }).optional(),
+    })
+    .optional(),
   /** Mesure d'audience : Cloudflare Web Analytics par défaut (sans cookie, sans bandeau). */
   analytics: z.object({
     cloudflare: z.string().max(100).optional(),

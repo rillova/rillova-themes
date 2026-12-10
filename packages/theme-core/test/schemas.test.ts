@@ -95,3 +95,34 @@ describe('le contrat refuse ce qui est dangereux ou incohérent', () => {
     expect(pageSchema.safeParse(page).success).toBe(false)
   })
 })
+
+describe('logo et icône du site (brand)', () => {
+  const base = () => JSON.parse(readFileSync(join(FIXTURES, 'site.config.json'), 'utf8'))
+  it('accepte les chemins fixés par Rillova', () => {
+    const config = {
+      ...base(),
+      brand: {
+        logo: { src: '/brand/logo.svg', width: 240, height: 60 },
+        favicon: { src: '/brand/favicon.png' },
+      },
+    }
+    expect(siteConfig.safeParse(config).error).toBeUndefined()
+  })
+  it.each([
+    'javascript:alert(1)',
+    'https://exemple.com/logo.svg',
+    '/brand/../secret.svg',
+    '/brand/logo.svg?x=1',
+    '//exemple.com/logo.png',
+  ])('refuse une adresse libre : %s', (src) => {
+    const config = { ...base(), brand: { logo: { src, width: 240, height: 60 } } }
+    expect(siteConfig.safeParse(config).success).toBe(false)
+  })
+  it('refuse des dimensions démesurées', () => {
+    const config = {
+      ...base(),
+      brand: { logo: { src: '/brand/logo.png', width: 90000, height: 60 } },
+    }
+    expect(siteConfig.safeParse(config).success).toBe(false)
+  })
+})

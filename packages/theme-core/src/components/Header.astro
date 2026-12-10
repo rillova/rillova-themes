@@ -23,7 +23,17 @@ const current = Astro.url.pathname
 <header class={`rl-header rl-header--${variants.header}`}>
   <div class="rl-container rl-header__inner">
     <a class="rl-logo" href={home?.path ?? '/'}>
-      <span>{site.config.name}</span>
+      {site.config.brand?.logo ? (
+        <img
+          class="rl-logo__img"
+          src={site.config.brand.logo.src}
+          width={site.config.brand.logo.width}
+          height={site.config.brand.logo.height}
+          alt={site.config.name}
+        />
+      ) : (
+        <span>{site.config.name}</span>
+      )}
     </a>
     {items.length > 0 && (
       <nav class="rl-nav" aria-label={t.mainNav}>

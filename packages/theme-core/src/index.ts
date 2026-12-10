@@ -1,3 +1,4 @@
+import { readableOn } from './lib/contrast'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -74,6 +75,9 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         )
         // Réglages du site → fichier CSS généré (pas de style en ligne), contraste vérifié.
         const generated: string[] = []
+        // Couleurs de l'icône d'onglet générée : la couleur principale réelle du site (palette puis
+        // réglages) et un texte lisible dessus.
+        let favicon = { background: '#0f766e', text: '#ffffff' }
         // Variantes : choix du site (réglages « layout.header » et « layout.card »), sinon celles du
         // thème. Une valeur hors liste est ignorée (le build vérifie déjà les réglages).
         const chosen = site.config.theme.settings
@@ -100,6 +104,13 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
             theme.manifest,
             site.config.theme,
           )
+          const primary = tokens['--rl-primary']
+          if (primary && /^#[0-9a-f]{6}$/i.test(primary)) {
+            favicon = {
+              background: primary,
+              text: tokens['--rl-on-primary'] ?? readableOn(primary),
+            }
+          }
           if (problems.length > 0) {
             const error = new SiteDataError(problems.map((p) => `réglages du thème : ${p}`))
             logger.error(error.message)
@@ -116,6 +127,7 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
           'virtual:rillova/options': [
             `export const dataDir = ${JSON.stringify(dataDir)}`,
             `export const variants = ${JSON.stringify(variants)}`,
+            `export const favicon = ${JSON.stringify(favicon)}`,
           ].join('\n'),
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,

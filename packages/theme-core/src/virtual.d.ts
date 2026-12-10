@@ -4,6 +4,8 @@ declare module 'virtual:rillova/options' {
     header: 'masthead' | 'bar' | 'classic'
     card: 'stacked' | 'row' | 'compact'
   }
+  /** Couleurs de l'icône d'onglet générée (fond : couleur principale ; texte lisible). */
+  export const favicon: { background: string; text: string }
 }
 
 declare module 'virtual:rillova/components' {

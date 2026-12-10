@@ -67,7 +67,15 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     {image && <meta property="og:image:alt" content={image.alt} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <meta property="og:locale" content={locale.replace('-', '_')} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {site.config.brand?.favicon ? (
+      <link
+        rel="icon"
+        href={site.config.brand.favicon.src}
+        type={site.config.brand.favicon.src.endsWith('.svg') ? 'image/svg+xml' : 'image/png'}
+      />
+    ) : (
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    )}
     <link rel="sitemap" href="/sitemap.xml" />
     {jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     {site.config.analytics.cloudflare && (

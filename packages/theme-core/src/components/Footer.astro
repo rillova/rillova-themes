@@ -41,7 +41,17 @@ const year = new Date().getUTCFullYear()
     <div class="rl-footer__grid">
       <div class="rl-footer__about">
         <a class="rl-logo" href={home?.path ?? '/'}>
-          <span>{site.config.name}</span>
+          {site.config.brand?.logo ? (
+            <img
+              class="rl-logo__img"
+              src={site.config.brand.logo.src}
+              width={site.config.brand.logo.width}
+              height={site.config.brand.logo.height}
+              alt={site.config.name}
+            />
+          ) : (
+            <span>{site.config.name}</span>
+          )}
         </a>
         <p class="rl-footer__disclosure">{t.affiliateDisclosure}</p>
         {disclosures.map((text) => (
