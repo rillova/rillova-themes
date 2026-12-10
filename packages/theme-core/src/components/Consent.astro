@@ -34,78 +34,64 @@ const info = (['cookies', 'privacy', 'notice'] as const)
     aria-labelledby="rl-consent-title"
     hidden
   >
-    <div class="rl-consent__inner">
-      <h2 id="rl-consent-title" class="rl-consent__title">
-        {t.consent.title}
-      </h2>
-      <div class="rl-consent__text">
-        <p>
-          {t.consent.text}
-          {info && (
-            <>
-              {' '}
-              <a href={info.path}>{t.consent.learnMore}</a>
-            </>
-          )}
-        </p>
-        <ul class="rl-consent__tools">
+    <h2 id="rl-consent-title" class="rl-consent__title">
+      {t.consent.title}
+    </h2>
+    <p class="rl-consent__text">{t.consent.text}</p>
+    {tools.length > 1 ? (
+      <div class="rl-consent__tools" data-rl-consent-details>
+        <fieldset>
+          <legend>{t.consent.customize}</legend>
           {tools.map((tool) => (
-            <li>
-              <strong>{tool.name}</strong> : {tool.purpose}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="rl-consent__actions">
-        <button type="button" class="rl-consent__choice" data-rl-consent-choice="refuse">
-          {t.consent.refuse}
-        </button>
-        <button type="button" class="rl-consent__choice" data-rl-consent-choice="accept">
-          {t.consent.accept}
-        </button>
-        {tools.length > 1 && (
-          <button
-            type="button"
-            class="rl-consent__customize"
-            data-rl-consent-customize
-            aria-expanded="false"
-            aria-controls="rl-consent-details"
-          >
-            {t.consent.customize}
-          </button>
-        )}
-      </div>
-      {tools.length > 1 && (
-        <fieldset
-          id="rl-consent-details"
-          class="rl-consent__details"
-          data-rl-consent-details
-          hidden
-        >
-          <legend class="rl-sr">{t.consent.customize}</legend>
-          {tools.map((tool) => (
-            <label class="rl-consent__tool">
-              <input type="checkbox" data-rl-consent-tool={tool.id} />
-              <span>
-                <strong>{tool.name}</strong> : {tool.purpose}
-              </span>
+            <label class="rl-toggle">
+              <span class="rl-toggle__name">{tool.name}</span>
+              <span class="rl-toggle__desc">{tool.purpose}</span>
+              <input type="checkbox" role="switch" data-rl-consent-tool={tool.id} />
             </label>
           ))}
-          <button type="button" class="rl-consent__choice" data-rl-consent-choice="save">
-            {t.consent.save}
-          </button>
         </fieldset>
+      </div>
+    ) : (
+      <ul class="rl-consent__tools">
+        {tools.map((tool) => (
+          <li>
+            <strong>{tool.name}</strong> : {tool.purpose}
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="rl-consent__actions">
+      <button type="button" class="rl-btn rl-btn--equal" data-rl-consent-choice="refuse">
+        {t.consent.refuse}
+      </button>
+      <button type="button" class="rl-btn rl-btn--equal" data-rl-consent-choice="accept">
+        {t.consent.accept}
+      </button>
+      {tools.length > 1 && (
+        <button type="button" class="rl-btn rl-btn--choice" data-rl-consent-choice="save">
+          {t.consent.save}
+        </button>
       )}
     </div>
+    {info && (
+      <p class="rl-consent__links">
+        <a href={info.path}>{t.consent.learnMore}</a>
+      </p>
+    )}
   </section>
 )}
 {tools.length > 0 && position === 'manage' && (
-  <div class="rl-consent-manage">
-    <button type="button" data-rl-consent-open hidden>
+  <p class="rl-consent-manage">
+    <button type="button" class="rl-btn" data-rl-consent-open hidden>
       {t.consent.manage}
     </button>
-    <p class="rl-sr" role="status" data-rl-consent-status data-saved={t.consent.saved}></p>
-  </div>
+    <span
+      class="rl-visually-hidden"
+      role="status"
+      data-rl-consent-status
+      data-saved={t.consent.saved}
+    ></span>
+  </p>
 )}
 
 <script>

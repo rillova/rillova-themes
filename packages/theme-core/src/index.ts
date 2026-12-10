@@ -19,6 +19,12 @@ export const OVERRIDABLE = [
 ] as const
 export type ComponentName = (typeof OVERRIDABLE)[number]
 
+/** Variantes de présentation communes aux thèmes (classes de la maquette). */
+export type Variants = {
+  header: 'masthead' | 'bar' | 'classic'
+  card: 'stacked' | 'row' | 'compact'
+}
+
 export type ThemeOptions = {
   /** Dossier des données du site (site.config.json, products/, pages/…), relatif à la racine. */
   dataDir?: string
@@ -26,6 +32,8 @@ export type ThemeOptions = {
   components?: Partial<Record<ComponentName, string>>
   /** Feuilles de style du thème, chargées après celles de theme-core. */
   styles?: string[]
+  /** Variantes par défaut du thème : en-tête et cartes produit (une seule structure HTML commune). */
+  variants?: Partial<Variants>
   /** Réglages (theme.settings.json) et manifeste (rillova.theme.json) du thème. */
   settings?: string
   manifest?: string
@@ -86,7 +94,10 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         }
 
         const virtual: Record<string, string> = {
-          'virtual:rillova/options': `export const dataDir = ${JSON.stringify(dataDir)}`,
+          'virtual:rillova/options': [
+            `export const dataDir = ${JSON.stringify(dataDir)}`,
+            `export const variants = ${JSON.stringify({ header: 'classic', card: 'stacked', ...options.variants })}`,
+          ].join('\n'),
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,
           ).join('\n'),

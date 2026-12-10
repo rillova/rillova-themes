@@ -14,10 +14,9 @@ export default function folio(options: Pick<ThemeOptions, 'dataDir'> = {}): Astr
   return rillovaTheme({
     ...options,
     components: {
-      Header: here('./components/Header.astro'),
-      Footer: here('./components/Footer.astro'),
       ProductCard: here('./components/ProductCard.astro'),
     },
+    variants: { header: 'masthead', card: 'row' },
     styles: [here('./styles/folio.css')],
     settings: here('../theme.settings.json'),
     manifest: here('../rillova.theme.json'),

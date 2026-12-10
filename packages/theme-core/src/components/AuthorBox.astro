@@ -1,6 +1,7 @@
 ---
 import type { PageContext } from '../lib/context'
 
+/** Bloc auteur en fin de page (signal de confiance) : photo, rôle, nom et présentation. */
 type Props = { ctx: PageContext }
 const { ctx } = Astro.props
 const { site, page, language, fallback, t } = ctx
@@ -9,12 +10,15 @@ const localized = author?.localizations[language] ?? author?.localizations[fallb
 ---
 
 {author && (
-  <aside class="rl-author" aria-labelledby="rl-author-title">
-    <h2 id="rl-author-title">{t.aboutAuthor}</h2>
-    <p class="rl-author__name">
-      {author.name}
-      {localized?.role && <span class="rl-muted"> · {localized.role}</span>}
-    </p>
-    {localized?.bio && <p>{localized.bio}</p>}
-  </aside>
+  <section class="rl-authorbox" id="auteur" aria-labelledby="rl-author-name">
+    {author.image && <img src={author.image} alt="" width="160" height="160" loading="lazy" />}
+    <div>
+      <p class="rl-kicker">{t.aboutAuthor}</p>
+      <h2 class="rl-authorbox__name" id="rl-author-name">
+        {author.name}
+      </h2>
+      {localized?.role && <p class="rl-author__role">{localized.role}</p>}
+      {localized?.bio && <p>{localized.bio}</p>}
+    </div>
+  </section>
 )}

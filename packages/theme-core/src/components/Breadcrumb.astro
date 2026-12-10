@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro'
 import type { PageContext } from '../lib/context'
 
 type Props = { ctx: PageContext; trail: { name: string; path: string }[] }
@@ -6,10 +7,11 @@ const { ctx, trail } = Astro.props
 ---
 
 {trail.length > 1 && (
-  <nav class="rl-breadcrumb" aria-label={ctx.t.breadcrumb}>
+  <nav class="rl-breadcrumb rl-container" aria-label={ctx.t.breadcrumb}>
     <ol>
       {trail.map((step, index) => (
         <li>
+          {index > 0 && <Icon name="next" />}
           {index < trail.length - 1 ? (
             <a href={step.path}>{step.name}</a>
           ) : (

@@ -3,7 +3,6 @@ import 'virtual:rillova/styles'
 import { Footer, Header } from 'virtual:rillova/components'
 import { remoteImageOrigins } from '../lib/headers'
 import Consent from './Consent.astro'
-import LanguageSwitcher from './LanguageSwitcher.astro'
 import { serializeJsonLd } from '../lib/jsonld'
 import type { PageContext } from '../lib/context'
 
@@ -85,10 +84,9 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     </a>
     <Consent ctx={ctx} position="banner" />
     <Header ctx={ctx} />
-    <main id="contenu" class="rl-container" tabindex="-1">
+    <main id="contenu" class="rl-main" tabindex="-1">
       <slot />
     </main>
-    <LanguageSwitcher ctx={ctx} />
     <Footer ctx={ctx} />
   </body>
 </html>

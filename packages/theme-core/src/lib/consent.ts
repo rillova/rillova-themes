@@ -198,7 +198,8 @@ export function initConsent() {
     }
     apply(merged)
     banner.hidden = true
-    if (details) details.hidden = true
+    // Interrupteurs visibles d'emblée (pas de bouton « Personnaliser ») : on les laisse affichés.
+    if (details && customize) details.hidden = true
     banner.querySelector<HTMLElement>('.rl-consent__tools')?.removeAttribute('hidden')
     customize?.setAttribute('aria-expanded', 'false')
     if (status) status.textContent = status.dataset.saved ?? ''

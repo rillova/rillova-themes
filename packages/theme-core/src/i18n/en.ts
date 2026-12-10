@@ -101,6 +101,7 @@ export const en: Dictionary = {
   read: 'Read',
   other: 'Other',
   languages: 'Other languages',
+  languageCurrent: 'Language: {name}',
   llmsIntro: 'Published by {publisher}. Prices updated on {date}.',
   llmsSelections: 'Selections and comparisons',
   llmsGuides: 'Guides',

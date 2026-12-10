@@ -1,6 +1,14 @@
 ---
+import { variants } from 'virtual:rillova/options'
 import type { PageContext } from '../lib/context'
+import Icon from './Icon.astro'
+import LanguageMenu from './LanguageMenu.astro'
 
+/**
+ * En-tête commun aux thèmes : logo, navigation, langues ; sous 64rem, la navigation passe dans un
+ * menu dépliant sans JavaScript (<details>). Variante du thème : magazine (logo centré), barre
+ * collante ou classique.
+ */
 type Props = { ctx: PageContext }
 const { ctx } = Astro.props
 const { site, locale, t } = ctx
@@ -12,23 +20,53 @@ const items = (site.config.navigation[locale] ?? []).flatMap((item) => {
 const current = Astro.url.pathname
 ---
 
-<header class="rl-header">
+<header class={`rl-header rl-header--${variants.header}`}>
   <div class="rl-container rl-header__inner">
-    <a class="rl-brand" href={home?.path ?? '/'}>
-      {site.config.name}
+    <a class="rl-logo" href={home?.path ?? '/'}>
+      <span>{site.config.name}</span>
     </a>
     {items.length > 0 && (
-      <nav aria-label={t.mainNav}>
-        <ul class="rl-nav">
+      <nav class="rl-nav" aria-label={t.mainNav}>
+        <ul class="rl-nav__list">
           {items.map((item) => (
             <li>
-              <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+              <a
+                class="rl-nav__link"
+                href={item.href}
+                aria-current={current === item.href ? 'page' : undefined}
+              >
                 {item.label}
               </a>
             </li>
           ))}
         </ul>
       </nav>
+    )}
+    <LanguageMenu ctx={ctx} />
+    {items.length > 0 && (
+      <details class="rl-pop rl-menu">
+        <summary>
+          <Icon name="menu" />
+          <span>{t.menu}</span>
+        </summary>
+        <div class="rl-pop__panel">
+          <nav aria-label={t.mainNav}>
+            <ul class="rl-nav__list">
+              {items.map((item) => (
+                <li>
+                  <a
+                    class="rl-nav__link"
+                    href={item.href}
+                    aria-current={current === item.href ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </details>
     )}
   </div>
 </header>

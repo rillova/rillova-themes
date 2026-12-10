@@ -1,5 +1,9 @@
 declare module 'virtual:rillova/options' {
   export const dataDir: string
+  export const variants: {
+    header: 'masthead' | 'bar' | 'classic'
+    card: 'stacked' | 'row' | 'compact'
+  }
 }
 
 declare module 'virtual:rillova/components' {

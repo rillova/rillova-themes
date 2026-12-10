@@ -100,6 +100,7 @@ export const fr = {
   read: 'Lire',
   other: 'Autres',
   languages: 'Autres langues',
+  languageCurrent: 'Langue : {name}',
   llmsIntro: 'Site édité par {publisher}. Prix mis à jour le {date}.',
   llmsSelections: 'Sélections et comparatifs',
   llmsGuides: 'Guides',

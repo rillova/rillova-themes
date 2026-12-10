@@ -1,41 +1,75 @@
 ---
+import { format } from '../i18n'
 import type { PageContext } from '../lib/context'
+import { formatDate, pick } from '../lib/locale'
 import Consent from './Consent.astro'
-import { pick } from '../lib/locale'
+import LanguageMenu from './LanguageMenu.astro'
 
-/** Pied de page : mention d'affiliation (obligatoire, contrat §6), textes des programmes, liens légaux. */
+/**
+ * Pied de page commun aux thèmes : nom du site et mention d'affiliation, colonnes (Explorer,
+ * Catégories, Informations, gestion des cookies), puis copyright, date des prix et langues. Une
+ * colonne vide n'est pas affichée.
+ */
 type Props = { ctx: PageContext }
 const { ctx } = Astro.props
 const { site, locale, language, fallback, t } = ctx
+const inLocale = site.pages.filter((p) => p.page.locale === locale)
+const home = inLocale.find((p) => p.page.type === 'home')
+const explore = (site.config.navigation[locale] ?? []).flatMap((item) => {
+  const target = inLocale.find((p) => p.page.id === item.page)
+  return target ? [{ label: item.label, href: target.path }] : []
+})
+const categories = inLocale
+  .filter((p) => p.page.type === 'category')
+  .map((p) => ({ label: p.page.title, href: p.path }))
+const about = inLocale
+  .filter((p) => p.page.type === 'legal')
+  .map((p) => ({ label: p.page.title, href: p.path }))
+const columns = [
+  { id: 'explore', title: t.footer.explore, links: explore },
+  { id: 'categories', title: t.footer.categories, links: categories },
+  { id: 'about', title: t.footer.about, links: about },
+].filter((column) => column.links.length > 0)
 const disclosures = site.config.programs
   .map((program) => pick(program.disclosure, language, fallback))
   .filter(Boolean)
-const legal = site.pages.filter((p) => p.page.type === 'legal' && p.page.locale === locale)
 const year = new Date().getUTCFullYear()
 ---
 
 <footer class="rl-footer">
-  <div class="rl-container rl-footer__inner">
-    <div class="rl-disclosure">
-      <p>{t.affiliateDisclosure}</p>
-      {disclosures.map((text) => (
-        <p>{text}</p>
+  <div class="rl-container">
+    <div class="rl-footer__grid">
+      <div class="rl-footer__about">
+        <a class="rl-logo" href={home?.path ?? '/'}>
+          <span>{site.config.name}</span>
+        </a>
+        <p class="rl-footer__disclosure">{t.affiliateDisclosure}</p>
+        {disclosures.map((text) => (
+          <p class="rl-footer__disclosure">{text}</p>
+        ))}
+      </div>
+      {columns.map((column) => (
+        <nav aria-labelledby={`rl-footer-${column.id}`}>
+          <h2 class="rl-footer__title" id={`rl-footer-${column.id}`}>
+            {column.title}
+          </h2>
+          <ul>
+            {column.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       ))}
     </div>
-    {legal.length > 0 && (
-      <nav aria-label={t.legalLinks}>
-        <ul class="rl-footer__links">
-          {legal.map((p) => (
-            <li>
-              <a href={p.path}>{p.page.title}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
-    <Consent ctx={ctx} position="manage" />
-    <p class="rl-footer__copy">
-      © {year} {site.config.legal.publisher}
-    </p>
+    <div class="rl-footer__bottom">
+      <p>
+        © {year} {site.config.legal.publisher} ·{' '}
+        {format(t.footer.pricesChecked, { date: formatDate(site.config.pricesUpdatedAt, locale) })}
+      </p>
+      <Consent ctx={ctx} position="manage" />
+      <LanguageMenu ctx={ctx} />
+    </div>
   </div>
 </footer>

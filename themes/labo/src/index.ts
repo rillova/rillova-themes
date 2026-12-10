@@ -14,10 +14,9 @@ export default function labo(options: Pick<ThemeOptions, 'dataDir'> = {}): Astro
   return rillovaTheme({
     ...options,
     components: {
-      Header: here('./components/Header.astro'),
-      Footer: here('./components/Footer.astro'),
       ProductCard: here('./components/ProductCard.astro'),
     },
+    variants: { header: 'bar', card: 'stacked' },
     styles: [here('./styles/labo.css')],
     settings: here('../theme.settings.json'),
     manifest: here('../rillova.theme.json'),
