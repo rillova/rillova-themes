@@ -1,6 +1,6 @@
 {
   "name": "@rillova/theme-labo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Thème officiel Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -25,7 +25,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
-    "@rillova/theme-core": "0.2.0"
+    "@rillova/theme-core": "0.2.1"
   },
   "peerDependencies": {
     "astro": "^7.4.13"

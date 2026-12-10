@@ -1,3 +1,8 @@
+declare module 'virtual:rillova/client' {
+  /** Scripts du site compilés (consentement, filtres, sommaire), servis sous /_rl/site.js. */
+  export const site: string
+}
+
 declare module 'virtual:rillova/options' {
   export const dataDir: string
   export const variants: {

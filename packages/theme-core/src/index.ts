@@ -47,6 +47,22 @@ export type ThemeOptions = {
 const SRC = new URL(import.meta.url.includes('/dist/') ? '../src/' : './', import.meta.url)
 const here = (path: string) => fileURLToPath(new URL(path, SRC))
 
+/** Scripts du navigateur compilés (dist/client), servis sous /_rl/ ; voir src/client/site.ts. */
+const CLIENT = new URL(
+  import.meta.url.includes('/dist/') ? './client/' : '../dist/client/',
+  import.meta.url,
+)
+
+function clientScript(name: string): string {
+  try {
+    return readFileSync(new URL(name, CLIENT), 'utf8')
+  } catch {
+    throw new Error(
+      `Script ${name} introuvable dans dist/client : lancez « npm run build » dans theme-core.`,
+    )
+  }
+}
+
 /**
  * Intégration Astro de Rillova : une ligne dans astro.config.mjs du site, et tout le reste est
  * fourni (routes par type de page, SEO, JSON-LD, sitemap, robots.txt, llms.txt, en-têtes).
@@ -129,6 +145,7 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
             `export const variants = ${JSON.stringify(variants)}`,
             `export const favicon = ${JSON.stringify(favicon)}`,
           ].join('\n'),
+          'virtual:rillova/client': `export const site = ${JSON.stringify(clientScript('site.js'))}`,
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,
           ).join('\n'),
@@ -166,6 +183,7 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
         injectRoute({ pattern: '/llms.txt', entrypoint: here('./routes/llms.txt.ts') })
         injectRoute({ pattern: '/favicon.svg', entrypoint: here('./routes/favicon.svg.ts') })
         injectRoute({ pattern: '/_rl/js.js', entrypoint: here('./routes/rl-js.ts') })
+        injectRoute({ pattern: '/_rl/site.js', entrypoint: here('./routes/rl-site.ts') })
       },
       'astro:build:done': ({ dir, logger }) => {
         const inline = findInlineCode(fileURLToPath(dir))

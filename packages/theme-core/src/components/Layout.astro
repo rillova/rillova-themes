@@ -48,6 +48,7 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline src="/_rl/js.js"></script>
+    <script is:inline defer src="/_rl/site.js"></script>
     {preconnect.map((origin) => (
       <link rel="preconnect" href={origin} />
     ))}
