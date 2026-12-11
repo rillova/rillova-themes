@@ -40,7 +40,7 @@ const year = new Date().getUTCFullYear()
 
 <footer class="rl-footer">
   <div class="rl-container">
-    <div class="rl-footer__grid">
+    <div class:list={['rl-footer__grid', `rl-footer__grid--${columns.length}`]}>
       <div class="rl-footer__about">
         <a class="rl-logo" href={home?.path ?? '/'}>
           {site.config.brand?.logo ? (
@@ -55,10 +55,8 @@ const year = new Date().getUTCFullYear()
             <span>{site.config.name}</span>
           )}
         </a>
-        <p class="rl-footer__disclosure">{t.affiliateDisclosure}</p>
-        {disclosures.map((text) => (
-          <p class="rl-footer__disclosure">{text}</p>
-        ))}
+        {/* Une seule mention : la générale, suivie de celles exigées par les programmes. */}
+        <p class="rl-footer__disclosure">{[t.affiliateDisclosure, ...disclosures].join(' ')}</p>
       </div>
       {columns.map((column) => (
         <nav aria-labelledby={`rl-footer-${column.id}`}>

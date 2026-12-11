@@ -2180,8 +2180,27 @@ table {
 }
 .rl-footer__grid {
   display: grid;
-  gap: var(--sp-6);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--sp-5) var(--sp-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+/* Le nom du site et la mention occupent toute la largeur tant que les colonnes ne tiennent pas
+   sur une seule ligne ; ensuite, colonne un peu plus large que les autres. */
+.rl-footer__about {
+  grid-column: 1 / -1;
+}
+@media (min-width: 56rem) {
+  .rl-footer__grid {
+    grid-template-columns: minmax(16rem, 1.4fr) repeat(var(--rl-footer-cols, 3), minmax(0, 1fr));
+  }
+  .rl-footer__grid--1 {
+    --rl-footer-cols: 1;
+  }
+  .rl-footer__grid--2 {
+    --rl-footer-cols: 2;
+  }
+  .rl-footer__about {
+    grid-column: auto;
+  }
 }
 .rl-footer__title {
   font-family: var(--rl-font-body);
@@ -2190,7 +2209,11 @@ table {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--rl-text-muted);
-  margin-block-end: var(--sp-2);
+  /* Même hauteur que le nom du site (zone de 44 px) : titres et nom alignés sur une ligne. */
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin: 0;
 }
 .rl-footer ul {
   list-style: none;
@@ -2203,6 +2226,13 @@ table {
   min-block-size: 44px;
   color: var(--rl-text);
   text-decoration: none;
+}
+/* Souris : liens plus serrés (cible de 32 px, au-dessus des 24 px du WCAG 2.5.8) ; au doigt,
+   44 px. */
+@media (hover: hover) and (pointer: fine) {
+  .rl-footer li a {
+    min-block-size: 2rem;
+  }
 }
 .rl-footer li a:hover {
   color: var(--rl-primary);
