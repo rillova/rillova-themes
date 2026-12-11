@@ -1206,6 +1206,14 @@ table {
   color: inherit;
   text-decoration: none;
 }
+/* Liens hors paragraphe : au moins 24 px de haut (WCAG 2.5.8), sans changer la mise en page. */
+.rl-pick__name a,
+.rl-ctable__product a,
+.rl-author__name a {
+  display: inline-block;
+  padding-block: 4px;
+  min-block-size: 24px;
+}
 .rl-pick__name a:hover {
   text-decoration: underline;
 }

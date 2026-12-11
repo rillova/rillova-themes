@@ -6,8 +6,10 @@
  */
 import { initConsent } from '../lib/consent'
 import { initFilters } from './filters'
+import { initPopovers } from './popovers'
 import { initToc } from './toc'
 
 initConsent()
 initFilters()
+initPopovers()
 initToc()
