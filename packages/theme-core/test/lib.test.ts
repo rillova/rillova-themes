@@ -104,6 +104,9 @@ describe('sécurité de la sortie', () => {
     expect(remoteImageOrigins(site)).toEqual(['https://images.marchand.example'])
     expect(headers).toContain("script-src 'self';")
     expect(headers).not.toContain('unsafe-inline')
+    // HSTS limité au domaine du site : jamais imposé aux autres sous-domaines de l'utilisateur.
+    expect(headers).toContain('Strict-Transport-Security: max-age=31536000\n')
+    expect(headers).not.toContain('includeSubDomains')
   })
 })
 

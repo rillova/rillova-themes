@@ -60,9 +60,11 @@ export function securityHeaders(site: SiteData): string {
     "object-src 'none'",
     'upgrade-insecure-requests',
   ].join('; ')
+  // HSTS sans includeSubDomains : le domaine appartient à l'utilisateur, qui peut avoir d'autres
+  // sous-domaines encore en HTTP (Rillova n'en est pas maître).
   return `/*
   Content-Security-Policy: ${csp}
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
