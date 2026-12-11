@@ -2,12 +2,12 @@
 import type { PageContext } from '../lib/context'
 
 /**
- * Consentement aux outils de mesure soumis à accord (GA4, Microsoft Clarity), mode « basique » :
- * aucune balise chargée avant le choix (theme-reference §6). « Tout accepter » et « Tout refuser » au
- * même niveau, en un clic ; « Personnaliser » en plus (un choix par outil) quand le site en a
- * plusieurs ; choix gardé 6 mois puis redemandé ; modifiable à tout moment par le lien « Gérer les
- * cookies » (position « manage », placée par chaque pied de page). Sans JavaScript : ni bandeau ni
- * traceur. Rendu seulement si le site a un outil soumis au consentement.
+ * Consentement à la mesure d'audience (GA4, Microsoft Clarity), mode « basique » : aucune balise
+ * chargée avant le choix (theme-reference §6). Une phrase sur le but, « Refuser » et « Accepter » au
+ * même niveau, en un clic, pour tous les outils ; leur nom et leur rôle restent consultables sous
+ * « En savoir plus » (replié), avec la page légale. Choix gardé 6 mois puis redemandé ; modifiable à
+ * tout moment par « Gérer les cookies » (position « manage », placée par chaque pied de page). Sans
+ * JavaScript : ni bandeau ni traceur. Rendu seulement si le site a un outil soumis au consentement.
  */
 type Props = { ctx: PageContext; position: 'banner' | 'manage' }
 const { ctx, position } = Astro.props
@@ -38,28 +38,6 @@ const info = (['cookies', 'privacy', 'notice'] as const)
       {t.consent.title}
     </h2>
     <p class="rl-consent__text">{t.consent.text}</p>
-    {tools.length > 1 ? (
-      <div class="rl-consent__tools" data-rl-consent-details>
-        <fieldset>
-          <legend>{t.consent.customize}</legend>
-          {tools.map((tool) => (
-            <label class="rl-toggle">
-              <span class="rl-toggle__name">{tool.name}</span>
-              <span class="rl-toggle__desc">{tool.purpose}</span>
-              <input type="checkbox" role="switch" data-rl-consent-tool={tool.id} />
-            </label>
-          ))}
-        </fieldset>
-      </div>
-    ) : (
-      <ul class="rl-consent__tools">
-        {tools.map((tool) => (
-          <li>
-            <strong>{tool.name}</strong> : {tool.purpose}
-          </li>
-        ))}
-      </ul>
-    )}
     <div class="rl-consent__actions">
       <button type="button" class="rl-btn rl-btn--equal" data-rl-consent-choice="refuse">
         {t.consent.refuse}
@@ -67,17 +45,22 @@ const info = (['cookies', 'privacy', 'notice'] as const)
       <button type="button" class="rl-btn rl-btn--equal" data-rl-consent-choice="accept">
         {t.consent.accept}
       </button>
-      {tools.length > 1 && (
-        <button type="button" class="rl-btn rl-btn--choice" data-rl-consent-choice="save">
-          {t.consent.save}
-        </button>
-      )}
     </div>
-    {info && (
-      <p class="rl-consent__links">
-        <a href={info.path}>{t.consent.learnMore}</a>
-      </p>
-    )}
+    <details class="rl-consent__more">
+      <summary>{t.consent.learnMore}</summary>
+      <ul class="rl-consent__tools">
+        {tools.map((tool) => (
+          <li>
+            <strong>{tool.name}</strong> : {tool.purpose}
+          </li>
+        ))}
+      </ul>
+      {info && (
+        <p class="rl-consent__links">
+          <a href={info.path}>{t.consent.legal}</a>
+        </p>
+      )}
+    </details>
   </section>
 )}
 {tools.length > 0 && position === 'manage' && (

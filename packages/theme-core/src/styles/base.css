@@ -2295,87 +2295,34 @@ table {
   font-size: var(--fs-sm);
   color: var(--rl-text-muted);
 }
-.rl-consent__tools {
-  margin-block: var(--sp-4);
-  display: grid;
-  gap: var(--sp-2);
-}
-.rl-consent__tools legend {
-  font-weight: 700;
+/* « En savoir plus » : outils de mesure et page légale, repliés sous les boutons. */
+.rl-consent__more {
+  margin-block-start: var(--sp-2);
   font-size: var(--fs-sm);
-  margin-block-end: var(--sp-2);
-  padding: 0;
 }
-.rl-consent__tools fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--sp-2);
-}
-.rl-toggle {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--sp-1) var(--sp-4);
+.rl-consent__more > summary {
+  display: inline-flex;
   align-items: center;
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius-sm);
+  min-block-size: 44px;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.rl-toggle__name {
-  font-weight: 650;
-  font-size: var(--fs-sm);
-}
-.rl-toggle__desc {
-  grid-column: 1;
-  font-size: var(--fs-xs);
-  color: var(--rl-text-muted);
-}
-.rl-toggle input {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  appearance: none;
+.rl-consent__tools {
+  display: grid;
+  gap: var(--sp-2);
   margin: 0;
-  cursor: pointer;
-  inline-size: 3rem;
-  block-size: 1.75rem;
-  border-radius: 999px;
-  position: relative;
-  background: var(--rl-bg);
-  border: 1px solid var(--rl-border);
-}
-.rl-toggle input::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  inline-size: calc(1.75rem - 8px);
-  block-size: calc(1.75rem - 8px);
-  border-radius: 50%;
-  background: var(--rl-text-muted);
-  transition: inset-inline-start 0.15s ease;
-}
-.rl-toggle input:checked {
-  background: var(--rl-primary);
-  border-color: var(--rl-primary);
-}
-.rl-toggle input:checked::before {
-  inset-inline-start: calc(3rem - 1.75rem + 3px);
-  background: var(--rl-on-primary);
+  padding: 0;
+  list-style: none;
+  color: var(--rl-text-muted);
 }
 .rl-consent__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-2);
+  margin-block-start: var(--sp-4);
 }
-.rl-consent__actions .rl-btn--choice {
-  grid-column: 1 / -1;
-  border: 0;
-  text-decoration: underline;
-  min-block-size: 44px;
-}
-/* « Tout refuser » et « Tout accepter » : strictement le même style */
+/* « Refuser » et « Accepter » : strictement le même style */
 .rl-btn.rl-btn--equal {
   min-block-size: 48px;
   background: var(--rl-text);
@@ -2388,7 +2335,7 @@ table {
   color: var(--rl-bg);
 }
 .rl-consent__links {
-  margin-block-start: var(--sp-3);
+  margin-block-start: var(--sp-1);
   font-size: var(--fs-xs);
 }
 .rl-consent__links a {

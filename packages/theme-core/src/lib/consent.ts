@@ -173,8 +173,6 @@ export function initConsent() {
   if (configured.length === 0) return
   const open = document.querySelector<HTMLButtonElement>('[data-rl-consent-open]')
   const status = document.querySelector<HTMLElement>('[data-rl-consent-status]')
-  const details = banner.querySelector<HTMLElement>('[data-rl-consent-details]')
-  const customize = banner.querySelector<HTMLButtonElement>('[data-rl-consent-customize]')
   const store = storage()
 
   const apply = (tools: Partial<Record<Tool, boolean>>) => {
@@ -198,10 +196,6 @@ export function initConsent() {
     }
     apply(merged)
     banner.hidden = true
-    // Interrupteurs visibles d'emblée (pas de bouton « Personnaliser ») : on les laisse affichés.
-    if (details && customize) details.hidden = true
-    banner.querySelector<HTMLElement>('.rl-consent__tools')?.removeAttribute('hidden')
-    customize?.setAttribute('aria-expanded', 'false')
     if (status) status.textContent = status.dataset.saved ?? ''
     open?.focus()
   }
@@ -227,34 +221,9 @@ export function initConsent() {
     Object.fromEntries(configured.map((tool) => [tool, value])) as Partial<Record<Tool, boolean>>
 
   for (const button of banner.querySelectorAll<HTMLButtonElement>('[data-rl-consent-choice]')) {
-    button.addEventListener('click', () => {
-      const action = button.dataset.rlConsentChoice
-      if (action === 'save') {
-        const tools: Partial<Record<Tool, boolean>> = {}
-        for (const box of banner.querySelectorAll<HTMLInputElement>(
-          'input[data-rl-consent-tool]',
-        )) {
-          tools[box.dataset.rlConsentTool as Tool] = box.checked
-        }
-        choose(tools)
-      } else {
-        choose(all(action === 'accept'))
-      }
-    })
+    // Un seul choix pour tous les outils de mesure : accepter ou refuser.
+    button.addEventListener('click', () => choose(all(button.dataset.rlConsentChoice === 'accept')))
   }
-  customize?.addEventListener('click', () => {
-    if (!details) return
-    // Cases pré-remplies avec le choix en cours (décochées par défaut : rien n'est accepté d'office).
-    const current = readChoice(store?.getItem(KEY) ?? null, Date.now())
-    for (const box of banner.querySelectorAll<HTMLInputElement>('input[data-rl-consent-tool]')) {
-      box.checked = current?.tools[box.dataset.rlConsentTool as Tool] === true
-    }
-    details.hidden = false
-    // La liste du texte reprendrait les mêmes outils que les cases : masquée pendant le choix détaillé.
-    banner.querySelector<HTMLElement>('.rl-consent__tools')?.setAttribute('hidden', '')
-    customize.setAttribute('aria-expanded', 'true')
-    details.querySelector<HTMLInputElement>('input')?.focus()
-  })
   if (open) {
     open.hidden = false
     open.addEventListener('click', () => {

@@ -485,9 +485,6 @@ body {
   font-style: italic;
   color: var(--rl-accent);
 }
-.rl-toggle {
-  border-radius: calc(var(--rl-radius) * 0.6);
-}
 .rl-btn--equal {
   border-radius: 999px;
 }
