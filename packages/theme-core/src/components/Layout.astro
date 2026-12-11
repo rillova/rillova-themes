@@ -22,7 +22,7 @@ type Props = {
   jsonLd?: unknown
   noindex?: boolean
   /** Image de partage (adresse absolue) et son texte alternatif. */
-  image?: { src: string; alt: string }
+  image?: { src: string; alt: string; width?: number; height?: number }
   /** article : test, sélection, guide ; website : le reste. */
   ogType?: 'website' | 'article'
 }
@@ -68,7 +68,9 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     {canonical && <meta property="og:url" content={canonical} />}
     {image && <meta property="og:image" content={image.src} />}
     {image && <meta property="og:image:alt" content={image.alt} />}
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {image?.width && <meta property="og:image:width" content={String(image.width)} />}
+    {image?.height && <meta property="og:image:height" content={String(image.height)} />}
+    <meta name="twitter:card" content={image && !image.width ? 'summary_large_image' : 'summary'} />
     <meta property="og:locale" content={locale.replace('-', '_')} />
     {site.config.brand?.favicon ? (
       <link

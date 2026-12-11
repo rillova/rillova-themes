@@ -10,6 +10,8 @@ import { pageContext, site } from '../lib/context'
 import { absolute, pageJsonLd } from '../lib/jsonld'
 import { readingMinutes } from '../lib/reading'
 import type { RoutedPage } from '../lib/site'
+import { versions } from 'virtual:rillova/options'
+import { versioned } from '../lib/versioned'
 
 /** Une route par page du site, au chemin calculé par theme-core (contrat §4). */
 export const getStaticPaths = (() =>
@@ -65,13 +67,22 @@ const shownProduct =
       ? [...page.items].sort((a, b) => a.rank - b.rank)[0]?.product
       : undefined
 const productImage = shownProduct ? data.products.get(shownProduct)?.images[0] : undefined
+// Sinon, le logo du site s'il est en PNG (les réseaux sociaux ne prennent pas le SVG).
+const logo = data.config.brand?.logo
 const image = productImage
   ? {
       src: absolute(data, productImage.url),
       alt:
         productImage.alt[routed.language] ?? productImage.alt[data.defaultLanguage] ?? page.title,
     }
-  : undefined
+  : logo?.src.endsWith('.png')
+    ? {
+        src: absolute(data, versioned(logo.src, versions.logo)),
+        alt: data.config.name,
+        width: logo.width,
+        height: logo.height,
+      }
+    : undefined
 const editorial = ['product', 'roundup', 'budget', 'comparison', 'guide'].includes(page.type)
 // Titre suivi du nom du site quand la longueur le permet (affichage complet dans les résultats).
 const branded = `${page.metaTitle} · ${data.config.name}`

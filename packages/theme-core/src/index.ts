@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { securityHeaders } from './lib/headers'
 import { JS_FLAG } from './lib/js-flag'
+import { mergeRedirects, redirectRules } from './lib/redirects'
 import { readThemeFiles, resolveTokens, tokensCss } from './lib/settings'
 import { SiteDataError, loadSite } from './lib/site'
 
@@ -218,8 +219,22 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
             `Pages refusées (code en ligne interdit par la CSP, ou valeur mal rendue) :\n- ${inline.join('\n- ')}`,
           )
         }
-        writeFileSync(new URL('_headers', dir), securityHeaders(loadSite(dataDir)))
+        const data = loadSite(dataDir)
+        writeFileSync(new URL('_headers', dir), securityHeaders(data))
         logger.info('_headers écrit (CSP, HSTS, cache) ; aucun script ni style en ligne')
+        // Anciennes adresses (previousSlugs) : 301 vers l'adresse actuelle, ajoutées au _redirects.
+        const rules = redirectRules(data)
+        if (rules.length > 0) {
+          const file = new URL('_redirects', dir)
+          let existing = ''
+          try {
+            existing = readFileSync(file, 'utf8')
+          } catch {
+            // Pas de redirection préalable.
+          }
+          writeFileSync(file, mergeRedirects(existing, rules))
+          logger.info(`_redirects : ${rules.length} ancienne(s) adresse(s) redirigée(s)`)
+        }
       },
     },
   }

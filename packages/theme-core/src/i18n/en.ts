@@ -100,6 +100,7 @@ export const en: Dictionary = {
   alternatives: 'Alternatives',
   relatedProducts: 'Products mentioned',
   relatedPages: 'Read next',
+  categoryPages: 'Picks, comparisons and guides',
   featuredCategories: 'Our categories',
   featuredPages: 'Our picks and guides',
   featuredProducts: 'Featured products',

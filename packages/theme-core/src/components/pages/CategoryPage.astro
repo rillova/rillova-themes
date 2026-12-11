@@ -10,6 +10,7 @@ import { lowestPrice } from '../../lib/site'
 import { pick } from '../../lib/locale'
 import CategoryFilters from '../CategoryFilters.astro'
 import RichContent from '../RichContent.astro'
+import PageCard from '../PageCard.astro'
 
 /**
  * Catégorie : introduction puis tous ses produits disponibles sur le marché, triés au build (rang du
@@ -35,6 +36,25 @@ const sorted = products.sort((a, b) => {
     return (b.product.rating?.overall ?? -1) - (a.product.rating?.overall ?? -1)
   }
   return a.index - b.index
+})
+/**
+ * Sélections, comparatifs et guides de la catégorie (même langue, indexables) : chaque page
+ * éditoriale reçoit ainsi au moins un lien interne, quelle que soit la façon dont l'IA a maillé le site.
+ */
+const inCategory = (reference: string) => site.products.get(reference)?.category === page.category
+const editorial = site.pages.filter(({ page: other }) => {
+  if (other.locale !== locale || other.noindex) return false
+  switch (other.type) {
+    case 'budget':
+      return other.category === page.category
+    case 'roundup':
+    case 'comparison':
+      return other.items.some((item) => inCategory(item.product))
+    case 'guide':
+      return other.relatedProducts.some(inCategory)
+    default:
+      return false
+  }
 })
 /** Valeurs lues par le script de filtres (attributs data-*), calculées au build. */
 const dataAttributes = (product: (typeof sorted)[number]['product'], rank: number) => ({
@@ -93,6 +113,20 @@ const reviewOf = (reference: string) =>
       </ol>
     )}
   </section>
+  {editorial.length > 0 && (
+    <section class="rl-section rl-related" aria-labelledby="selections">
+      <div class="rl-section__head">
+        <h2 class="rl-section__title" id="selections">
+          {t.categoryPages}
+        </h2>
+      </div>
+      <ul class="rl-pages">
+        {editorial.map((routed) => (
+          <PageCard ctx={ctx} routed={routed} />
+        ))}
+      </ul>
+    </section>
+  )}
   {page.faq.length > 0 && (
     <section class="rl-section" aria-labelledby="faq">
       <div class="rl-section__head">

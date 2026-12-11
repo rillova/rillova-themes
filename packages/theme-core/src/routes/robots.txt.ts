@@ -12,6 +12,7 @@ export const AI_CRAWLERS = [
   'ClaudeBot',
   'Claude-SearchBot',
   'Claude-User',
+  'anthropic-ai',
   'PerplexityBot',
   'Perplexity-User',
   'Google-Extended',

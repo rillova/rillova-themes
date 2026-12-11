@@ -99,6 +99,7 @@ export const fr = {
   alternatives: 'Alternatives',
   relatedProducts: 'Produits cités',
   relatedPages: 'À lire aussi',
+  categoryPages: 'Sélections, comparatifs et guides',
   featuredCategories: 'Nos catégories',
   featuredPages: 'Nos sélections et guides',
   featuredProducts: 'Produits à la une',

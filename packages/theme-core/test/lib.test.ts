@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { MAX_AGE_MS, readChoice, undecided } from '../src/lib/consent'
 import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
+import { mergeRedirects, redirectRules } from '../src/lib/redirects'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
 import { formatPrice } from '../src/lib/locale'
@@ -213,5 +214,26 @@ describe('typographie française', () => {
     const texts = JSON.stringify(site.pages.map((p) => p.page))
     expect(texts).not.toMatch(/\d (€|h) /)
     expect(texts).not.toMatch(/ [;?!]/)
+  })
+})
+
+describe('anciennes adresses', () => {
+  it('redirige un ancien slug en 301 directement vers l’adresse actuelle', () => {
+    const dir = copyFixtures()
+    editJson(join(dir, 'pages/fr-FR/meilleures-montres-trail.json'), (page) => {
+      page.previousSlugs = ['montres-trail', 'montres-running-moins-150-euros']
+    })
+    const rules = redirectRules(loadSite(dir))
+    expect(rules).toContain('/meilleur/montres-trail/ /meilleur/meilleures-montres-trail/ 301')
+    // Ancienne adresse reprise par une autre page : jamais redirigée.
+    expect(rules.join('\n')).not.toContain('/meilleur/montres-running-moins-150-euros/ /')
+  })
+
+  it('complète le fichier existant sans redoubler une adresse', () => {
+    const merged = mergeRedirects('/ancienne/ / 301\n', ['/ancienne/ /x/ 301', '/autre/ /y/ 301'])
+    expect(merged).toBe(
+      '/ancienne/ / 301\n\n# Anciennes adresses des pages (previousSlugs)\n/autre/ /y/ 301\n',
+    )
+    expect(mergeRedirects('', [])).toBe('')
   })
 })

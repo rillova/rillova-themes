@@ -132,11 +132,7 @@ function articleLd(site: SiteData, routed: RoutedPage, url: string) {
     dateModified: page.updatedAt,
     inLanguage: page.locale,
     mainEntityOfPage: url,
-    publisher: {
-      '@type': 'Organization',
-      name: site.config.legal.publisher,
-      url: site.config.domain,
-    },
+    publisher: organization(site),
     ...(author ? { author: { '@type': 'Person', name: author.name } } : {}),
   }
 }
@@ -156,7 +152,7 @@ export function pageJsonLd(
     case 'home':
       graph.push(
         { '@type': 'WebSite', name: site.config.name, url, inLanguage: page.locale },
-        { '@type': 'Organization', name: site.config.legal.publisher, url: site.config.domain },
+        organization(site),
       )
       break
     case 'product': {
@@ -213,3 +209,14 @@ export function pageJsonLd(
 }
 
 export { plainText }
+
+/** Éditeur du site, avec son logo quand il en a un (fichier fixé par Rillova dans /brand/). */
+function organization(site: SiteData) {
+  const logo = site.config.brand?.logo
+  return {
+    '@type': 'Organization',
+    name: site.config.legal.publisher,
+    url: site.config.domain,
+    ...(logo ? { logo: absolute(site, logo.src) } : {}),
+  }
+}
