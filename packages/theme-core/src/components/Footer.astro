@@ -1,5 +1,7 @@
 ---
 import { format } from '../i18n'
+import { versions } from 'virtual:rillova/options'
+import { versioned } from '../lib/versioned'
 import type { PageContext } from '../lib/context'
 import { formatDate, pick } from '../lib/locale'
 import Consent from './Consent.astro'
@@ -44,7 +46,7 @@ const year = new Date().getUTCFullYear()
           {site.config.brand?.logo ? (
             <img
               class="rl-logo__img"
-              src={site.config.brand.logo.src}
+              src={versioned(site.config.brand.logo.src, versions.logo)}
               width={site.config.brand.logo.width}
               height={site.config.brand.logo.height}
               alt={site.config.name}

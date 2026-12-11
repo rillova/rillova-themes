@@ -1,9 +1,11 @@
 import { readableOn } from './lib/contrast'
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { securityHeaders } from './lib/headers'
+import { JS_FLAG } from './lib/js-flag'
 import { readThemeFiles, resolveTokens, tokensCss } from './lib/settings'
 import { SiteDataError, loadSite } from './lib/site'
 
@@ -46,6 +48,10 @@ export type ThemeOptions = {
  */
 const SRC = new URL(import.meta.url.includes('/dist/') ? '../src/' : './', import.meta.url)
 const here = (path: string) => fileURLToPath(new URL(path, SRC))
+
+/** Empreinte courte d'un contenu (versions des fichiers servis). */
+const fingerprint = (content: string | Buffer) =>
+  createHash('sha256').update(content).digest('hex').slice(0, 10)
 
 /** Scripts du navigateur compilés (dist/client), servis sous /_rl/ ; voir src/client/site.ts. */
 const CLIENT = new URL(
@@ -139,13 +145,33 @@ export default function rillovaTheme(options: ThemeOptions = {}): AstroIntegrati
           generated.push(fileURLToPath(file))
         }
 
+        // Empreintes de contenu ajoutées aux adresses (?v=) : scripts et images de marque mis en cache
+        // un an, une nouvelle version change d'adresse (logo remplacé visible aussitôt).
+        const siteScript = clientScript('site.js')
+        const publicDir = fileURLToPath(config.publicDir)
+        const fileVersion = (src: string | undefined) => {
+          if (!src) return ''
+          try {
+            return fingerprint(readFileSync(resolve(publicDir, `.${src}`)))
+          } catch {
+            return ''
+          }
+        }
+        const versions = {
+          js: fingerprint(JS_FLAG),
+          site: fingerprint(siteScript),
+          logo: fileVersion(site.config.brand?.logo?.src),
+          favicon: fileVersion(site.config.brand?.favicon?.src),
+        }
+
         const virtual: Record<string, string> = {
           'virtual:rillova/options': [
             `export const dataDir = ${JSON.stringify(dataDir)}`,
             `export const variants = ${JSON.stringify(variants)}`,
             `export const favicon = ${JSON.stringify(favicon)}`,
+            `export const versions = ${JSON.stringify(versions)}`,
           ].join('\n'),
-          'virtual:rillova/client': `export const site = ${JSON.stringify(clientScript('site.js'))}`,
+          'virtual:rillova/client': `export const site = ${JSON.stringify(siteScript)}`,
           'virtual:rillova/components': OVERRIDABLE.map(
             (name) => `export { default as ${name} } from ${JSON.stringify(components[name])}`,
           ).join('\n'),

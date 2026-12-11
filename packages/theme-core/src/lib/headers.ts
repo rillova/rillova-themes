@@ -73,6 +73,9 @@ export function securityHeaders(site: SiteData): string {
   Cache-Control: public, max-age=31536000, immutable
 
 /_rl/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
+
+/brand/*
+  Cache-Control: public, max-age=31536000, immutable
 `
 }

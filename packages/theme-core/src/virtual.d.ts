@@ -4,6 +4,8 @@ declare module 'virtual:rillova/client' {
 }
 
 declare module 'virtual:rillova/options' {
+  /** Empreintes de contenu (?v=) des scripts /_rl/ et des images de marque ; vide si absent. */
+  export const versions: { js: string; site: string; logo: string; favicon: string }
   export const dataDir: string
   export const variants: {
     header: 'masthead' | 'bar' | 'classic'

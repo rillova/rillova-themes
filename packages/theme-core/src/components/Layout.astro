@@ -1,6 +1,8 @@
 ---
 import 'virtual:rillova/styles'
 import { Footer, Header } from 'virtual:rillova/components'
+import { versions } from 'virtual:rillova/options'
+import { versioned } from '../lib/versioned'
 import { remoteImageOrigins } from '../lib/headers'
 import Consent from './Consent.astro'
 import { serializeJsonLd } from '../lib/jsonld'
@@ -47,8 +49,8 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline src="/_rl/js.js"></script>
-    <script is:inline defer src="/_rl/site.js"></script>
+    <script is:inline src={`/_rl/js.js?v=${versions.js}`}></script>
+    <script is:inline defer src={`/_rl/site.js?v=${versions.site}`}></script>
     {preconnect.map((origin) => (
       <link rel="preconnect" href={origin} />
     ))}
@@ -71,7 +73,7 @@ const preconnect = remoteImageOrigins(site).slice(0, 2)
     {site.config.brand?.favicon ? (
       <link
         rel="icon"
-        href={site.config.brand.favicon.src}
+        href={versioned(site.config.brand.favicon.src, versions.favicon)}
         type={site.config.brand.favicon.src.endsWith('.svg') ? 'image/svg+xml' : 'image/png'}
       />
     ) : (

@@ -1,5 +1,6 @@
 ---
-import { variants } from 'virtual:rillova/options'
+import { variants, versions } from 'virtual:rillova/options'
+import { versioned } from '../lib/versioned'
 import type { PageContext } from '../lib/context'
 import Icon from './Icon.astro'
 import LanguageMenu from './LanguageMenu.astro'
@@ -26,7 +27,7 @@ const current = Astro.url.pathname
       {site.config.brand?.logo ? (
         <img
           class="rl-logo__img"
-          src={site.config.brand.logo.src}
+          src={versioned(site.config.brand.logo.src, versions.logo)}
           width={site.config.brand.logo.width}
           height={site.config.brand.logo.height}
           alt={site.config.name}

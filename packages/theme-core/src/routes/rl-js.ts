@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+import { JS_FLAG } from '../lib/js-flag'
 
 /**
  * Signal « JavaScript disponible », chargé de façon bloquante dans <head> (quelques octets, fichier
@@ -6,6 +7,6 @@ import type { APIRoute } from 'astro'
  * le premier rendu, sans décaler la page (CLS).
  */
 export const GET: APIRoute = () =>
-  new Response("document.documentElement.classList.add('rl-js')\n", {
+  new Response(JS_FLAG, {
     headers: { 'Content-Type': 'text/javascript; charset=utf-8' },
   })
