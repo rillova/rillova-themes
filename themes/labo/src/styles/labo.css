@@ -201,7 +201,7 @@ h4 {
 .rl-pagecard__img,
 .rl-product__img,
 .rl-cat img {
-  background: var(--rl-surface);
+  background: var(--rl-media-bg);
 }
 .rl-pcard__title {
   letter-spacing: -0.02em;

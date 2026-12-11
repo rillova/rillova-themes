@@ -131,7 +131,8 @@ const sections = [
                 )}
                 <SpecsTable ctx={ctx} product={item.data} />
                 {offer && <Price ctx={ctx} offer={offer} />}
-                {offer && <Cta ctx={ctx} product={item.data} offer={offer} block price />}
+                {/* Prix déjà affiché juste au-dessus : le bouton ne le répète pas. */}
+                {offer && <Cta ctx={ctx} product={item.data} offer={offer} block />}
               </article>
             )
           })}

@@ -27,10 +27,12 @@ const { language, fallback, locale, t } = ctx
   data-rl-product={product.reference}
 >
   <span class="rl-cta__label">{format(t.seeAt, { merchant: offer.merchant })}</span>
-  {price && offer.priceMinor !== undefined && (
-    <span class="rl-cta__price">{formatPrice(offer.priceMinor, offer.currency, locale)}</span>
-  )}
-  <Icon name="external" />
+  <span class="rl-cta__end">
+    {price && offer.priceMinor !== undefined && (
+      <span class="rl-cta__price">{formatPrice(offer.priceMinor, offer.currency, locale)}</span>
+    )}
+    <Icon name="external" />
+  </span>
   <span class="rl-visually-hidden">
     {' '}
     ({productName(product, language, fallback)}) {t.sponsoredNewTab}

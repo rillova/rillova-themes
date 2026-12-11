@@ -210,7 +210,7 @@ body {
 .rl-vs__img,
 .rl-rank__img,
 .rl-product__img {
-  background: var(--rl-surface);
+  background: var(--rl-media-bg);
   border-radius: calc(var(--rl-radius) * 0.75);
 }
 .rl-pcard__rank {
@@ -413,7 +413,7 @@ body {
   border-radius: 50%;
   aspect-ratio: 1;
   inline-size: 75%;
-  background: var(--rl-bg);
+  background: var(--rl-media-bg);
 }
 .rl-cat__name {
   font-size: var(--fs-xl);
@@ -421,7 +421,7 @@ body {
 }
 .rl-pagecard__img {
   border-radius: var(--rl-radius);
-  background: var(--rl-surface);
+  background: var(--rl-media-bg);
 }
 .rl-pagecard__type {
   text-transform: none;

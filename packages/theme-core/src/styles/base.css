@@ -2465,9 +2465,65 @@ html:not(.rl-js) .rl-sortbar select {
   white-space: normal;
   text-align: center;
 }
+/* Prix et flèche restent ensemble : la flèche ne passe jamais seule à la ligne. */
+.rl-cta__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
 @media (max-width: 30rem) {
   .rl-verdict__winner .rl-cta {
     inline-size: 100%;
     margin-inline-start: 0;
   }
+}
+
+/* ---------- Photos de produits et boutons des cartes ---------- */
+/*
+ * Les photos des marchands sont détourées sur fond blanc : leur cadre est blanc aussi (aucun
+ * rectangle blanc posé sur un bloc teinté), avec une marge, et l'image n'est jamais recadrée.
+ * --rl-media-bg peut être redéfini par un thème.
+ */
+:root {
+  --rl-media-bg: #ffffff;
+}
+.rl-pcard__img,
+.rl-rank__img,
+.rl-vs__img,
+.rl-pagecard__img,
+.rl-product__img,
+.rl-hero__img,
+.rl-cat img {
+  background: var(--rl-media-bg);
+  padding: clamp(6px, 5%, 1.25rem);
+  object-fit: contain;
+}
+.rl-pick__img,
+.rl-alt img,
+.rl-ctable__product img,
+.rl-verdict__winner img,
+.rl-winner__product img,
+.rl-usecase__products img {
+  background: var(--rl-media-bg);
+  padding: 3px;
+  object-fit: contain;
+}
+/* Cartes d'une même rangée : le bouton marchand (et son prix) en bas, alignés d'une carte à l'autre. */
+.rl-pcard--stacked {
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+}
+.rl-pick,
+.rl-vs__col {
+  display: flex;
+  flex-direction: column;
+}
+.rl-pick > .rl-cta:last-child,
+.rl-vs__col > .rl-price,
+.rl-vs__col > .rl-cta:last-child {
+  margin-block-start: auto;
+}
+.rl-vs__col > .rl-price + .rl-cta {
+  margin-block-start: 0;
 }

@@ -240,7 +240,7 @@ h2 em,
 .rl-alt img,
 .rl-pagecard__img,
 .rl-product__img {
-  background: var(--rl-surface);
+  background: var(--rl-media-bg);
 }
 .rl-pcard__title {
   font-size: var(--fs-xl);
@@ -431,7 +431,7 @@ h2 em,
   text-decoration: underline;
 }
 .rl-cat img {
-  background: var(--rl-surface);
+  background: var(--rl-media-bg);
 }
 .rl-cat__name {
   font-size: var(--fs-xl);
