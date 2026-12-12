@@ -2224,6 +2224,10 @@ table {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
+  /* Marge interne : deux titres longs sur plusieurs lignes restent séparés (un lien d'une ligne
+     garde la même hauteur). */
+  padding-block: 0.375rem;
+  line-height: 1.35;
   color: var(--rl-text);
   text-decoration: none;
 }
