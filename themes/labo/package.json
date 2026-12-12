@@ -23,16 +23,16 @@
     "build": "node scripts/bundle.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@rillova/theme-core": "0.2.2"
   },
   "peerDependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "esbuild": "^0.28.2"
   },
   "publishConfig": {
