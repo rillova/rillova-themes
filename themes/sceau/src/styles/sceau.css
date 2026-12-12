@@ -1,0 +1,628 @@
+/*
+ * Sceau : recommandation qui rassure (maison, cuisine, beauté, famille, bien-être). Label clair en
+ * forme de sceau, méthode et auteur en vue, lecture mobile d'abord. Bricolage Grotesque pour les
+ * titres, Figtree pour le texte. Uniquement les jetons --rl-* et des propriétés logiques (RTL) ;
+ * palettes dans rillova.theme.json.
+ */
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+/* Polices de secours aux dimensions des vraies (métriques Capsize) : pas de saut au chargement. */
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  ascent-override: 88.2116%;
+  descent-override: 25.6098%;
+  line-gap-override: 0%;
+  size-adjust: 105.4283%;
+}
+@font-face {
+  font-family: 'Bricolage Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 88.0184%;
+  descent-override: 25.5537%;
+  line-gap-override: 0%;
+  size-adjust: 105.6597%;
+}
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  ascent-override: 94.3231%;
+  descent-override: 24.8219%;
+  line-gap-override: 0%;
+  size-adjust: 100.7176%;
+}
+@font-face {
+  font-family: 'Figtree Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 94.1165%;
+  descent-override: 24.7675%;
+  line-gap-override: 0%;
+  size-adjust: 100.9387%;
+}
+
+:root {
+  --rl-font-heading:
+    'Bricolage Grotesque Variable', 'Bricolage Fallback', 'Bricolage Fallback Roboto', system-ui,
+    sans-serif;
+  --rl-font-body:
+    'Figtree Variable', 'Figtree Fallback', 'Figtree Fallback Roboto', system-ui, sans-serif;
+  --rl-text-size: 1.0625rem;
+}
+
+/* ==========================================================================
+   3. Typographie
+   Bricolage Grotesque (titres, graisse variable) : un grotesque expressif,
+   chaleureux sans être rond. Figtree (texte) : géométrique, très lisible
+   sur mobile. Beaucoup d'air, de grands titres, peu de décor.
+   ========================================================================== */
+body {
+  line-height: 1.68;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+h3,
+h4 {
+  letter-spacing: -0.012em;
+  font-weight: 650;
+}
+.rl-title {
+  font-size: clamp(calc(var(--rl-text-size) * 2.2), 5vw, calc(var(--rl-text-size) * 3.8));
+  max-inline-size: 20ch;
+}
+.rl-dek {
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+.rl-section__title {
+  font-size: clamp(calc(var(--rl-text-size) * 1.6), 2.8vw, calc(var(--rl-text-size) * 2.25));
+}
+
+/* Surtitre : pastille « sceau » (point plein cerclé) devant le libellé */
+.rl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--rl-primary);
+}
+.rl-kicker::before {
+  content: '';
+  inline-size: 0.55em;
+  block-size: 0.55em;
+  border-radius: 50%;
+  background: var(--rl-primary);
+  box-shadow:
+    0 0 0 2px var(--rl-bg),
+    0 0 0 3px var(--rl-primary);
+}
+
+/* ==========================================================================
+   4. En-tête (variante par défaut : .rl-header--classic)
+   Clair, aéré, souligné d'un trait fin. Les variantes --bar et --masthead
+   héritent du même traitement.
+   ========================================================================== */
+.rl-header {
+  background: var(--rl-bg);
+  border-block-end: 1px solid var(--rl-border-soft);
+}
+.rl-header__inner {
+  min-block-size: 4.5rem;
+}
+.rl-logo {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.rl-nav__link {
+  font-weight: 550;
+  font-size: var(--fs-sm);
+  border-radius: var(--rl-radius);
+}
+.rl-nav__link[aria-current='page'] {
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+  color: var(--rl-text);
+}
+.rl-pop > summary {
+  border-radius: 999px;
+  border-color: var(--rl-border);
+}
+.rl-pop__panel {
+  border-radius: var(--rl-radius);
+  border-color: var(--rl-border-soft);
+}
+
+/* ==========================================================================
+   5. Confiance : méta, affiliation, sommaire, auteur
+   ========================================================================== */
+.rl-pagehead {
+  padding-block: var(--sp-5) var(--sp-6);
+}
+.rl-author__img {
+  box-shadow:
+    0 0 0 2px var(--rl-bg),
+    0 0 0 3px var(--rl-primary);
+}
+.rl-disclosure {
+  background: var(--rl-surface);
+  border-radius: var(--rl-radius);
+}
+
+.rl-toc {
+  background: var(--rl-surface);
+  border: 0;
+  border-radius: var(--rl-radius);
+}
+.rl-toc > summary {
+  font-family: var(--rl-font-heading);
+  font-size: var(--fs-md);
+}
+.rl-toc a::before {
+  color: var(--rl-primary);
+  font-weight: 700;
+}
+.rl-toc a:hover {
+  background: var(--rl-bg);
+}
+@media (min-width: 64rem) {
+  .rl-layout--toc > .rl-toc {
+    background: var(--rl-surface);
+    padding-block: var(--sp-3);
+  }
+}
+
+.rl-authorbox {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-authorbox img {
+  box-shadow:
+    0 0 0 3px var(--rl-surface),
+    0 0 0 4px var(--rl-primary);
+}
+.rl-share a {
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   6. « En bref » : carte claire marquée d'un sceau
+   ========================================================================== */
+.rl-summary {
+  position: relative;
+  background: var(--rl-bg);
+  border: 1px solid var(--rl-border-soft);
+  border-radius: var(--rl-radius-lg);
+  padding-block: var(--sp-5);
+  padding-inline: calc(var(--sp-5) + 2.75rem) var(--sp-5);
+}
+.rl-summary::before {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--sp-5);
+  inset-inline-start: var(--sp-5);
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--rl-primary);
+  box-shadow:
+    inset 0 0 0 4px var(--rl-bg),
+    inset 0 0 0 14px var(--rl-primary);
+}
+.rl-summary__label {
+  color: var(--rl-primary);
+  letter-spacing: 0.06em;
+}
+.rl-summary p {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+@media (max-width: 30rem) {
+  .rl-summary {
+    padding-inline-start: var(--sp-5);
+    padding-block-start: calc(var(--sp-5) + 2.5rem);
+  }
+}
+
+/* ==========================================================================
+   7. Notes, badges, prix
+   ========================================================================== */
+/* Note de la rédaction : un sceau rond, double cercle */
+.rl-score {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  inline-size: 3.75rem;
+  block-size: 3.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--rl-primary);
+  box-shadow:
+    0 0 0 3px var(--rl-bg),
+    0 0 0 4px var(--rl-primary);
+  margin: 4px;
+  background: var(--rl-bg);
+}
+.rl-score__value {
+  font-family: var(--rl-font-heading);
+  font-size: var(--fs-lg);
+  font-weight: 750;
+}
+.rl-score__max {
+  font-size: var(--fs-xs);
+  line-height: 1;
+}
+.rl-score--big {
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+}
+.rl-score--big .rl-score__value {
+  font-size: var(--fs-2xl);
+}
+
+/* Badge : liseré de la couleur principale + point « sceau » */
+.rl-badge {
+  gap: 0.45em;
+  border-radius: 999px;
+  padding-block: 0.35em;
+  padding-inline: 0.6em 0.8em;
+  background: var(--rl-bg);
+  color: var(--rl-primary);
+  box-shadow: inset 0 0 0 1.5px var(--rl-primary);
+  font-weight: 700;
+}
+.rl-badge::before {
+  content: '';
+  inline-size: 0.55em;
+  block-size: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.rl-price__value {
+  font-family: var(--rl-font-heading);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   8. Boutons
+   Achat : plein, arrondi modéré, sobre. Navigation : texte souligné ou contour.
+   ========================================================================== */
+.rl-cta {
+  border-radius: var(--rl-radius);
+  font-weight: 650;
+  min-block-size: 46px;
+}
+.rl-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rl-btn {
+  border-radius: 999px;
+  border-color: var(--rl-border);
+}
+
+/* ==========================================================================
+   9. Images produit : fond blanc, contenues, sans bloc gris autour
+   ========================================================================== */
+:is(
+  .rl-pcard__img,
+  .rl-pick__img,
+  .rl-rank__img,
+  .rl-vs__img,
+  .rl-alt img,
+  .rl-product__img,
+  .rl-ctable__product img,
+  .rl-verdict__winner img,
+  .rl-winner__product img,
+  .rl-usecase__products img,
+  .rl-cat img,
+  .rl-pagecard__img,
+  .rl-figure img
+) {
+  border-radius: var(--rl-radius);
+}
+/* En palette sombre comme en claire, le carré blanc est discrètement détouré */
+:is(.rl-pcard__img, .rl-rank__img, .rl-vs__img, .rl-product__img, .rl-cat img, .rl-pagecard__img) {
+  box-shadow: 0 0 0 1px var(--rl-border-soft);
+}
+
+/* ==========================================================================
+   10. Carte produit (variante par défaut : .rl-pcard--stacked)
+   Pas de cadre : la photo blanche et l'air suffisent. Colonne flexible,
+   boutons alignés en bas de la rangée.
+   ========================================================================== */
+.rl-pcard,
+.rl-pick,
+.rl-alt,
+.rl-vs__col {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: var(--rl-radius-lg);
+  padding: 0;
+}
+.rl-pcard {
+  gap: var(--sp-3);
+}
+.rl-pcard__foot,
+.rl-pick > .rl-cta,
+.rl-alt > .rl-ctas,
+.rl-vs__col > .rl-cta {
+  margin-block-start: auto;
+}
+.rl-pcard__badge {
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+}
+.rl-pcard__brand {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+.rl-pcard__title {
+  font-size: var(--fs-xl);
+}
+.rl-specs li {
+  background: var(--rl-surface);
+  border-radius: 999px;
+  padding-inline: 0.75em;
+}
+.rl-pcard--compact {
+  border: 1px solid var(--rl-border-soft);
+  padding: var(--sp-3);
+}
+.rl-pcard--compact .rl-pcard__badge {
+  position: static;
+}
+@media (min-width: 40rem) {
+  :is(.rl-list, .rl-prose) .rl-pcard--row {
+    display: grid;
+    block-size: auto;
+    padding: var(--sp-4);
+    border: 1px solid var(--rl-border-soft);
+  }
+}
+/* « Notre choix » : le n° 1 étiqueté d'une liste repose sur un fond de surface (jamais sans son étiquette) */
+.rl-list > li > .rl-pcard {
+  padding: var(--sp-3);
+}
+.rl-list > li:first-child > .rl-pcard:has(.rl-pcard__badge),
+.rl-picks > .rl-pick:first-child {
+  background: var(--rl-surface);
+}
+
+.rl-pick {
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--rl-border-soft);
+}
+.rl-alt {
+  padding: var(--sp-4);
+  border: 1px solid var(--rl-border-soft);
+}
+.rl-vs__col {
+  padding: var(--sp-4);
+  border: 1px solid var(--rl-border-soft);
+}
+
+/* ==========================================================================
+   11. Tableau comparatif : léger, filets fins, meilleure valeur cerclée
+   ========================================================================== */
+.rl-ctable-wrap {
+  border: 1px solid var(--rl-border-soft);
+  border-radius: var(--rl-radius-lg);
+}
+.rl-ctable thead th {
+  background: var(--rl-surface);
+  color: var(--rl-text);
+  font-weight: 650;
+}
+.rl-ctable th[scope='row'] {
+  font-weight: 650;
+}
+.rl-ctable__product img {
+  border-radius: 50%;
+}
+.rl-best {
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--rl-primary);
+}
+.rl-best .rl-icon {
+  color: var(--rl-primary);
+}
+.rl-ctable-legend .rl-icon {
+  color: var(--rl-primary);
+}
+.rl-table thead th {
+  background: var(--rl-surface);
+}
+
+/* ==========================================================================
+   12. Classement détaillé, avantages / inconvénients, verdict
+   ========================================================================== */
+.rl-rank {
+  border-block-start: 1px solid var(--rl-border-soft);
+}
+.rl-rank__no {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  border: 2px solid var(--rl-primary);
+  box-shadow:
+    0 0 0 3px var(--rl-bg),
+    0 0 0 4px var(--rl-primary);
+  margin: 4px;
+  font-size: var(--fs-xl);
+  font-weight: 750;
+  color: var(--rl-primary);
+}
+.rl-rank__title {
+  font-size: clamp(calc(var(--rl-text-size) * 1.6), 3vw, calc(var(--rl-text-size) * 2.3));
+}
+.rl-rank__verdict {
+  border-radius: var(--rl-radius);
+}
+
+.rl-proscons__col {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-proscons__col--pros {
+  background: var(--rl-primary-tint);
+}
+.rl-proscons__col--pros .rl-icon {
+  color: var(--rl-primary);
+}
+
+.rl-usecase {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-usecase__products a {
+  border-radius: 999px;
+}
+.rl-criterion h3::before {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--rl-primary);
+  color: var(--rl-primary);
+}
+
+.rl-faq summary h3 {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+.rl-faq summary .rl-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0.4rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--rl-primary);
+}
+
+.rl-verdict {
+  border-radius: var(--rl-radius-lg);
+  padding: var(--sp-6);
+  position: relative;
+}
+.rl-verdict__winner {
+  border-block-start-color: var(--rl-border-soft);
+}
+.rl-method {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-callout {
+  border-radius: var(--rl-radius-lg);
+}
+
+/* ==========================================================================
+   13. Pages
+   ========================================================================== */
+.rl-hero {
+  padding-block: var(--sp-6) var(--sp-7);
+}
+.rl-hero__title {
+  font-size: clamp(calc(var(--rl-text-size) * 2.4), 5.6vw, calc(var(--rl-text-size) * 4.5));
+  letter-spacing: -0.035em;
+}
+.rl-hero__title em {
+  font-style: normal;
+  color: var(--rl-primary);
+}
+.rl-hero__img {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-cat a {
+  background: transparent;
+  padding: 0;
+  gap: var(--sp-2);
+}
+.rl-cat a:hover {
+  background: transparent;
+}
+.rl-cat a:hover .rl-cat__name {
+  text-decoration: underline;
+}
+.rl-cat__name {
+  font-weight: 650;
+}
+.rl-pages {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.rl-pagecard__type {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--rl-primary);
+}
+
+.rl-product__name {
+  font-size: var(--fs-2xl);
+}
+.rl-offer {
+  border-radius: var(--rl-radius);
+}
+.rl-maxprice {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-vs__mark {
+  box-shadow: 0 0 0 4px var(--rl-bg);
+}
+.rl-winner {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-filters {
+  border-radius: var(--rl-radius-lg);
+}
+.rl-404__code {
+  color: var(--rl-primary);
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   14. Pied de page
+   ========================================================================== */
+.rl-footer {
+  background: var(--rl-surface);
+}
+.rl-footer__bottom {
+  border-block-start-color: var(--rl-border-soft);
+}
+
+/* ==========================================================================
+   15. Bandeau cookies
+   ========================================================================== */
+.rl-consent {
+  border: 1px solid var(--rl-border-soft);
+  border-radius: var(--rl-radius-lg);
+  box-shadow: 0 18px 48px -24px color-mix(in oklab, var(--rl-text) 50%, transparent);
+}
+.rl-btn.rl-btn--equal {
+  border-radius: var(--rl-radius);
+  padding-inline: var(--sp-3);
+  white-space: nowrap;
+}
+
+/* Les en-têtes du tableau passent à la ligne : tout le tableau tient sur ordinateur */
+.rl-ctable thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}

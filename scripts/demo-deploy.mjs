@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 
 export const PROJECT = 'rillova-demo'
-export const THEMES = ['folio', 'labo', 'cocon']
+export const THEMES = ['folio', 'labo', 'cocon', 'verdict', 'sceau']
 export const MODELS = ['budget', 'comparator', 'roundups', 'reviews', 'niche']
 
 /** Étiquette de branche : « main » ou « v0-1-4 » (Cloudflare n'accepte que lettres, chiffres et tirets). */

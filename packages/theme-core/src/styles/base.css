@@ -2449,6 +2449,10 @@ html:not(.rl-js) .rl-sortbar select {
   gap: var(--sp-2);
   white-space: nowrap;
 }
+/* Sans prix, la flèche reste à côté du libellé, même quand celui-ci tient sur deux lignes. */
+.rl-cta:not(:has(.rl-cta__price)) {
+  flex-wrap: nowrap;
+}
 @media (max-width: 30rem) {
   .rl-verdict__winner .rl-cta {
     inline-size: 100%;

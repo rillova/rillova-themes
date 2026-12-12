@@ -10,6 +10,10 @@ Dépôt **privé** ; seuls les paquets publiés sur npm sont visibles (licence p
 packages/theme-core/   contrat de données (schémas Zod), routes, SEO, i18n, composants par défaut
 themes/<thème>/        un thème = présentation uniquement (composants, styles, réglages, palettes)
                        folio : éditorial premium, esprit grand magazine (Encre, Bordeaux, Marine, Nuit)
+                       labo : moderne, orienté données (Cobalt, Sarcelle, Indigo, Minuit, Carbone)
+                       cocon : lifestyle doux, formes arrondies (Sauge, Poudre, Lavande, Veillée)
+                       verdict : banc d'essai qui tranche (Ardoise, Signal, Ambre, Prune, Charbon)
+                       sceau : recommandation qui rassure (Porcelaine, Menthe, Rosé, Encre, Velours)
 fixtures/              données de démonstration fictives : catalogue commun (catalog/), pages
                        communes (pages-common/) et un mini-site par modèle (sites/<modèle>/),
                        assemblés par scripts/fixtures.mjs

@@ -1,0 +1,117 @@
+{
+  "id": "sceau",
+  "name": "Sceau",
+  "version": "0.1.1",
+  "contractVersion": 1,
+  "pageTypes": [
+    "home",
+    "category",
+    "product",
+    "comparison",
+    "roundup",
+    "budget",
+    "guide",
+    "page",
+    "legal"
+  ],
+  "blocks": ["*"],
+  "variants": [
+    {
+      "id": "classic",
+      "label": {
+        "fr": "Classique",
+        "en": "Classic"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "porcelaine",
+      "label": {
+        "fr": "Porcelaine",
+        "en": "Porcelain"
+      },
+      "tokens": {
+        "--rl-primary": "#24438a",
+        "--rl-accent": "#8a5300",
+        "--rl-bg": "#fdfcfa",
+        "--rl-surface": "#f4f1ec",
+        "--rl-text": "#1b1b1f",
+        "--rl-border": "#857f78",
+        "--rl-cta-bg": "#24438a",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "menthe",
+      "label": {
+        "fr": "Menthe",
+        "en": "Mint"
+      },
+      "tokens": {
+        "--rl-primary": "#0c6a57",
+        "--rl-accent": "#9a3557",
+        "--rl-bg": "#fbfdfc",
+        "--rl-surface": "#ebf3f0",
+        "--rl-text": "#13201b",
+        "--rl-border": "#76857f",
+        "--rl-cta-bg": "#0c6a57",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "rose",
+      "label": {
+        "fr": "Rosé",
+        "en": "Rosé"
+      },
+      "tokens": {
+        "--rl-primary": "#962c52",
+        "--rl-accent": "#4f45a8",
+        "--rl-bg": "#fdf9f9",
+        "--rl-surface": "#f6ecec",
+        "--rl-text": "#24191b",
+        "--rl-border": "#8a7b7e",
+        "--rl-cta-bg": "#962c52",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "encre",
+      "label": {
+        "fr": "Encre",
+        "en": "Ink"
+      },
+      "tokens": {
+        "--rl-primary": "#16161a",
+        "--rl-accent": "#a3105a",
+        "--rl-bg": "#fafafa",
+        "--rl-surface": "#efefef",
+        "--rl-text": "#16161a",
+        "--rl-border": "#808085",
+        "--rl-cta-bg": "#16161a",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "velours",
+      "label": {
+        "fr": "Velours",
+        "en": "Velvet"
+      },
+      "tokens": {
+        "--rl-primary": "#aac2ff",
+        "--rl-accent": "#efc56f",
+        "--rl-bg": "#13151c",
+        "--rl-surface": "#1c1f29",
+        "--rl-text": "#f2f0eb",
+        "--rl-border": "#6b6f82",
+        "--rl-cta-bg": "#efc56f",
+        "--rl-cta-text": "#13151c"
+      }
+    }
+  ],
+  "settings": "./theme.settings.json",
+  "rtl": true,
+  "contrastPairs": []
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@rillova/theme-verdict",
+  "version": "0.2.1",
+  "description": "Thème officiel Rillova.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://rillova.com",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/index.js",
+    "src",
+    "rillova.theme.json",
+    "theme.settings.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && astro check",
+    "build": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@rillova/theme-core": "0.2.1"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.13",
+    "esbuild": "^0.28.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  }
+}

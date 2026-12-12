@@ -1,0 +1,117 @@
+{
+  "id": "verdict",
+  "name": "Verdict",
+  "version": "0.1.1",
+  "contractVersion": 1,
+  "pageTypes": [
+    "home",
+    "category",
+    "product",
+    "comparison",
+    "roundup",
+    "budget",
+    "guide",
+    "page",
+    "legal"
+  ],
+  "blocks": ["*"],
+  "variants": [
+    {
+      "id": "classic",
+      "label": {
+        "fr": "Classique",
+        "en": "Classic"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "ardoise",
+      "label": {
+        "fr": "Ardoise",
+        "en": "Slate"
+      },
+      "tokens": {
+        "--rl-primary": "#1f4fd1",
+        "--rl-accent": "#9a3f06",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f2f4f7",
+        "--rl-text": "#10141a",
+        "--rl-border": "#7b8494",
+        "--rl-cta-bg": "#1f4fd1",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "signal",
+      "label": {
+        "fr": "Signal",
+        "en": "Signal"
+      },
+      "tokens": {
+        "--rl-primary": "#0d6a3e",
+        "--rl-accent": "#a3341c",
+        "--rl-bg": "#fbfbf8",
+        "--rl-surface": "#eff1eb",
+        "--rl-text": "#121512",
+        "--rl-border": "#7a8077",
+        "--rl-cta-bg": "#0d6a3e",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "ambre",
+      "label": {
+        "fr": "Ambre",
+        "en": "Amber"
+      },
+      "tokens": {
+        "--rl-primary": "#7a4700",
+        "--rl-accent": "#1f4fd1",
+        "--rl-bg": "#fffdf8",
+        "--rl-surface": "#f6f1e6",
+        "--rl-text": "#17130b",
+        "--rl-border": "#857c6c",
+        "--rl-cta-bg": "#f2b705",
+        "--rl-cta-text": "#17130b"
+      }
+    },
+    {
+      "id": "prune",
+      "label": {
+        "fr": "Prune",
+        "en": "Plum"
+      },
+      "tokens": {
+        "--rl-primary": "#6a2a78",
+        "--rl-accent": "#0b6f86",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f5f2f7",
+        "--rl-text": "#16121a",
+        "--rl-border": "#857c8c",
+        "--rl-cta-bg": "#6a2a78",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "charbon",
+      "label": {
+        "fr": "Charbon",
+        "en": "Charcoal"
+      },
+      "tokens": {
+        "--rl-primary": "#86aeff",
+        "--rl-accent": "#ffb36b",
+        "--rl-bg": "#0e1116",
+        "--rl-surface": "#181c24",
+        "--rl-text": "#eef1f5",
+        "--rl-border": "#626b7a",
+        "--rl-cta-bg": "#ffb36b",
+        "--rl-cta-text": "#0e1116"
+      }
+    }
+  ],
+  "settings": "./theme.settings.json",
+  "rtl": true,
+  "contrastPairs": []
+}

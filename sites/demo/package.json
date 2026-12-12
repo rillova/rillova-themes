@@ -13,6 +13,8 @@
     "@rillova/theme-core": "*",
     "@rillova/theme-folio": "*",
     "@rillova/theme-labo": "*",
+    "@rillova/theme-sceau": "*",
+    "@rillova/theme-verdict": "*",
     "astro": "^7.4.13"
   },
   "devDependencies": {
