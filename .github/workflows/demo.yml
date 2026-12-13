@@ -64,7 +64,7 @@ jobs:
       LABEL: ${{ matrix.label }}
       THEME: ${{ inputs.theme }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Version publiée : le code de son tag v<version> ; sinon main.
           ref: ${{ matrix.label != 'main' && format('v{0}', matrix.label) || github.sha }}
@@ -76,7 +76,7 @@ jobs:
       - run: npm run build
       # Script pris dans main (le code d'une version publiée, plus ancien, ne le contient pas) ; il
       # construit le code récupéré ci-dessus (DEMO_ROOT).
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           path: .demo-tools
