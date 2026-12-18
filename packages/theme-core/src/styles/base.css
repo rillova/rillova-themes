@@ -678,6 +678,20 @@ table {
   color: var(--rl-text);
   background: var(--rl-surface);
 }
+/* Section en cours de lecture (aria-current posé au défilement) : visible sans la couleur seule
+   (graisse et filet), filet réservé sur tous les liens pour qu'aucun ne bouge. */
+.rl-toc a {
+  border-inline-start: 3px solid transparent;
+}
+.rl-toc a[aria-current='location'] {
+  color: var(--rl-text);
+  font-weight: 650;
+  background: var(--rl-primary-tint);
+  border-inline-start-color: var(--rl-primary);
+}
+.rl-toc a[aria-current='location']::before {
+  color: var(--rl-primary);
+}
 @media (min-width: 64rem) {
   .rl-layout--toc > .rl-toc {
     border: 0;
