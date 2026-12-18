@@ -142,6 +142,11 @@ table {
   border-radius: 2px;
 }
 
+/* L'attribut hidden l'emporte toujours (filtres de catégorie) : sans cela, un display posé par le
+   socle ou un thème (.rl-list > li en grille) laisse affichés les produits masqués. */
+[hidden] {
+  display: none !important;
+}
 .rl-visually-hidden {
   position: absolute !important;
   inline-size: 1px;
