@@ -14,9 +14,68 @@ export function pick(
   return values[language] ?? values[fallback] ?? Object.values(values)[0] ?? ''
 }
 
-/** Quantité avec son unité, jamais coupée en fin de ligne (« 20 h », « 38 g »). */
+/**
+ * Échelles d'unités pour l'affichage, de la plus petite à la plus grande, avec leur facteur (en unité
+ * de base) : une valeur s'affiche dans l'unité la plus lisible (0,75 kg → « 750 g »).
+ */
+const SCALES: { unit: string; factor: number }[][] = [
+  [
+    { unit: 'g', factor: 1 },
+    { unit: 'kg', factor: 1000 },
+  ],
+  [
+    { unit: 'mm', factor: 0.001 },
+    { unit: 'cm', factor: 0.01 },
+    { unit: 'm', factor: 1 },
+    { unit: 'km', factor: 1000 },
+  ],
+  [
+    { unit: 'ml', factor: 0.001 },
+    { unit: 'l', factor: 1 },
+  ],
+  [
+    { unit: 'Hz', factor: 1 },
+    { unit: 'kHz', factor: 1e3 },
+    { unit: 'MHz', factor: 1e6 },
+    { unit: 'GHz', factor: 1e9 },
+  ],
+  [
+    { unit: 'W', factor: 1 },
+    { unit: 'kW', factor: 1000 },
+  ],
+  [
+    { unit: 'min', factor: 60 },
+    { unit: 'h', factor: 3600 },
+  ],
+]
+
+/**
+ * Valeur dans l'unité la plus lisible de son échelle : moins de 1 → unité plus petite (0,75 kg →
+ * 750 g, 0,5 h → 30 min) ; 1 000 ou plus → unité plus grande quand le pas est de 1 000 (1 500 g →
+ * 1,5 kg). Unité inconnue : inchangée. Les comparaisons et filtres gardent la valeur d'origine.
+ */
+export function readableQuantity(value: number, unit: string): { value: number; unit: string } {
+  const scale = SCALES.find((s) => s.some((step) => step.unit.toLowerCase() === unit.toLowerCase()))
+  if (!scale || value === 0) return { value, unit }
+  const index = scale.findIndex((step) => step.unit.toLowerCase() === unit.toLowerCase())
+  const base = value * scale[index]!.factor
+  let best = index
+  while (best > 0 && Math.abs(base / scale[best]!.factor) < 1) best--
+  while (
+    best < scale.length - 1 &&
+    scale[best + 1]!.factor / scale[best]!.factor === 1000 &&
+    Math.abs(base / scale[best + 1]!.factor) >= 1
+  )
+    best++
+  if (best === index) return { value, unit }
+  return { value: Number((base / scale[best]!.factor).toPrecision(12)), unit: scale[best]!.unit }
+}
+
+/** Quantité avec son unité, jamais coupée en fin de ligne (« 20 h », « 38 g »), unité lisible. */
 export function formatQuantity(value: number, unit: string | undefined, locale: string): string {
-  return `${formatNumber(value, locale)}${unit ? `\u00A0${unit}` : ''}`
+  if (!unit) return formatNumber(value, locale)
+  const shown = readableQuantity(value, unit)
+  return `${formatNumber(shown.value, locale)}\u00A0${shown.unit}`
 }
 
 /** Montant décimal d'un prix en unités mineures, selon la devise (JPY : 0 décimale, EUR : 2). */

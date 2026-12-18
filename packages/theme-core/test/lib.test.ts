@@ -7,7 +7,7 @@ import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
 import { mergeRedirects, redirectRules } from '../src/lib/redirects'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
-import { formatPrice } from '../src/lib/locale'
+import { formatPrice, formatQuantity, readableQuantity } from '../src/lib/locale'
 import { SiteDataError, loadSite } from '../src/lib/site'
 import { frenchSpacing, typeset } from '../src/lib/typography'
 
@@ -262,5 +262,27 @@ describe('anciennes adresses', () => {
       '/ancienne/ / 301\n\n# Anciennes adresses des pages (previousSlugs)\n/autre/ /y/ 301\n',
     )
     expect(mergeRedirects('', [])).toBe('')
+  })
+})
+
+describe('unités lisibles', () => {
+  it('affiche une valeur dans l’unité la plus lisible de son échelle', () => {
+    expect(readableQuantity(0.75, 'kg')).toEqual({ value: 750, unit: 'g' })
+    expect(readableQuantity(1500, 'g')).toEqual({ value: 1.5, unit: 'kg' })
+    expect(readableQuantity(0.28, 'm')).toEqual({ value: 28, unit: 'cm' })
+    expect(readableQuantity(0.5, 'h')).toEqual({ value: 30, unit: 'min' })
+    expect(readableQuantity(4500, 'Hz')).toEqual({ value: 4.5, unit: 'kHz' })
+  })
+
+  it('ne touche ni une valeur déjà lisible ni une unité inconnue', () => {
+    expect(readableQuantity(1.3, 'kg')).toEqual({ value: 1.3, unit: 'kg' })
+    expect(readableQuantity(90, 'min')).toEqual({ value: 90, unit: 'min' })
+    expect(readableQuantity(1500, 'mm')).toEqual({ value: 1500, unit: 'mm' })
+    expect(readableQuantity(0.5, 'pouces')).toEqual({ value: 0.5, unit: 'pouces' })
+  })
+
+  it('met en forme la quantité, unité liée au nombre', () => {
+    expect(formatQuantity(0.75, 'kg', 'fr-FR')).toBe('750\u00A0g')
+    expect(formatQuantity(12, undefined, 'fr-FR')).toBe('12')
   })
 })
