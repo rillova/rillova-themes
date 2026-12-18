@@ -46,11 +46,18 @@ const pathOf = (reference: string) =>
       p.page.type === 'product' && p.page.product === reference && p.page.locale === ctx.locale,
   )?.path
 const name = product ? productName(product, language, fallback) : page.title
+// Section « Avantages et inconvénients » : seulement s'il y en a, et pas déjà dans l'avis (le même
+// bloc affiché deux fois sur la page).
+const localized = product?.localizations[language] ?? product?.localizations[fallback]
+const showProsCons =
+  !!product &&
+  ((localized?.pros.length ?? 0) > 0 || (localized?.cons.length ?? 0) > 0) &&
+  !page.review.some((block) => block.type === 'prosCons' && block.product === product.reference)
 const sections = [
   { id: 'introduction', label: t.introduction, show: true },
   { id: 'avis', label: t.ourReview, show: page.review.length > 0 },
   { id: 'methode', label: t.testMethod, show: !!page.testMethod },
-  { id: 'avantages', label: t.prosAndCons, show: !!product },
+  { id: 'avantages', label: t.prosAndCons, show: showProsCons },
   { id: 'alternatives', label: t.alternatives, show: alternatives.length > 0 },
   { id: 'verdict', label: t.verdict, show: true },
   { id: 'faq', label: t.faq, show: page.faq.length > 0 },
@@ -119,7 +126,7 @@ const sections = [
       </section>
     )}
 
-    {product && (
+    {product && showProsCons && (
       <section aria-labelledby="avantages">
         <h2 class="rl-section__title" id="avantages">
           {t.prosAndCons}
@@ -148,7 +155,7 @@ const sections = [
                 <p class="rl-alt__reason">
                   <Inline text={alternative.reason} />
                 </p>
-                <CtaGroup ctx={ctx} product={alternative.data} />
+                <CtaGroup ctx={ctx} product={alternative.data} priceShown={offer !== undefined} />
               </li>
             )
           })}
@@ -172,7 +179,7 @@ const sections = [
             </p>
             <Price ctx={ctx} offer={bestOffer(product)!} />
           </div>
-          <Cta ctx={ctx} product={product} offer={bestOffer(product)!} price />
+          <Cta ctx={ctx} product={product} offer={bestOffer(product)!} />
         </div>
       )}
     </section>

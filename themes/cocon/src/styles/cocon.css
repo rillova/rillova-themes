@@ -229,7 +229,7 @@ body {
   color: var(--rl-primary);
 }
 .rl-specs li {
-  border-radius: 999px;
+  border-radius: 1em;
   padding-inline: 0.8em;
 }
 .rl-badge {

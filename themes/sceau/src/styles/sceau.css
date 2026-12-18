@@ -377,7 +377,7 @@ h4 {
 }
 .rl-specs li {
   background: var(--rl-surface);
-  border-radius: 999px;
+  border-radius: 1em;
   padding-inline: 0.75em;
 }
 .rl-pcard--compact {

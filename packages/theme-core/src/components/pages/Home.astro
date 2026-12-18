@@ -54,7 +54,11 @@ const featured: RoutedPage[] = [
   ...modelPages,
   ...chosen.filter((p) => !modelPages.includes(p)),
 ].slice(0, 6)
-const featuredTitle = emphasis && modelPages.length > 0 ? emphasis.title : t.homeSections.featured
+// Titre du modèle (« Par budget »…) seulement si toute la liste en relève ; sinon « À la une ».
+const featuredTitle =
+  emphasis && featured.length > 0 && featured.every((p) => p.page.type === emphasis.type)
+    ? emphasis.title
+    : t.homeSections.featured
 const products = page.featured.products.flatMap((reference) => {
   const found = available(reference)
   return found ? [found] : []
@@ -88,7 +92,10 @@ const policy = site.pages.find(
 
 <section class="rl-hero rl-container" aria-labelledby="hero-titre">
   <div class="rl-hero__copy">
-    <h1 class="rl-hero__title" id="hero-titre">
+    <h1
+      class:list={['rl-hero__title', { 'rl-hero__title--long': page.hero.title.length > 45 }]}
+      id="hero-titre"
+    >
       {page.hero.title}
     </h1>
     <p class="rl-hero__text">

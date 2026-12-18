@@ -22,12 +22,14 @@ type Props = {
   level?: 1 | 2 | 3
 }
 const { ctx, blocks, level = 1 } = Astro.props
+/** Niveau réel d'un titre de bloc : décalé sous le titre de la section qui contient ces blocs. */
+const headingLevel = (blockLevel: number) => Math.min(blockLevel + level - 1, 4)
 // Titre d'une carte produit : un niveau sous le dernier titre rencontré (jamais de saut de niveau,
 // même quand une carte précède le premier H2 de la page).
 const cardTitles = (() => {
   let current: number = level
   return blocks.map((block) => {
-    if (block.type === 'heading') current = block.level
+    if (block.type === 'heading') current = headingLevel(block.level)
     return `h${Math.min(current + 1, 4)}` as 'h2' | 'h3' | 'h4'
   })
 })()
@@ -41,7 +43,7 @@ const available = (reference: string) => {
 {blocks.map((block, index) => {
   switch (block.type) {
     case 'heading': {
-      const Tag = `h${block.level}` as 'h2' | 'h3' | 'h4'
+      const Tag = `h${headingLevel(block.level)}` as 'h2' | 'h3' | 'h4'
       return <Tag id={anchor(block.text)}>{block.text}</Tag>
     }
     case 'paragraph':

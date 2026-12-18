@@ -21,9 +21,13 @@ const explore = (site.config.navigation[locale] ?? []).flatMap((item) => {
   const target = inLocale.find((p) => p.page.id === item.page)
   return target ? [{ label: item.label, href: target.path }] : []
 })
-const categories = inLocale
-  .filter((p) => p.page.type === 'category')
-  .map((p) => ({ label: p.page.title, href: p.path }))
+// Nom court de la catégorie (catalogue), jamais le long titre SEO de sa page.
+const categories = inLocale.flatMap((p) => {
+  if (p.page.type !== 'category') return []
+  const category = site.categories.get(p.page.category)
+  const name = category?.localizations[language]?.name ?? category?.localizations[fallback]?.name
+  return [{ label: name ?? p.page.title, href: p.path }]
+})
 const about = inLocale
   .filter((p) => p.page.type === 'legal')
   .map((p) => ({ label: p.page.title, href: p.path }))

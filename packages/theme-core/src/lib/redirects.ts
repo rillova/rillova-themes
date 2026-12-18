@@ -3,7 +3,8 @@ import { type SiteData, pagePath } from './site'
 
 /**
  * Redirections 301 des anciennes adresses d'une page (previousSlugs), directement vers l'adresse
- * actuelle (jamais de chaîne). Une ancienne adresse reprise par une autre page n'est pas redirigée.
+ * actuelle (jamais de chaîne), et des dossiers parents des fiches produit vers la page de leur
+ * catégorie. Une adresse reprise par une autre page n'est pas redirigée.
  */
 export function redirectRules(site: SiteData): string[] {
   const current = new Set(site.pages.map((routed) => routed.path))
@@ -13,6 +14,20 @@ export function redirectRules(site: SiteData): string[] {
       const from = pagePath({ ...page, slug } as Page, site.config, site.categories, site.products)
       if (from !== path && !current.has(from) && !rules.has(from)) rules.set(from, path)
     }
+  }
+  // Dossier parent d'une fiche produit (« /detecteur-de-metaux-adultes/ » pour
+  // « /detecteur-de-metaux-adultes/xp-deus-ii-rc/ ») : sans page à cette adresse, il mène à la page
+  // de la catégorie (sinon une adresse remontée à la main donne une erreur 404).
+  for (const { page, path } of site.pages) {
+    if (page.type !== 'product') continue
+    const parent = path.replace(/[^/]+\/$/, '')
+    const category = site.products.get(page.product)?.category
+    const hub = site.pages.find(
+      (p) =>
+        p.page.type === 'category' && p.page.category === category && p.page.locale === page.locale,
+    )
+    if (!hub || parent === '/' || parent === hub.path) continue
+    if (!current.has(parent) && !rules.has(parent)) rules.set(parent, hub.path)
   }
   return [...rules].map(([from, to]) => `${from} ${to} 301`)
 }

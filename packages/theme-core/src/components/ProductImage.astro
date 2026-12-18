@@ -14,14 +14,46 @@ type Props = {
   sizes?: string
   class?: string
 }
-const { product, language, fallback, priority = false, class: className } = Astro.props
+const { product, language, fallback, priority = false, sizes, class: className } = Astro.props
 const image = product.images[0]
+
+/**
+ * Photos Amazon : la taille se choisit dans l'adresse (« ._AC_SL1500_. ») ; plusieurs tailles sont
+ * proposées pour qu'une vignette de 44 px ne télécharge pas une photo de 1 500 px. Toujours servie
+ * par Amazon, jamais copiée.
+ */
+const AMAZON_SIZE = /\._AC_SL(\d+)_\./
+const WIDTHS = [160, 320, 640, 1000]
+const srcset = (() => {
+  if (!image) return undefined
+  let host = ''
+  try {
+    host = new URL(image.url).hostname
+  } catch {
+    return undefined
+  }
+  const match = AMAZON_SIZE.exec(image.url)
+  if (!match || !/(^|\.)media-amazon\.com$/.test(host)) return undefined
+  const original = Number(match[1])
+  const widths = WIDTHS.filter((w) => w < original)
+  return [
+    ...widths.map((w) => `${image.url.replace(AMAZON_SIZE, `._AC_SL${w}_.`)} ${w}w`),
+    `${image.url} ${original}w`,
+  ].join(', ')
+})()
+// Taille affichée : connue du navigateur pour une image différée (« auto »), sinon estimée.
+const sizesAttr = srcset
+  ? (sizes ??
+    (priority ? '(min-width: 64rem) 34rem, 100vw' : 'auto, (min-width: 64rem) 20rem, 50vw'))
+  : undefined
 ---
 
 {image && (
   <img
     class={className}
     src={image.url}
+    srcset={srcset}
+    sizes={sizesAttr}
     alt={pick(image.alt, language, fallback)}
     width={image.width}
     height={image.height}

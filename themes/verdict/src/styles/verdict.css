@@ -432,7 +432,7 @@ h4 {
 }
 
 .rl-pick__top {
-  grid-template-columns: 5rem 1fr;
+  grid-template-columns: 5rem minmax(0, 1fr);
 }
 .rl-pick__img {
   inline-size: 5rem;

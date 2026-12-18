@@ -244,6 +244,11 @@ table {
     position: sticky;
     inset-block-start: calc(var(--rl-header-h) + var(--sp-4));
   }
+  /* Sommaire absent (une seule section) : le contenu garde toute la largeur, jamais la colonne
+     étroite prévue pour le sommaire. */
+  .rl-layout--toc:not(:has(> .rl-toc)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .rl-content {
   min-inline-size: 0;
@@ -492,6 +497,15 @@ table {
 }
 .rl-breadcrumb [aria-current='page'] {
   color: var(--rl-text);
+  /* Page en cours sur une ligne, coupée au besoin (son titre complet est le H1 juste dessous) :
+     jamais de chevron isolé en début de ligne avec le titre replié à côté. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rl-breadcrumb li:last-child {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
 }
 
 .rl-pagehead {
@@ -1100,9 +1114,15 @@ table {
   padding: 0;
   font-size: var(--fs-xs);
 }
+/* Texte continu (pas de colonnes) : une valeur longue revient à la ligne sous l'intitulé, jamais
+   en retrait ; deux lignes au plus dans une carte (le détail est sur la fiche). */
 .rl-specs li {
-  display: inline-flex;
-  gap: 0.35em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-inline-size: 100%;
   padding: 0.25em 0.6em;
   background: var(--rl-surface);
   border-radius: var(--rl-radius-sm);
@@ -1124,7 +1144,7 @@ table {
   }
 }
 .rl-pcard--compact {
-  grid-template-columns: 5rem 1fr;
+  grid-template-columns: 5rem minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-3);
@@ -1189,7 +1209,7 @@ table {
 }
 .rl-pick__top {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: var(--sp-3);
   align-items: center;
 }
@@ -1287,6 +1307,7 @@ table {
   font-weight: 650;
 }
 .rl-ctable__product img {
+  flex: none;
   inline-size: 2.75rem;
   block-size: 2.75rem;
   object-fit: contain;
@@ -1313,6 +1334,9 @@ table {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
+  /* Jamais plus étroit que son texte (« 9,5 sur 10 » sortait de son cadre dans une cellule). */
+  inline-size: max-content;
+  white-space: nowrap;
   font-weight: 700;
   color: var(--rl-text);
 }
@@ -1337,6 +1361,56 @@ table {
   display: flex;
   gap: var(--sp-1);
   align-items: center;
+}
+/* Écran large : le tableau tient dans sa colonne (les cellules reviennent à la ligne) ; le
+   défilement horizontal, qui cachait les dernières colonnes sans le signaler, reste au mobile. */
+@media (min-width: 48rem) {
+  .rl-ctable {
+    min-inline-size: 0;
+  }
+  .rl-ctable th[scope='row'] {
+    min-inline-size: 7.5rem;
+  }
+  .rl-ctable__product img {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+  /* Tablette : tableau plus compact pour que ses colonnes tiennent sans défilement. */
+  @media (max-width: 64rem) {
+    .rl-ctable {
+      font-size: var(--fs-xs);
+    }
+    .rl-ctable th,
+    .rl-ctable td {
+      padding-inline: var(--sp-1);
+    }
+    .rl-ctable-wrap .rl-ctable thead th {
+      letter-spacing: 0;
+      hyphens: auto;
+    }
+    /* Plus précis que les thèmes (Folio y met le nom en grand). */
+    .rl-ctable-wrap .rl-ctable th[scope='row'] {
+      font-size: var(--fs-sm);
+    }
+  }
+  /* En-têtes sur plusieurs lignes au besoin (« PROFONDEUR DE DÉTECTION » en capitales). */
+  .rl-ctable thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  .rl-ctable__who {
+    min-inline-size: 8rem;
+  }
+  .rl-ctable th,
+  .rl-ctable td {
+    padding-inline: var(--sp-2);
+  }
+  /* Valeurs texte du catalogue (phrases) : césure et coupure des mots longs, jamais de colonne
+     poussée hors du tableau. */
+  .rl-ctable td:not(.rl-ctable__num) {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Liste détaillée (classement) */
@@ -1645,6 +1719,12 @@ table {
   font-size: var(--fs-3xl);
   letter-spacing: -0.02em;
 }
+/* Titre long (rédigé pour la recherche) : taille mesurée dans tous les thèmes, pas six lignes
+   géantes qui repoussent tout le contenu sous la ligne de flottaison. */
+.rl-hero__title.rl-hero__title--long {
+  font-size: clamp(calc(var(--rl-text-size) * 2), 3.8vw, calc(var(--rl-text-size) * 3.2));
+  line-height: 1.08;
+}
 .rl-hero__text {
   margin-block-start: var(--sp-4);
   font-size: var(--fs-lg);
@@ -1781,8 +1861,12 @@ table {
 }
 .rl-filters form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-4);
   padding: 0 var(--sp-4) var(--sp-4);
+}
+.rl-filters .rl-select {
+  inline-size: 100%;
 }
 @media (min-width: 64rem) {
   .rl-filters::details-content {
@@ -1802,6 +1886,9 @@ table {
   padding: 0;
   display: grid;
   gap: var(--sp-1);
+  /* Un fieldset prend par défaut la largeur de son contenu : un <select> aussi large que sa plus
+     longue option ferait déborder la colonne des filtres sur toute la page. */
+  min-inline-size: 0;
 }
 .rl-fieldset legend {
   font-size: var(--fs-sm);
@@ -1833,13 +1920,21 @@ table {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-2) var(--sp-3);
   margin-block-end: var(--sp-4);
 }
+/* Nombre de produits à gauche ; « Trier par » collé à sa liste, à droite. */
 .rl-sortbar__count {
   font-size: var(--fs-sm);
   color: var(--rl-text-muted);
+  margin-block: 0;
+  margin-inline: 0 auto;
+}
+/* « Trier par » et sa liste restent ensemble, même quand la barre passe sur deux lignes. */
+.rl-sortbar__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 .rl-sortbar form {
   display: flex;
@@ -1849,6 +1944,9 @@ table {
 }
 .rl-select {
   min-block-size: 44px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
   padding-inline: var(--sp-3) var(--sp-6);
   border: 1px solid var(--rl-border);
   border-radius: var(--rl-radius-sm);
@@ -1951,7 +2049,7 @@ table {
 }
 .rl-alt {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: var(--sp-2) var(--sp-3);
   padding: var(--sp-4);
   border: 1px solid var(--rl-border-soft);
@@ -2042,6 +2140,25 @@ table {
 }
 .rl-vs .rl-dl {
   grid-template-columns: 1fr auto;
+}
+/* Colonne étroite (trois ou quatre produits, petit écran) : intitulé au-dessus de sa valeur, au lieu
+   de deux colonnes serrées où chaque valeur s'étale sur quatre lignes. */
+.rl-vs__col {
+  container-type: inline-size;
+}
+@container (max-width: 22rem) {
+  .rl-vs .rl-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rl-vs .rl-dl dt {
+    border-block-end: 0;
+    padding-block-end: 0;
+    padding-inline-end: 0;
+    font-size: var(--fs-xs);
+  }
+  .rl-vs .rl-dl dd {
+    padding-block-start: var(--sp-1);
+  }
 }
 .rl-vs .rl-cta {
   inline-size: 100%;
@@ -2295,6 +2412,12 @@ table {
   justify-items: start;
   padding-block: var(--sp-8) var(--sp-6);
 }
+.rl-404__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-3);
+}
 .rl-404__code {
   font-family: var(--rl-font-heading);
   font-size: clamp(5rem, 18vw, 11rem);
@@ -2445,6 +2568,21 @@ html:not(.rl-js) .rl-sortbar select {
 .rl-cta__label {
   white-space: normal;
   text-align: center;
+  text-wrap: balance;
+}
+/* Boutons des cartes et colonnes étroites : marges réduites, le libellé tient sur une ligne. */
+:is(.rl-pcard, .rl-alt, .rl-rank__ctas, .rl-pick, .rl-vs__col) .rl-cta {
+  padding-inline: var(--sp-3);
+}
+.rl-alt,
+.rl-pcard {
+  container-type: inline-size;
+}
+@container (max-width: 15rem) {
+  .rl-cta {
+    font-size: var(--fs-sm);
+    gap: var(--sp-1);
+  }
 }
 /* Prix et flèche restent ensemble : la flèche ne passe jamais seule à la ligne. */
 .rl-cta__end {

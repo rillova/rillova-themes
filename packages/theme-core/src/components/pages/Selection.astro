@@ -260,7 +260,7 @@ const sections = [
                   />
                   {offer && <Price ctx={ctx} offer={offer} />}
                   <div class="rl-rank__ctas">
-                    <CtaGroup ctx={ctx} product={item.data} />
+                    <CtaGroup ctx={ctx} product={item.data} priceShown={offer !== undefined} />
                   </div>
                 </div>
                 <div class="rl-rank__body">
@@ -364,7 +364,7 @@ const sections = [
             {bestOffer(winner.data) && <Price ctx={ctx} offer={bestOffer(winner.data)!} />}
           </div>
           {bestOffer(winner.data) && (
-            <Cta ctx={ctx} product={winner.data} offer={bestOffer(winner.data)!} price />
+            <Cta ctx={ctx} product={winner.data} offer={bestOffer(winner.data)!} />
           )}
         </div>
       )}

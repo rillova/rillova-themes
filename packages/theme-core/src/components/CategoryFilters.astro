@@ -13,6 +13,8 @@ import Icon from './Icon.astro'
  * sont celles des produits réellement listés (jamais de filtre qui ne donne rien).
  */
 type Props = { ctx: PageContext; products: Product[]; filters: string[]; listId: string }
+/** Longueur maximale d'une valeur texte proposée dans un filtre. */
+const TEXT_FILTER_MAX = 40
 const { ctx, products, filters, listId } = Astro.props
 const { locale, language, market, fallback, t } = ctx
 
@@ -40,7 +42,11 @@ const controls: Control[] = filters.flatMap((key): Control[] => {
     ]
       .filter(Boolean)
       .sort()
-    return values.length > 1
+    // Filtre utile seulement si une valeur est partagée par plusieurs produits et que les valeurs
+    // restent courtes : une phrase par produit ne filtre rien et élargirait la liste déroulante.
+    const shared = values.length < attributes.length
+    const short = values.every((v) => v.length <= TEXT_FILTER_MAX)
+    return values.length > 1 && shared && short
       ? [
           {
             kind: 'select',
@@ -138,14 +144,16 @@ const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ??
       >
         {format(t.resultsCount, { count: products.length })}
       </p>
-      <label class="rl-label" for={`${listId}-sort`}>
-        {t.sortBy}
-      </label>
-      <select class="rl-select" id={`${listId}-sort`} name="sort" form={`${listId}-filters`}>
-        <option value="rank">{t.sortRank}</option>
-        <option value="price">{t.sortPrice}</option>
-        <option value="rating">{t.sortRating}</option>
-      </select>
+      <div class="rl-sortbar__sort">
+        <label class="rl-label" for={`${listId}-sort`}>
+          {t.sortBy}
+        </label>
+        <select class="rl-select" id={`${listId}-sort`} name="sort" form={`${listId}-filters`}>
+          <option value="rank">{t.sortRank}</option>
+          <option value="price">{t.sortPrice}</option>
+          <option value="rating">{t.sortRating}</option>
+        </select>
+      </div>
     </div>
     <slot />
   </div>

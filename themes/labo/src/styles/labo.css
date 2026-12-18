@@ -391,6 +391,14 @@ h4 {
 .rl-verdict strong {
   color: var(--rl-bg);
 }
+/* Liens du texte sur fond sombre : couleur du texte, soulignés (contraste mesuré ≥ 4,5:1). */
+.rl-verdict p a {
+  color: var(--rl-bg);
+  text-decoration-color: color-mix(in oklab, var(--rl-bg) 60%, var(--rl-text));
+}
+.rl-verdict p a:hover {
+  text-decoration-color: currentColor;
+}
 .rl-verdict .rl-price__checked {
   color: color-mix(in oklab, var(--rl-bg) 78%, var(--rl-text));
 }

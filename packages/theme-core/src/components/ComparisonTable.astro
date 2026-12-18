@@ -126,6 +126,17 @@ const flag = (row: Row, column: Column): boolean | null => {
           </th>
           {columns.map((column, index) => {
             const isBest = best[index] !== null && numeric(row, column) === best[index]
+            // Note en abrégé (« 9,5/10 ») pour tenir dans la colonne ; énoncée en entier.
+            const score = column.kind === 'rating' ? row.product.rating?.overall : undefined
+            const value =
+              score === undefined ? (
+                cell(row, column)
+              ) : (
+                <>
+                  <span aria-hidden="true">{formatNumber(score, locale)}/10</span>
+                  <span class="rl-visually-hidden">{cell(row, column)}</span>
+                </>
+              )
             const yes = flag(row, column)
             if (yes !== null)
               return (
@@ -137,16 +148,17 @@ const flag = (row: Row, column: Column): boolean | null => {
                 </td>
               )
             if (column.kind === 'field') return <td class="rl-ctable__who">{cell(row, column)}</td>
+            // Chiffres alignés et d'un bloc ; une valeur texte (phrase du catalogue) revient à la ligne.
             return (
-              <td class="rl-ctable__num">
+              <td class:list={{ 'rl-ctable__num': numeric(row, column) !== null }}>
                 {isBest ? (
                   <span class="rl-best">
                     <Icon name="check" />
-                    {cell(row, column)}
+                    {value}
                     <span class="rl-visually-hidden"> ({t.bestValue})</span>
                   </span>
                 ) : (
-                  cell(row, column)
+                  value
                 )}
               </td>
             )

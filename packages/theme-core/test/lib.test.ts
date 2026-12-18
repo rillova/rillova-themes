@@ -229,6 +229,33 @@ describe('anciennes adresses', () => {
     expect(rules.join('\n')).not.toContain('/meilleur/montres-running-moins-150-euros/ /')
   })
 
+  it('mène le dossier parent d’une fiche produit à la page de sa catégorie', () => {
+    // Page catégorie publiée sous une autre adresse que le dossier de ses fiches (cas réel).
+    const dir = copyFixtures()
+    editJson(join(dir, 'pages/fr-FR/montres-running.json'), (page) => {
+      page.slug = 'toutes-les-montres-running'
+    })
+    const site = loadSite(dir)
+    const rules = redirectRules(site)
+    const current = new Set(site.pages.map((p) => p.path))
+    let checked = 0
+    for (const { page, path } of site.pages) {
+      if (page.type !== 'product') continue
+      const parent = path.replace(/[^/]+\/$/, '')
+      const category = site.products.get(page.product)?.category
+      const hub = site.pages.find(
+        (p) =>
+          p.page.type === 'category' &&
+          p.page.category === category &&
+          p.page.locale === page.locale,
+      )
+      if (!hub || parent === '/' || parent === hub.path || current.has(parent)) continue
+      expect(rules).toContain(`${parent} ${hub.path} 301`)
+      checked++
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+
   it('complète le fichier existant sans redoubler une adresse', () => {
     const merged = mergeRedirects('/ancienne/ / 301\n', ['/ancienne/ /x/ 301', '/autre/ /y/ 301'])
     expect(merged).toBe(

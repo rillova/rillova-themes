@@ -35,21 +35,28 @@ const {
 } = Astro.props
 const { market, locale, language, fallback, t } = ctx
 const name = productName(product, language, fallback)
+const same = (text: string) => text.trim().toLocaleLowerCase(locale)
+// Marque déjà en tête du nom (« Minelab » puis « Minelab Vanquish 340 ») : pas répétée au-dessus.
+const showBrand = !same(name).startsWith(same(product.brand))
 const best = [...(product.offers[market] ?? [])].sort(
   (a, b) => (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity),
 )[0]
-const specs = product.attributes.slice(0, 3).map((attribute) => ({
-  key: pick(attribute.label, language, fallback),
-  value:
-    attribute.type === 'boolean'
-      ? attribute.value
-        ? t.yes
-        : t.no
-      : attribute.type === 'text'
-        ? pick(attribute.value, language, fallback)
-        : formatQuantity(attribute.value, attribute.unit, locale),
-  numeric: attribute.type === 'number',
-}))
+const specs = product.attributes
+  .map((attribute) => ({
+    key: pick(attribute.label, language, fallback),
+    value:
+      attribute.type === 'boolean'
+        ? attribute.value
+          ? t.yes
+          : t.no
+        : attribute.type === 'text'
+          ? pick(attribute.value, language, fallback)
+          : formatQuantity(attribute.value, attribute.unit, locale),
+    numeric: attribute.type === 'number',
+  }))
+  // Valeur vide ou qui répète l'intitulé (« Fréquence : Fréquence ») : rien à montrer.
+  .filter((spec) => spec.value.trim() !== '' && same(spec.value) !== same(spec.key))
+  .slice(0, 3)
 const score = product.rating?.overall
 ---
 
@@ -59,7 +66,7 @@ const score = product.rating?.overall
     {badge && <span class="rl-badge rl-pcard__badge">{badge}</span>}
   </div>
   <div class="rl-pcard__body">
-    <p class="rl-pcard__brand">{product.brand}</p>
+    {showBrand && <p class="rl-pcard__brand">{product.brand}</p>}
     <Title class="rl-pcard__title">{href ? <a href={href}>{name}</a> : name}</Title>
     {reason && <p class="rl-pcard__reason">{reason}</p>}
     {variant !== 'compact' && specs.length > 0 && (
