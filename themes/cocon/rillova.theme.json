@@ -109,6 +109,23 @@
         "--rl-cta-bg": "#3f5a4a",
         "--rl-cta-text": "#ffffff"
       }
+    },
+    {
+      "id": "lin",
+      "label": {
+        "fr": "Lin",
+        "en": "Linen"
+      },
+      "tokens": {
+        "--rl-primary": "#2f4858",
+        "--rl-accent": "#8f4520",
+        "--rl-bg": "#f6f2ea",
+        "--rl-surface": "#ece5d8",
+        "--rl-text": "#1f1d1a",
+        "--rl-border": "#7f776b",
+        "--rl-cta-bg": "#8f4520",
+        "--rl-cta-text": "#ffffff"
+      }
     }
   ],
   "settings": "./theme.settings.json",

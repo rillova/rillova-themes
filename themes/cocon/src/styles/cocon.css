@@ -1,8 +1,10 @@
 /*
- * Cocon : thème lifestyle doux. Instrument Serif pour les titres, DM Sans pour le texte ; fond crème
- * chaud, cartes très arrondies, pilules, encadrés teintés, verdicts en italique. Uniquement les
- * jetons --rl-* et --cocon-* (réglables, contrastes vérifiés au build) et des propriétés logiques
- * (RTL).
+ * Cocon 0.3 : thème lifestyle doux, « papier et lin ».
+ * Instrument Serif pour les grands titres (affichage), DM Sans pour tout ce qui se lit et se compare
+ * (noms de produits, caractéristiques, prix, tableaux). Fond crème légèrement texturé, cartes papier,
+ * photos produit sur carreau blanc, encadrés différenciés par rôle, pied de page « lin » coloré.
+ * Uniquement les jetons --rl-* et --cocon-* ; propriétés logiques (RTL) ; aucun texte en dur ;
+ * aucune image décorative (la matière est dessinée en CSS et se coupe avec --cocon-texture: 0).
  */
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
@@ -21,7 +23,6 @@
   line-gap-override: 0%;
   size-adjust: 76.4916%;
 }
-
 @font-face {
   font-family: 'Instrument Serif Fallback Times';
   src:
@@ -32,7 +33,6 @@
   line-gap-override: 0%;
   size-adjust: 83.9385%;
 }
-
 @font-face {
   font-family: 'Instrument Serif Fallback Noto';
   src: local('Noto Serif'), local('Noto Serif Regular'), local('NotoSerif-Regular');
@@ -41,7 +41,6 @@
   line-gap-override: 0%;
   size-adjust: 70.894%;
 }
-
 @font-face {
   font-family: 'DM Sans Fallback';
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
@@ -50,7 +49,6 @@
   line-gap-override: 0%;
   size-adjust: 104.531%;
 }
-
 @font-face {
   font-family: 'DM Sans Fallback Roboto';
   src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
@@ -60,6 +58,9 @@
   size-adjust: 104.7605%;
 }
 
+/* ==========================================================================
+   0. Réglages
+   ========================================================================== */
 :root {
   --rl-font-body:
     'DM Sans Variable', 'DM Sans Fallback', 'DM Sans Fallback Roboto', system-ui, sans-serif;
@@ -70,25 +71,64 @@
   --rl-radius: 24px;
   --rl-space: 1rem;
   --rl-container: 74rem;
+
+  /* Propres à Cocon */
   --cocon-shadow:
-    0 1px 2px color-mix(in oklab, var(--rl-text) 5%, transparent),
-    0 18px 40px -24px color-mix(in oklab, var(--rl-text) 28%, transparent);
+    0 1px 1px color-mix(in oklab, var(--rl-text) 4%, transparent),
+    0 10px 28px -18px color-mix(in oklab, var(--rl-text) 26%, transparent);
+  --cocon-shadow-lift:
+    0 1px 1px color-mix(in oklab, var(--rl-text) 5%, transparent),
+    0 18px 36px -20px color-mix(in oklab, var(--rl-text) 34%, transparent);
+  /* « Papier » des cartes : plus clair que le fond. Sur fond clair, on monte vers le blanc ;
+     sur fond sombre, on éclaircit à peine (jamais de carte claire dans une palette sombre). */
+  --cocon-paper: oklch(
+    from var(--rl-bg)
+      calc(
+        l + clamp(0, (l - 0.5) * 1000, 1) * (1 - l) * 0.5 + (1 - clamp(0, (l - 0.5) * 1000, 1)) *
+          0.04
+      )
+      calc(c * 0.7) h
+  );
+  --cocon-line: color-mix(in oklab, var(--rl-border) 30%, var(--rl-bg));
+  --cocon-texture: 1;
   --cocon-organic: 1;
+
+  /* Arrondis dérivés : ne dépassent jamais une taille raisonnable, même à 32 px */
+  --cocon-r: min(var(--rl-radius), 28px);
+  --cocon-r-sm: calc(var(--cocon-r) * 0.6);
+  --cocon-r-xs: calc(var(--cocon-r) * 0.4);
 }
 
 /* ==========================================================================
-   Cocon — lifestyle doux.
-   Tons chauds, formes arrondies, ambiance rassurante, images généreuses.
-   Réglages propres : --cocon-shadow, --cocon-organic (voir README).
+   1. Base : matière, typographie, rythme
    ========================================================================== */
+body {
+  line-height: 1.65;
+  /* Grain de lin très discret, dessiné en CSS (aucune image) */
+  background-image:
+    radial-gradient(
+      color-mix(in oklab, var(--rl-text) calc(var(--cocon-texture) * 3.5%), transparent) 0.6px,
+      transparent 0.8px
+    ),
+    radial-gradient(
+      color-mix(in oklab, var(--rl-text) calc(var(--cocon-texture) * 2.5%), transparent) 0.6px,
+      transparent 0.8px
+    );
+  background-size:
+    5px 5px,
+    7px 7px;
+  background-position:
+    0 0,
+    2px 3px;
+}
 
 h1,
 h2,
 h3,
 h4 {
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  letter-spacing: -0.012em;
+  line-height: 1.06;
 }
 h1 em,
 h2 em,
@@ -96,353 +136,1083 @@ h2 em,
   font-style: italic;
   color: var(--rl-primary);
 }
-h3 {
-  letter-spacing: 0;
-}
-body {
-  line-height: 1.65;
+/* Les petits titres se lisent : DM Sans. L'Instrument Serif reste aux grands titres. */
+h3,
+h4 {
+  font-family: var(--rl-font-body);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
 }
 
-.rl-title {
-  font-size: clamp(calc(var(--rl-text-size) * 2.5), 5.6vw, calc(var(--rl-text-size) * 4.4));
-  line-height: 1;
+.rl-main {
+  padding-block-end: var(--sp-7);
+}
+.rl-section {
+  margin-block-start: var(--sp-7);
+}
+.rl-content > * + * {
+  margin-block-start: var(--sp-6);
+}
+.rl-section__head {
+  margin-block-end: var(--sp-4);
 }
 .rl-section__title {
-  font-size: clamp(calc(var(--rl-text-size) * 1.9), 3.2vw, calc(var(--rl-text-size) * 2.6));
+  font-size: clamp(calc(var(--rl-text-size) * 1.85), 3vw, calc(var(--rl-text-size) * 2.6));
+  letter-spacing: -0.018em;
 }
-.rl-pcard__title,
-.rl-pick__name,
-.rl-alt__name,
-.rl-usecase__title {
-  font-size: var(--fs-xl);
+.rl-section__intro {
+  font-size: var(--fs-sm);
 }
 
-/* En-tête : navigation en pilules sur un fond adouci */
+/* Bande pleine largeur (sans débordement) pour rythmer l'accueil et les listes */
+.rl-main > .rl-container > .rl-section:has(> .rl-list),
+.rl-section:has(> .rl-usecases) {
+  position: relative;
+  padding-block: var(--sp-6);
+  background: var(--rl-surface);
+  box-shadow: 0 0 0 100vmax var(--rl-surface);
+  clip-path: inset(0 -100vmax);
+}
+.rl-layout .rl-section:has(> .rl-usecases) {
+  /* Dans une page à sommaire, la bande reste dans la colonne de contenu */
+  box-shadow: none;
+  clip-path: none;
+  border-radius: var(--cocon-r);
+  padding-inline: var(--sp-5);
+}
+
+/* ==========================================================================
+   2. En-tête
+   ========================================================================== */
 .rl-header {
   border-block-end: 0;
-  background: var(--rl-bg);
+  background: transparent;
 }
 .rl-header__inner {
   min-block-size: 4.75rem;
 }
 .rl-logo {
-  font-size: calc(var(--rl-text-size) * 1.7);
+  font-size: calc(var(--rl-text-size) * 1.6);
   font-weight: 400;
   font-style: italic;
+  letter-spacing: -0.01em;
 }
 .rl-logo__mark {
   color: var(--rl-accent);
 }
 .rl-nav__list {
-  background: var(--rl-surface);
+  background: var(--cocon-paper);
   border-radius: 999px;
   padding: 4px;
+  box-shadow: inset 0 0 0 1px var(--cocon-line);
 }
 .rl-nav__link {
   border-radius: 999px;
-  min-block-size: 44px;
+  min-block-size: 40px;
+  font-weight: 550;
 }
 .rl-nav__link:hover {
-  background: var(--rl-bg);
+  background: var(--rl-surface);
+  color: var(--rl-text);
 }
 .rl-nav__link[aria-current='page'] {
   box-shadow: none;
-  background: var(--rl-bg);
-  color: var(--rl-text);
-  font-weight: 650;
+  background: var(--rl-text);
+  color: var(--rl-bg);
+  font-weight: 600;
 }
 .rl-menu .rl-nav__list {
   background: none;
+  box-shadow: none;
+}
+.rl-menu .rl-nav__link[aria-current='page'] {
+  background: var(--rl-surface);
+  color: var(--rl-text);
 }
 .rl-pop > summary {
   border-radius: 999px;
-  border-color: var(--rl-border-soft);
+  border-color: var(--rl-border);
+  background: var(--cocon-paper);
 }
 .rl-pop__panel {
-  border-radius: calc(var(--rl-radius) * 0.75);
-  box-shadow: var(--cocon-shadow);
-  border-color: var(--rl-border-soft);
+  border-radius: var(--cocon-r-sm);
+  box-shadow: var(--cocon-shadow-lift);
+  border-color: var(--cocon-line);
+  background: var(--cocon-paper);
 }
 
+/* ==========================================================================
+   3. Haut de page : fil d'Ariane, titre, méta, affiliation
+   ========================================================================== */
+.rl-pagehead {
+  padding-block: var(--sp-4) var(--sp-5);
+}
 .rl-kicker {
   text-transform: none;
   letter-spacing: 0;
   font-size: var(--fs-sm);
   font-weight: 600;
-  padding: 0.35em 0.9em;
+  padding: 0.3em 0.85em;
   border-radius: 999px;
   background: var(--rl-accent-tint);
   color: var(--rl-accent);
 }
+.rl-title {
+  font-size: clamp(calc(var(--rl-text-size) * 2.4), 5.2vw, calc(var(--rl-text-size) * 4.1));
+  line-height: 1;
+  letter-spacing: -0.022em;
+  max-inline-size: 18ch;
+}
 .rl-dek {
   font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+.rl-meta {
+  gap: var(--sp-2) var(--sp-4);
+}
+.rl-disclosure {
+  border-radius: var(--cocon-r-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--cocon-line);
+  font-size: var(--fs-xs);
+  padding-block: var(--sp-2);
 }
 
-/* Formes rondes et ombres douces partout */
-.rl-pcard,
-.rl-pick,
-.rl-alt,
-.rl-vs__col,
-.rl-rank,
-.rl-offer,
-.rl-method,
-.rl-toc,
-.rl-filters,
-.rl-ctable-wrap {
-  border: 0;
-  background: var(--rl-bg);
-  box-shadow: var(--cocon-shadow);
-  border-radius: var(--rl-radius);
+/* ==========================================================================
+   4. Boutons
+   Achat : pilule chaude, pleine largeur dans les cartes, flèche dans un rond.
+   Navigation du site : contour fin, jamais plein.
+   ========================================================================== */
+.rl-cta {
+  border-radius: 999px;
+  padding-inline: var(--sp-5) var(--sp-2);
+  font-weight: 600;
+  min-block-size: 48px;
+  justify-content: space-between;
+  box-shadow: 0 6px 14px -10px color-mix(in oklab, var(--rl-cta-bg) 70%, transparent);
 }
-.rl-pcard {
-  padding: var(--sp-3);
+.rl-cta__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.rl-pcard__body,
-.rl-pcard__foot {
-  padding-inline: var(--sp-2);
+.rl-cta .rl-icon {
+  inline-size: 2em;
+  block-size: 2em;
+  padding: 0.5em;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--rl-cta-text) 18%, transparent);
 }
-.rl-pcard__foot {
-  padding-block-end: var(--sp-2);
+@media (prefers-reduced-motion: no-preference) {
+  .rl-cta .rl-icon {
+    transition: transform 0.2s ease;
+  }
+  .rl-cta:hover .rl-icon {
+    transform: translate(2px, -2px);
+  }
+  [dir='rtl'] .rl-cta:hover .rl-icon {
+    transform: translate(-2px, -2px);
+  }
 }
+.rl-btn {
+  border-radius: 999px;
+  border-color: var(--rl-border);
+  background: transparent;
+}
+.rl-btn:hover {
+  background: var(--rl-surface);
+}
+
+/* ==========================================================================
+   5. Photos produit : carreau blanc, jamais recadrées
+   ========================================================================== */
 .rl-pcard__img,
 .rl-pick__img,
 .rl-alt img,
 .rl-vs__img,
 .rl-rank__img,
-.rl-product__img {
+.rl-product__img,
+.rl-cat img,
+.rl-pagecard__img,
+.rl-ctable__product img,
+.rl-winner__product img,
+.rl-usecase__products img,
+.rl-verdict__winner img {
   background: var(--rl-media-bg);
-  border-radius: calc(var(--rl-radius) * 0.75);
+  object-fit: contain;
 }
-.rl-pcard__rank {
-  position: absolute;
-  inset-block-start: var(--sp-2);
-  inset-inline-end: var(--sp-2);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 50%;
-  background: var(--rl-bg);
-  font-family: var(--rl-font-heading);
-  font-size: var(--fs-xl);
+
+/* ==========================================================================
+   6. Note de la rédaction : une pastille intégrée, plus de cercles répétés
+   ========================================================================== */
+.rl-score {
+  align-items: baseline;
+  gap: 0.2em;
+  padding: 0.25em 0.65em;
+  border-radius: 999px;
+  background: var(--rl-primary-tint);
   color: var(--rl-primary);
+  font-weight: 700;
+  line-height: 1.2;
 }
-.rl-specs li {
-  border-radius: 1em;
-  padding-inline: 0.8em;
+.rl-score__value {
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
-.rl-badge {
-  border-radius: 999px;
-  background: var(--rl-primary);
-  padding: 0.4em 0.85em;
+.rl-score__max {
+  font-size: var(--fs-xs);
   font-weight: 600;
-}
-
-/* Bouton marchand : pilule chaude avec flèche */
-.rl-cta {
-  border-radius: 999px;
-  padding-inline: var(--sp-5) var(--sp-4);
-  font-weight: 600;
-}
-.rl-cta .rl-icon {
-  inline-size: 1.6em;
-  block-size: 1.6em;
-  padding: 0.3em;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--rl-cta-text) 18%, transparent);
-}
-.rl-btn {
-  border-radius: 999px;
-  border-color: var(--rl-border-soft);
-  background: var(--rl-surface);
-}
-.rl-btn:hover {
-  background: var(--rl-surface-2);
-}
-
-/* Sections enveloppantes : panneaux arrondis colorés */
-.rl-summary {
-  background: var(--rl-primary);
-  color: var(--rl-on-primary);
-  border-radius: var(--rl-radius);
-  padding: var(--sp-6);
-}
-.rl-summary .rl-summary__label {
   color: inherit;
   opacity: 1;
 }
+/* Grande note (fiche, classement) : chiffre en serif, sans fond */
+.rl-score--big {
+  padding: 0;
+  background: none;
+  color: var(--rl-text);
+}
+.rl-score--big .rl-score__value {
+  font-family: var(--rl-font-heading);
+  font-size: calc(var(--rl-text-size) * 2.6);
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--rl-primary);
+}
+.rl-score--big .rl-score__max {
+  font-size: var(--fs-sm);
+  color: var(--rl-text-muted);
+}
+.rl-score__label {
+  font-size: var(--fs-xs);
+}
+.rl-product__scores {
+  align-items: flex-end;
+}
+
+/* ==========================================================================
+   7. Carte produit (variante par défaut : stacked)
+   Papier, photo pleine largeur sur carreau blanc, note posée sur la photo,
+   caractéristiques en lignes fines, prix puis bouton alignés en bas.
+   ========================================================================== */
+.rl-pcard {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: var(--cocon-paper);
+  border-radius: var(--cocon-r);
+  box-shadow: var(--cocon-shadow);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-pcard {
+    transition:
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+  .rl-pcard:hover {
+    box-shadow: var(--cocon-shadow-lift);
+    transform: translateY(-2px);
+  }
+}
+.rl-pcard__media {
+  background: var(--rl-media-bg);
+}
+.rl-pcard__img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 6%;
+  border-radius: 0;
+}
+.rl-pcard__body {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  padding-block: var(--sp-4) 0;
+  padding-inline: var(--sp-4);
+}
+.rl-pcard__title {
+  font-family: var(--rl-font-body);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.rl-pcard--stacked .rl-pcard__title a::after {
+  /* toute la photo mène à la fiche */
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  aspect-ratio: 4 / 3;
+}
+.rl-pcard__foot {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--sp-3) var(--sp-4);
+  padding-inline: var(--sp-4);
+  gap: var(--sp-3);
+}
+.rl-pcard__badge {
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  z-index: 2;
+}
+.rl-pcard__rank {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--rl-text);
+  color: var(--rl-bg);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+/* Caractéristiques : lignes fines « libellé · valeur », une ligne chacune */
+.rl-pcard .rl-specs {
+  display: grid;
+  gap: 0;
+  font-size: var(--fs-xs);
+}
+.rl-pcard .rl-specs li {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  padding: 0.45em 0;
+  background: none;
+  border-radius: 0;
+  border-block-start: 1px solid var(--cocon-line);
+}
+.rl-specs__k {
+  font-weight: 600;
+  margin-inline-end: 0.25em;
+}
+
+/* La note se pose sur le coin de la photo (variante stacked) */
+.rl-pcard--stacked .rl-pcard__row {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+  z-index: 2;
+}
+.rl-pcard--stacked .rl-pcard__row .rl-score {
+  background: var(--cocon-paper);
+  box-shadow: 0 0 0 1px var(--cocon-line);
+}
+
+.rl-price {
+  gap: 0 var(--sp-2);
+}
+.rl-price__value {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.rl-pcard .rl-cta,
+.rl-pick .rl-cta {
+  inline-size: 100%;
+}
+
+/* Grilles : trois colonnes sur ordinateur (six éléments = deux rangées pleines) */
+.rl-list--stacked {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: var(--sp-5);
+}
+.rl-catalog .rl-list--stacked {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+}
+
+/* Mobile : carte horizontale, deux fois moins haute */
+@media (max-width: 34rem) {
+  .rl-pcard--stacked {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .rl-pcard--stacked .rl-pcard__media {
+    grid-row: 1;
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+  }
+  .rl-pcard--stacked .rl-pcard__img {
+    aspect-ratio: 1;
+    padding: 8%;
+  }
+  .rl-pcard--stacked .rl-pcard__body {
+    padding-block: var(--sp-3) 0;
+    padding-inline: var(--sp-3);
+  }
+  .rl-pcard--stacked .rl-pcard__foot {
+    grid-column: 1 / -1;
+    padding: var(--sp-3);
+  }
+  .rl-pcard--stacked .rl-pcard__row {
+    position: static;
+  }
+  .rl-pcard--stacked .rl-pcard__row .rl-score {
+    box-shadow: none;
+    background: var(--rl-primary-tint);
+  }
+  .rl-pcard--stacked .rl-specs li:nth-child(n + 3) {
+    display: none;
+  }
+  .rl-pcard--stacked .rl-pcard__title a::after {
+    inset-block: 0 auto;
+    inline-size: 7.5rem;
+    aspect-ratio: 1;
+  }
+  .rl-pcard--stacked .rl-pcard__foot .rl-price {
+    justify-content: space-between;
+  }
+}
+
+/* Variante row : photo à gauche, sur papier */
+@media (min-width: 40rem) {
+  :is(.rl-list, .rl-prose) .rl-pcard--row {
+    padding: var(--sp-3);
+    gap: var(--sp-5);
+  }
+  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__img {
+    border-radius: var(--cocon-r-sm);
+  }
+  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__body {
+    padding: 0;
+  }
+  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__foot {
+    padding: 0;
+  }
+}
+/* Variante compact */
+.rl-pcard--compact {
+  padding: var(--sp-3);
+  gap: var(--sp-3);
+}
+.rl-pcard--compact .rl-pcard__img {
+  border-radius: var(--cocon-r-sm);
+  padding: 4%;
+}
+.rl-pcard--compact .rl-pcard__body,
+.rl-pcard--compact .rl-pcard__foot {
+  padding: 0;
+}
+
+.rl-badge {
+  border-radius: 999px;
+  background: var(--rl-primary);
+  padding: 0.35em 0.8em;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   8. Accueil
+   ========================================================================== */
+.rl-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--sp-5) var(--sp-7);
+  gap: var(--sp-7);
+}
+.rl-hero__title {
+  font-size: clamp(calc(var(--rl-text-size) * 2.6), 5.6vw, calc(var(--rl-text-size) * 4.6));
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+.rl-hero__text {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+/* Visuel : la photo produit posée sur une carte papier, cernée d'un passe-partout */
+.rl-hero__img {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  padding: 7%;
+  border-start-start-radius: calc(var(--cocon-r) * (1 + var(--cocon-organic) * 5));
+  border-start-end-radius: calc(var(--cocon-r) * (1 + var(--cocon-organic) * 5));
+  border-end-start-radius: var(--cocon-r);
+  border-end-end-radius: var(--cocon-r);
+  box-shadow:
+    0 0 0 12px var(--rl-surface),
+    var(--cocon-shadow-lift);
+}
+/* Catégories : cartes horizontales, photo entière sur carreau blanc */
+.rl-cats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.rl-cat a {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
+  padding: var(--sp-3);
+  text-align: start;
+  border-radius: var(--cocon-r);
+  background: var(--cocon-paper);
+  box-shadow: var(--cocon-shadow);
+}
+.rl-cat a:hover {
+  background: var(--cocon-paper);
+  box-shadow: var(--cocon-shadow-lift);
+}
+.rl-cat img {
+  grid-row: 1 / span 2;
+  inline-size: 6.5rem;
+  aspect-ratio: 1;
+  padding: 6%;
+  border-radius: var(--cocon-r-sm);
+}
+.rl-cat__name {
+  align-self: end;
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.rl-cat__count {
+  align-self: start;
+}
+
+/* Articles à la une : trois colonnes, photo sur carreau, titre en serif */
+.rl-pages {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--sp-6) var(--sp-5);
+}
+.rl-pagecard {
+  gap: var(--sp-2);
+}
+.rl-pagecard__img {
+  aspect-ratio: 16 / 10;
+  padding: 5%;
+  border-radius: var(--cocon-r);
+  box-shadow: var(--cocon-shadow);
+  margin-block-end: var(--sp-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-pagecard__img {
+    transition: box-shadow 0.2s ease;
+  }
+  .rl-pagecard:hover .rl-pagecard__img {
+    box-shadow: var(--cocon-shadow-lift);
+  }
+}
+.rl-pagecard__type {
+  justify-self: start;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  padding: 0.25em 0.75em;
+  border-radius: 999px;
+  background: var(--rl-accent-tint);
+  color: var(--rl-accent);
+}
+.rl-pagecard__title {
+  font-family: var(--rl-font-heading);
+  font-size: calc(var(--rl-text-size) * 1.45);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.rl-pagecard__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Mobile : articles en ligne (vignette + titre), deux fois moins hauts */
+@media (max-width: 34rem) {
+  .rl-pages {
+    gap: var(--sp-4);
+  }
+  .rl-pagecard {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    row-gap: var(--sp-1);
+    align-content: start;
+  }
+  .rl-pagecard__img {
+    grid-row: 1 / span 4;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 6%;
+    border-radius: var(--cocon-r-sm);
+  }
+  .rl-pagecard__title {
+    font-size: var(--fs-lg);
+  }
+  .rl-pagecard__excerpt {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: var(--fs-xs);
+  }
+  .rl-rank__img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* ==========================================================================
+   9. Catégorie : filtres et tri
+   ========================================================================== */
+/* Sans JavaScript, les filtres sont masqués par le socle : la grille reprend toute la largeur */
+html:not(.rl-js) .rl-catalog {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 64rem) {
+  html.rl-js .rl-catalog {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+  .rl-filters {
+    position: sticky;
+    inset-block-start: var(--sp-4);
+  }
+}
+.rl-filters {
+  border: 0;
+  border-radius: var(--cocon-r);
+  background: var(--cocon-paper);
+  box-shadow: var(--cocon-shadow);
+}
+.rl-filters > summary {
+  font-family: var(--rl-font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+}
+.rl-fieldset legend {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rl-text-muted);
+}
+.rl-select {
+  inline-size: 100%;
+  border-radius: 999px;
+  background-color: var(--rl-bg);
+}
+.rl-sortbar__sort .rl-select {
+  inline-size: auto;
+}
+.rl-sortbar {
+  padding-block-end: var(--sp-3);
+  border-block-end: 1px solid var(--cocon-line);
+}
+
+/* ==========================================================================
+   10. Encadrés : chacun son rôle, chacun sa forme
+   - En bref (la réponse) : plein, couleur principale.
+   - Verdict (la conclusion) : papier cerné, titre en italique d'accent.
+   - Selon votre profil : cartes papier sur bande teintée.
+   - Points faibles : liste sobre sur surface.
+   - Verdict d'un produit : citation en italique.
+   - Encadrés du texte : teintés selon leur nature.
+   ========================================================================== */
+.rl-summary {
+  position: relative;
+  background: var(--rl-primary);
+  color: var(--rl-on-primary);
+  border-radius: var(--cocon-r);
+  padding: var(--sp-5) var(--sp-6);
+}
+.rl-summary .rl-summary__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: inherit;
+  letter-spacing: 0.1em;
+}
+.rl-summary .rl-summary__label::before {
+  content: '';
+  inline-size: 0.55em;
+  block-size: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+}
 .rl-summary p {
   font-family: var(--rl-font-heading);
-  font-size: var(--fs-2xl);
-  line-height: 1.25;
+  font-size: clamp(calc(var(--rl-text-size) * 1.35), 2.2vw, calc(var(--rl-text-size) * 1.75));
+  line-height: 1.3;
+  max-inline-size: 58ch;
 }
+.rl-summary a,
 .rl-summary strong {
+  color: inherit;
   font-weight: 400;
   font-style: italic;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
+}
+.rl-summary a:hover {
+  text-decoration-thickness: 2px;
+}
+.rl-summary :focus-visible {
+  outline-color: var(--rl-on-primary);
 }
 
-.rl-rank {
-  padding: var(--sp-5);
-  border-block-start: 0;
+.rl-verdict {
+  background: var(--cocon-paper);
+  border-radius: var(--cocon-r);
+  padding: var(--sp-6);
+  box-shadow:
+    inset 0 0 0 1px var(--cocon-line),
+    var(--cocon-shadow);
 }
-.rl-rank__no {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
-  border-radius: 50%;
-  background: var(--rl-accent-tint);
+.rl-verdict__title {
+  font-size: clamp(calc(var(--rl-text-size) * 2), 3.4vw, calc(var(--rl-text-size) * 2.8));
+  font-style: italic;
   color: var(--rl-accent);
-  font-size: var(--fs-2xl);
 }
-.rl-rank__title {
-  font-size: calc(var(--rl-text-size) * 2.2);
+.rl-verdict p {
+  font-size: var(--fs-md);
+  line-height: 1.7;
 }
-.rl-rank__verdict {
-  border-radius: calc(var(--rl-radius) * 0.75);
+.rl-verdict__winner {
+  margin-block-start: var(--sp-2);
+  padding: var(--sp-3);
+  border: 0;
+  border-radius: calc(var(--cocon-r) * 0.8);
+  background: var(--rl-surface);
+}
+.rl-verdict__winner img {
+  border-radius: var(--cocon-r-sm);
+  padding: 4%;
 }
 
+.rl-proscons {
+  gap: var(--sp-3);
+}
+.rl-proscons__col {
+  border-radius: var(--cocon-r-sm);
+  background: var(--rl-surface);
+  padding: var(--sp-4);
+}
+.rl-proscons__col--pros {
+  background: var(--rl-primary-tint);
+}
+.rl-proscons__title {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.rl-proscons__col--pros .rl-icon {
+  color: var(--rl-primary);
+}
+
+.rl-callout {
+  border-radius: var(--cocon-r-sm);
+  background: var(--rl-primary-tint);
+}
+.rl-callout--warning {
+  background: var(--rl-accent-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--rl-accent) 30%, var(--rl-bg));
+}
+.rl-callout--warning .rl-callout__icon {
+  color: var(--rl-accent);
+}
+
+/* ==========================================================================
+   11. Pages de sélection : choix rapides, tableau, classement, profils, critères, FAQ
+   ========================================================================== */
+.rl-pick,
+.rl-alt,
+.rl-vs__col {
+  border: 0;
+  background: var(--cocon-paper);
+  box-shadow: var(--cocon-shadow);
+  border-radius: var(--cocon-r);
+}
+.rl-pick__img,
+.rl-alt img {
+  border-radius: var(--cocon-r-sm);
+  padding: 6%;
+  box-shadow: 0 0 0 1px var(--cocon-line);
+}
+.rl-pick__name,
+.rl-alt__name,
+.rl-vs__name {
+  font-family: var(--rl-font-body);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.rl-pick__name a,
+.rl-alt__name a {
+  color: var(--rl-text);
+}
+.rl-pick .rl-price__value,
+.rl-alt .rl-price__value {
+  font-size: var(--fs-lg);
+}
+.rl-alts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.rl-alt .rl-ctas {
+  margin-block-start: auto;
+}
+.rl-alt {
+  display: grid;
+  align-content: start;
+}
+
+/* Tableau comparatif : papier, en-tête teinté, colonne produit fixe, cellules lisibles */
 .rl-ctable-wrap {
+  border: 0;
+  border-radius: var(--cocon-r);
+  background: var(--cocon-paper);
+  box-shadow:
+    inset 0 0 0 1px var(--cocon-line),
+    var(--cocon-shadow);
   padding: var(--sp-2);
 }
 .rl-ctable thead th {
   background: var(--rl-surface);
+  border-block-end: 0;
+  color: var(--rl-text);
+  letter-spacing: 0.01em;
+  vertical-align: bottom;
+  white-space: normal;
 }
 .rl-ctable thead th:first-child {
-  border-start-start-radius: calc(var(--rl-radius) * 0.6);
-  border-end-start-radius: calc(var(--rl-radius) * 0.6);
+  border-start-start-radius: var(--cocon-r-sm);
+  border-end-start-radius: var(--cocon-r-sm);
 }
 .rl-ctable thead th:last-child {
-  border-start-end-radius: calc(var(--rl-radius) * 0.6);
-  border-end-end-radius: calc(var(--rl-radius) * 0.6);
+  border-start-end-radius: var(--cocon-r-sm);
+  border-end-end-radius: var(--cocon-r-sm);
 }
-.rl-ctable thead th {
-  border-block-end: 0;
+.rl-ctable th[scope='row'] {
+  background: var(--cocon-paper);
+  min-inline-size: 12rem;
+}
+.rl-ctable td {
+  border-block-end-color: var(--cocon-line);
+}
+.rl-ctable tbody tr:hover > * {
+  background: color-mix(in oklab, var(--rl-surface) 50%, var(--cocon-paper));
+}
+.rl-ctable td:not(.rl-ctable__num) {
+  /* cellules rédigées (technologie, profondeur…) : un cran plus petites pour rester compactes */
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+.rl-ctable__product a {
+  font-weight: 650;
 }
 .rl-ctable__product img {
-  border-radius: 50%;
+  border-radius: var(--cocon-r-xs);
+  padding: 3px;
+  box-shadow: 0 0 0 1px var(--cocon-line);
 }
 .rl-best {
-  padding: 0.15em 0.55em;
+  padding: 0.15em 0.6em;
   border-radius: 999px;
   background: var(--rl-accent-tint);
   color: var(--rl-accent);
 }
 
-.rl-proscons__col,
-.rl-usecase,
-.rl-callout,
-.rl-verdict,
-.rl-authorbox,
-.rl-criterion {
-  border-radius: var(--rl-radius);
+/* Classement détaillé : plus de grosse carte, un chapitre par produit.
+   La colonne photo + bouton reste visible pendant la lecture (ordinateur). */
+.rl-ranked {
+  gap: var(--sp-6);
 }
-.rl-criterion {
-  padding: var(--sp-5);
-  background: var(--rl-surface);
+.rl-rank {
+  padding-block: var(--sp-6) 0;
+  padding-inline: 0;
+  border: 0;
+  border-block-start: 1px solid var(--cocon-line);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
 }
-.rl-criterion h3::before {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  border-radius: 50%;
-  background: var(--rl-bg);
+@media (min-width: 52rem) {
+  .rl-rank__aside {
+    position: sticky;
+    inset-block-start: var(--sp-4);
+    align-self: start;
+  }
+}
+.rl-rank__img {
+  border-radius: var(--cocon-r);
+  padding: 7%;
+  box-shadow: var(--cocon-shadow);
+}
+.rl-rank__no {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  font-family: var(--rl-font-heading);
+  font-style: italic;
+  font-size: calc(var(--rl-text-size) * 3.4);
+  line-height: 0.85;
   color: var(--rl-accent);
 }
+.rl-rank__title {
+  font-family: var(--rl-font-heading);
+  font-weight: 400;
+  font-size: clamp(calc(var(--rl-text-size) * 1.9), 3vw, calc(var(--rl-text-size) * 2.5));
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.rl-rank__body {
+  max-inline-size: var(--rl-measure);
+}
+.rl-rank__body > h4 {
+  font-size: var(--fs-lg);
+}
+.rl-rank__body ul {
+  padding-inline-start: 1.1em;
+}
+.rl-rank__body li::marker {
+  color: var(--rl-accent);
+}
+/* Verdict du produit : citation, pas un encadré de plus */
+.rl-rank__verdict {
+  background: none;
+  border-radius: 0;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-4) 0;
+  border-inline-start: 3px solid var(--rl-accent);
+}
+.rl-rank__verdict h4 {
+  font-size: var(--fs-xs);
+  color: var(--rl-accent);
+}
+.rl-rank__verdict p {
+  font-family: var(--rl-font-heading);
+  font-style: italic;
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+}
+.rl-rank__ctas .rl-cta {
+  inline-size: 100%;
+}
+
+/* Profils : cartes papier sur bande teintée */
+.rl-usecase {
+  background: var(--cocon-paper);
+  border-radius: var(--cocon-r-sm);
+  box-shadow: var(--cocon-shadow);
+}
+.rl-usecase__title {
+  font-family: var(--rl-font-heading);
+  font-weight: 400;
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+}
+.rl-usecase__products a {
+  border-radius: 999px;
+  background: var(--rl-surface);
+}
+.rl-usecase__products img {
+  border-radius: 50%;
+}
+
+/* Critères : numérotés, à plat, séparés par un filet */
+.rl-criteria {
+  gap: var(--sp-4) var(--sp-6);
+}
+.rl-criterion {
+  padding-block: var(--sp-4) 0;
+  padding-inline: 0;
+  background: none;
+  border-radius: 0;
+  border-block-start: 1px solid var(--cocon-line);
+}
+.rl-criterion h3 {
+  font-size: var(--fs-lg);
+}
+.rl-criterion h3::before {
+  font-family: var(--rl-font-heading);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-xl);
+  color: var(--rl-accent);
+}
+
+/* FAQ : liste à filets, plus de pavés répétés */
 .rl-faq {
   border: 0;
-  display: grid;
-  gap: var(--sp-2);
+  border-block-start: 1px solid var(--cocon-line);
+  gap: 0;
 }
 .rl-faq details {
   border: 0;
-  background: var(--rl-surface);
-  border-radius: calc(var(--rl-radius) * 0.75);
-  padding-inline: var(--sp-5);
+  border-block-end: 1px solid var(--cocon-line);
+  background: none;
+  border-radius: 0;
+  padding-inline: 0;
 }
 .rl-faq summary h3 {
-  font-family: var(--rl-font-body);
   font-size: var(--fs-md);
   font-weight: 600;
 }
 .rl-faq summary .rl-icon {
   inline-size: 2rem;
   block-size: 2rem;
-  padding: 0.4rem;
+  padding: 0.45rem;
   border-radius: 50%;
-  background: var(--rl-bg);
-}
-.rl-verdict {
   background: var(--rl-surface);
-  padding: var(--sp-7) var(--sp-6);
+  color: var(--rl-text);
 }
-.rl-verdict__title {
-  font-size: calc(var(--rl-text-size) * 2.6);
-  font-style: italic;
-}
-.rl-verdict__winner img {
-  border-radius: 50%;
+.rl-faq details[open] summary .rl-icon {
+  background: var(--rl-primary);
+  color: var(--rl-on-primary);
 }
 
-/* Accueil : image généreuse aux coins organiques (--cocon-organic: 0 pour des coins réguliers) */
-.rl-hero {
-  padding-block: var(--sp-6) var(--sp-7);
-}
-.rl-hero__title {
-  font-size: clamp(calc(var(--rl-text-size) * 2.8), 6vw, calc(var(--rl-text-size) * 5.2));
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-}
-.rl-hero__img {
-  aspect-ratio: 1;
-  border-radius: calc(var(--rl-radius) * (1 + var(--cocon-organic) * 5)) var(--rl-radius)
-    calc(var(--rl-radius) * (1 + var(--cocon-organic) * 5)) var(--rl-radius);
-}
-.rl-cat a {
-  border-radius: var(--rl-radius);
-  padding: var(--sp-3) var(--sp-3) var(--sp-4);
-  text-align: center;
-  justify-items: center;
-}
-.rl-cat img {
-  border-radius: 50%;
-  aspect-ratio: 1;
-  inline-size: 75%;
-  background: var(--rl-media-bg);
-}
-.rl-cat__name {
-  font-size: var(--fs-xl);
-  font-weight: 400;
-}
-.rl-pagecard__img {
-  border-radius: var(--rl-radius);
-  background: var(--rl-media-bg);
-}
-.rl-pagecard__type {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--fs-sm);
-}
-.rl-pagecard__title {
-  font-size: var(--fs-xl);
-}
-
+/* ==========================================================================
+   12. Fiche produit, comparatif, budget
+   ========================================================================== */
 .rl-product__img {
-  border-radius: calc(var(--rl-radius) * (1 + var(--cocon-organic) * 3));
+  border-radius: var(--cocon-r);
+  border-start-start-radius: calc(var(--cocon-r) * (1 + var(--cocon-organic) * 3));
+  padding: 7%;
+  box-shadow:
+    0 0 0 10px var(--rl-surface),
+    var(--cocon-shadow-lift);
 }
 .rl-product__name {
   font-size: calc(var(--rl-text-size) * 2.4);
 }
-.rl-maxprice {
-  border-radius: var(--rl-radius);
-  background: var(--rl-accent);
-  color: var(--rl-on-accent);
-  padding: var(--sp-4) var(--sp-6);
+.rl-dl dt,
+.rl-dl dd {
+  border-block-end-color: var(--cocon-line);
+}
+.rl-offer {
+  border: 0;
+  background: var(--cocon-paper);
+  box-shadow:
+    inset 0 0 0 1px var(--cocon-line),
+    var(--cocon-shadow);
+  border-radius: var(--cocon-r-sm);
+}
+.rl-offer__merchant {
+  text-transform: none;
+}
+.rl-method {
+  border: 0;
+  background: var(--rl-surface);
+  border-radius: var(--cocon-r);
+}
+
+.rl-vs .rl-dl dt {
+  font-size: var(--fs-xs);
+}
+.rl-vs__img {
+  border-radius: var(--cocon-r-sm);
+  padding: 6%;
+  box-shadow: 0 0 0 1px var(--cocon-line);
 }
 .rl-vs__mark {
   background: var(--rl-accent);
@@ -450,47 +1220,192 @@ body {
   font-style: italic;
   font-size: var(--fs-xl);
   font-weight: 400;
+  box-shadow: 0 0 0 6px var(--rl-bg);
+}
+
+/* Meilleur choix selon l'usage : une liste à filets */
+.rl-winners {
+  gap: 0;
+  border-block-start: 1px solid var(--cocon-line);
 }
 .rl-winner {
-  border-radius: var(--rl-radius);
+  background: none;
+  border-radius: 0;
+  padding-inline: 0;
+  border-block-end: 1px solid var(--cocon-line);
+}
+.rl-winner__usage {
+  font-family: var(--rl-font-heading);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+}
+.rl-winner__product {
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-1) var(--sp-3);
+  border-radius: 999px;
+  background: var(--cocon-paper);
+  box-shadow: inset 0 0 0 1px var(--cocon-line);
+  justify-self: start;
 }
 .rl-winner__product img {
   border-radius: 50%;
 }
-.rl-usecase__products a {
-  border-radius: 999px;
+
+.rl-maxprice {
+  border-radius: var(--cocon-r);
+  background: var(--rl-accent);
+  color: var(--rl-on-accent);
+  padding: var(--sp-4) var(--sp-6);
 }
-.rl-usecase__products img {
-  border-radius: 50%;
+
+/* ==========================================================================
+   13. Contenu rédigé, sommaire, partage, auteur
+   ========================================================================== */
+.rl-toc {
+  border: 0;
+  background: var(--cocon-paper);
+  border-radius: var(--cocon-r);
+  box-shadow: var(--cocon-shadow);
 }
-.rl-disclosure {
-  border-radius: calc(var(--rl-radius) * 0.75);
+@media (min-width: 64rem) {
+  .rl-layout--toc > .rl-toc {
+    background: transparent;
+    box-shadow: none;
+  }
+  .rl-layout--toc > .rl-toc ol {
+    border-inline-start: 1px solid var(--cocon-line);
+  }
 }
-.rl-share a {
-  border-radius: 999px;
+.rl-toc > summary {
+  font-family: var(--rl-font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+}
+.rl-toc a::before {
+  color: var(--rl-accent);
+}
+.rl-prose h2 {
+  font-size: clamp(calc(var(--rl-text-size) * 1.75), 2.8vw, calc(var(--rl-text-size) * 2.35));
+}
+.rl-prose h3 {
+  font-size: var(--fs-lg);
 }
 .rl-prose blockquote {
   font-style: italic;
   font-size: var(--fs-2xl);
 }
 .rl-prose blockquote::before {
-  inline-size: 6px;
-  background: var(--rl-accent-tint);
+  inline-size: 3px;
+  background: var(--rl-accent);
 }
+.rl-prose li::marker {
+  color: var(--rl-accent);
+}
+.rl-table-wrap {
+  border-radius: var(--cocon-r-sm);
+  box-shadow: inset 0 0 0 1px var(--cocon-line);
+  background: var(--cocon-paper);
+}
+.rl-table th,
+.rl-table td {
+  border-block-end-color: var(--cocon-line);
+}
+.rl-table caption {
+  padding-inline: var(--sp-3);
+  padding-block-start: var(--sp-3);
+}
+.rl-share a {
+  border-radius: 999px;
+  border-color: var(--cocon-line);
+}
+.rl-authorbox {
+  border-radius: var(--cocon-r);
+}
+.rl-endmatter {
+  margin-block-start: var(--sp-6);
+}
+
+/* ==========================================================================
+   14. Pied de page « lin » : bande de la couleur principale
+   ========================================================================== */
 .rl-footer {
-  border-start-start-radius: calc(var(--rl-radius) * 2);
-  border-start-end-radius: calc(var(--rl-radius) * 2);
+  margin-block-start: var(--sp-7);
+  padding-block: var(--sp-7) var(--sp-5);
+  background: var(--rl-primary);
+  color: var(--rl-on-primary);
+  border-start-start-radius: calc(var(--cocon-r) * 2);
+  border-start-end-radius: calc(var(--cocon-r) * 2);
 }
+.rl-footer .rl-logo,
+.rl-footer .rl-logo:hover {
+  color: var(--rl-on-primary);
+  font-size: calc(var(--rl-text-size) * 2);
+}
+.rl-footer .rl-logo__mark {
+  color: currentColor;
+}
+.rl-footer__title {
+  color: color-mix(in oklab, var(--rl-on-primary) 80%, var(--rl-primary));
+}
+.rl-footer__disclosure,
+.rl-footer__bottom {
+  color: color-mix(in oklab, var(--rl-on-primary) 84%, var(--rl-primary));
+}
+.rl-footer li a {
+  color: var(--rl-on-primary);
+  min-block-size: 36px;
+}
+.rl-footer li a:hover {
+  color: var(--rl-on-primary);
+}
+.rl-footer__bottom {
+  border-block-start-color: color-mix(in oklab, var(--rl-on-primary) 22%, var(--rl-primary));
+}
+.rl-footer .rl-btn {
+  color: var(--rl-on-primary);
+  border-color: color-mix(in oklab, var(--rl-on-primary) 55%, var(--rl-primary));
+}
+.rl-footer .rl-btn:hover {
+  background: color-mix(in oklab, var(--rl-on-primary) 12%, var(--rl-primary));
+}
+.rl-footer :focus-visible {
+  outline-color: var(--rl-on-primary);
+}
+.rl-footer .rl-pop > summary {
+  background: transparent;
+  color: var(--rl-on-primary);
+  border-color: color-mix(in oklab, var(--rl-on-primary) 55%, var(--rl-primary));
+}
+.rl-footer .rl-pop__panel,
+.rl-footer .rl-pop__panel a {
+  color: var(--rl-text);
+}
+@media (min-width: 64rem) {
+  .rl-footer__grid--3 {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   15. Pages simples, bandeau cookies
+   ========================================================================== */
 .rl-404__code {
   font-style: italic;
   color: var(--rl-accent);
 }
-.rl-btn--equal {
-  border-radius: 999px;
+.rl-legal h2 {
+  font-size: var(--fs-2xl);
 }
 .rl-consent {
-  box-shadow:
-    var(--cocon-shadow),
-    0 30px 60px -30px color-mix(in oklab, var(--rl-text) 40%, transparent);
   border: 0;
+  background: var(--cocon-paper);
+  box-shadow:
+    inset 0 0 0 1px var(--cocon-line),
+    0 30px 60px -30px color-mix(in oklab, var(--rl-text) 45%, transparent);
+}
+.rl-consent__title {
+  font-size: var(--fs-2xl);
+}
+.rl-btn--equal {
+  border-radius: 999px;
 }

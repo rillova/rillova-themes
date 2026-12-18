@@ -2544,6 +2544,11 @@ html:not(.rl-js) .rl-sortbar label,
 html:not(.rl-js) .rl-sortbar select {
   display: none;
 }
+/* Sans JavaScript, les filtres sont masqués : la grille reprend toute la largeur (sinon les
+   produits se tassent dans la colonne de 16rem prévue pour les filtres). */
+html:not(.rl-js) .rl-catalog {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 /* Ajout d'intégration : face-à-face lisible sur petit écran (colonnes l'une sous l'autre plutôt que
    des colonnes trop étroites pour l'image et les caractéristiques). */
