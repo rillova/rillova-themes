@@ -292,11 +292,11 @@ h4 {
   justify-content: space-between;
   box-shadow: 0 6px 14px -10px color-mix(in oklab, var(--rl-cta-bg) 70%, transparent);
 }
+/* Le nom du marchand reste lisible en entier : le libellé revient à la ligne plutôt que d'être
+   coupé (« Voir chez Boutiqu… » ne dit plus où mène le lien). */
 .rl-cta__label {
   min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .rl-cta .rl-icon {
   inline-size: 2em;

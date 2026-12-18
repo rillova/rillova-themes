@@ -1066,6 +1066,9 @@ table {
 .rl-pcard {
   position: relative;
   display: grid;
+  /* Colonne jamais plus large que la carte : un libellé long (« Voir chez Boutique Démo ») se
+     replie ou se coupe au lieu de pousser le contenu hors de la carte. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
   align-content: start;
   padding: var(--sp-4);
@@ -1117,6 +1120,7 @@ table {
 }
 .rl-pcard__foot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
   margin-block-start: auto;
 }
@@ -1179,6 +1183,7 @@ table {
 }
 .rl-pcard__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-2);
   align-content: start;
 }
