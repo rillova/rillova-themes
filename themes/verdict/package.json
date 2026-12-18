@@ -1,6 +1,6 @@
 {
   "name": "@rillova/theme-verdict",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Thème officiel Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@rillova/theme-core": "0.2.3"
+    "@rillova/theme-core": "0.2.4"
   },
   "peerDependencies": {
     "astro": "^7.4.13"
