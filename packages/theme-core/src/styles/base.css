@@ -1981,7 +1981,9 @@ table {
 .rl-product {
   display: grid;
   gap: var(--sp-6);
-  padding-block: var(--sp-5) 0;
+  /* Espace sous la photo et les offres avant le sommaire et l'introduction (un thème peut cerner
+     la photo d'un liseré ou d'une ombre qui déborde). */
+  padding-block: var(--sp-5) var(--sp-7);
 }
 @media (min-width: 56rem) {
   .rl-product {
