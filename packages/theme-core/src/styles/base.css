@@ -410,8 +410,13 @@ table {
   .rl-lang {
     margin-inline-start: auto;
   }
+  /* Bouton « Menu » calé en fin de ligne, même sans menu des langues (site d'une seule langue). */
   .rl-menu {
     display: block;
+    margin-inline-start: auto;
+  }
+  .rl-lang ~ .rl-menu {
+    margin-inline-start: 0;
   }
   .rl-menu .rl-pop__panel {
     position: fixed;
