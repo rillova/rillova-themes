@@ -21,8 +21,8 @@
     "release:check": "npm run build && rm -rf .release-check && node scripts/publish.mjs .release-check"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.1",
-    "prettier": "^3.10.1",
+    "@lhci/cli": "^0.17.0",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~5.9.3"
   }
