@@ -23,10 +23,15 @@ const networks = [
 <div class="rl-endmatter">
   <div class="rl-share">
     <span class="rl-share__label">{t.share}</span>
+    {/* Cloudflare (« Email Obfuscation ») prend ce lien pour une adresse et le remplace par
+      /cdn-cgi/l/email-protection, rétabli par un script : lien cassé sans JavaScript (robots,
+      audits). Ces commentaires l'en excluent. */}
+    <Fragment set:html="<!--email_off-->" />
     <a href={`mailto:?subject=${title}&body=${url}`}>
       <Icon name="mail" />
       {t.email}
     </a>
+    <Fragment set:html="<!--/email_off-->" />
     {networks.map((network) => (
       <a href={network.href} rel="noopener" target="_blank">
         {network.name}
