@@ -67,6 +67,11 @@ const offer = z.object({
   currency,
   availability: z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'PREORDER', 'UNKNOWN']),
   priceCheckedAt: isoDate.optional(),
+  /** Référence Amazon : le prix vient alors de la Creators API quand il a été récupéré. */
+  asin: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/)
+    .optional(),
 })
 
 /** products/<reference>.json : copie figée du catalogue au moment de la génération. */

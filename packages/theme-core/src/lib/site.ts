@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { applyAmazonPrices, readAmazonPrices } from './amazonPrices'
 import { join } from 'node:path'
 import type { z } from 'zod'
 import { dictionary } from '../i18n'
@@ -137,6 +138,9 @@ export function loadSite(dataDir: string): SiteData {
     const key = routed.page.translationKey
     translations.set(key, [...(translations.get(key) ?? []), routed])
   }
+  // Prix Amazon de l'API, appliqués après les contrôles (une hausse ne bloque jamais le build d'une
+  // page budget) et seulement pour l'affichage ; sinon le prix de la fiche reste.
+  applyAmazonPrices(products.values(), readAmazonPrices(dataDir))
   return { config, products, categories, authors, pages, translations, defaultLanguage }
 }
 
