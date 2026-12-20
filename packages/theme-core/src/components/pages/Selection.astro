@@ -78,9 +78,7 @@ const sections = [
     <div class="rl-maxprice">
       <span class="rl-maxprice__label">{t.maxPrice}</span>
       <span class="rl-maxprice__value">
-        <data value={page.maxPrice / 100}>
-          {formatPrice(page.maxPrice, currency, locale, true)}
-        </data>
+        <data value={page.maxPrice / 100}>{formatPrice(page.maxPrice, currency, locale)}</data>
       </span>
     </div>
   )}

@@ -130,10 +130,10 @@ describe('sécurité de la sortie', () => {
 
 describe('formats', () => {
   it('met en forme les prix selon la devise', () => {
-    expect(formatPrice(14900, 'EUR', 'fr-FR').replace(/\s/g, ' ')).toBe('149,00 €')
+    expect(formatPrice(14900, 'EUR', 'fr-FR').replace(/\s/g, ' ')).toBe('149 €')
     expect(formatPrice(1500, 'JPY', 'fr-FR').replace(/\s/g, ' ')).toBe('1 500 JPY')
-    expect(formatPrice(15000, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('150 €')
-    expect(formatPrice(14990, 'EUR', 'fr-FR', true).replace(/\s/g, ' ')).toBe('149,90 €')
+    expect(formatPrice(15000, 'EUR', 'fr-FR').replace(/\s/g, ' ')).toBe('150 €')
+    expect(formatPrice(14990, 'EUR', 'fr-FR').replace(/\s/g, ' ')).toBe('149,90 €')
   })
 })
 

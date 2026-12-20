@@ -86,15 +86,11 @@ export function minorToAmount(minor: number, currency: string): number {
   return minor / 10 ** digits
 }
 
-/** Prix mis en forme ; `round` : sans décimales pour un montant rond (« 150 € », plafonds). */
-export function formatPrice(
-  minor: number,
-  currency: string,
-  locale: string,
-  round = false,
-): string {
+/** Prix mis en forme, sans décimales pour un montant rond (« 150 € », « 80,45 € »). */
+export function formatPrice(minor: number, currency: string, locale: string): string {
   const amount = minorToAmount(minor, currency)
-  const whole = round && Number.isInteger(amount)
+  // Prix entier sans centimes inutiles (« 199 € », pas « 199,00 € ») ; « 80,45 € » inchangé.
+  const whole = Number.isInteger(amount)
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
