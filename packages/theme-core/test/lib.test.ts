@@ -10,6 +10,7 @@ import { serializeJsonLd } from '../src/lib/jsonld'
 import { formatPrice, formatQuantity, readableQuantity } from '../src/lib/locale'
 import { SiteDataError, loadSite } from '../src/lib/site'
 import { frenchSpacing, typeset } from '../src/lib/typography'
+import { illustration, illustrations } from '../src/lib/teaser'
 
 import { MODELS, assembleFixtures } from '../../../scripts/fixtures.mjs'
 
@@ -87,6 +88,22 @@ describe('chargement du site', () => {
     const dir = copyFixtures()
     editJson(join(dir, 'pages/fr-FR/mentions-legales.json'), (p) => (p.slug = ''))
     expect(() => loadSite(dir)).toThrow(/déjà utilisée/)
+  })
+})
+
+describe('illustrations des cartes', () => {
+  it('varie les photos d’une liste quand deux pages ont le même produit n° 1', () => {
+    const site = loadSite(FIXTURES)
+    const pages = site.pages.map((p) => p.page).filter((p) => illustration(site, p, 'FR'))
+    // Deux fois la même page : même n° 1, la seconde carte prend un autre produit de la page.
+    const page = pages.find((p) => 'items' in p && p.items.length > 1)!
+    const [first, second] = illustrations(site, [page, page], 'FR')
+    expect(first?.reference).toBe(illustration(site, page, 'FR')?.reference)
+    expect(second?.reference).not.toBe(first?.reference)
+    // Une page à un seul produit garde sa photo, même déjà affichée.
+    const single = pages.find((p) => p.type === 'product')!
+    const [a, b] = illustrations(site, [single, single], 'FR')
+    expect(b?.reference).toBe(a?.reference)
   })
 })
 

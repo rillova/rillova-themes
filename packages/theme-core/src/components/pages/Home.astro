@@ -4,7 +4,7 @@ import type { PageContext } from '../../lib/context'
 import type { RoutedPage } from '../../lib/site'
 import { ProductCard } from 'virtual:rillova/components'
 import { format } from '../../i18n'
-import { illustration } from '../../lib/teaser'
+import { illustration, illustrations } from '../../lib/teaser'
 import Byline from '../Byline.astro'
 import Icon from '../Icon.astro'
 import Inline from '../Inline.astro'
@@ -88,6 +88,12 @@ const policy = site.pages.find(
     'legalType' in p.page &&
     p.page.legalType === 'affiliation',
 )
+// Photos variées dans la liste : un même produit n° 1 ne revient pas sur chaque carte.
+const featuredImages = illustrations(
+  site,
+  featured.map((routed) => routed.page),
+  market,
+)
 ---
 
 <section class="rl-hero rl-container" aria-labelledby="hero-titre">
@@ -157,8 +163,8 @@ const policy = site.pages.find(
         </h2>
       </div>
       <ul class="rl-pages">
-        {featured.map((routed) => (
-          <PageCard ctx={ctx} routed={routed} />
+        {featured.map((routed, index) => (
+          <PageCard ctx={ctx} routed={routed} product={featuredImages[index]} />
         ))}
       </ul>
     </section>

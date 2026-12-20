@@ -1,6 +1,7 @@
 ---
 import type { PageContext } from '../lib/context'
 import type { RoutedPage } from '../lib/site'
+import type { Product } from '../schemas'
 import { format } from '../i18n'
 import { formatDate } from '../lib/locale'
 import { illustration } from '../lib/teaser'
@@ -10,11 +11,17 @@ import ProductImage from './ProductImage.astro'
  * Carte d'une page du site (pages liées, accueil) : image du produit qui l'illustre, nature de la
  * page, titre (lien), résumé, date de mise à jour. À placer dans une liste `.rl-pages`.
  */
-type Props = { ctx: PageContext; routed: RoutedPage; headingLevel?: 2 | 3 }
+type Props = {
+  ctx: PageContext
+  routed: RoutedPage
+  headingLevel?: 2 | 3
+  /** Produit illustré choisi pour toute la liste (`illustrations`) ; sinon celui de la page. */
+  product?: Product | undefined
+}
 const { ctx, routed, headingLevel = 3 } = Astro.props
 const { site, market, language, fallback, locale, t } = ctx
 const { page } = routed
-const product = illustration(site, page, market)
+const product = 'product' in Astro.props ? Astro.props.product : illustration(site, page, market)
 const kind = page.type in t.kinds ? t.kinds[page.type as keyof typeof t.kinds] : undefined
 const Heading = `h${headingLevel}` as 'h2' | 'h3'
 ---

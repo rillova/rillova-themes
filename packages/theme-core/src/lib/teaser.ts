@@ -6,6 +6,30 @@ import type { SiteData } from './site'
  * sélection, le premier cité par un guide, le premier d'une catégorie ; seulement s'il a une offre sur le marché de la page.
  */
 export function illustration(site: SiteData, page: Page, market: string): Product | undefined {
+  return illustrators(site, page, market)[0]
+}
+
+/**
+ * Illustrations d'une liste de cartes : chaque page prend le premier de ses produits dont la photo
+ * n'est pas déjà dans la liste (un même n° 1 sur plusieurs pages ne répète pas sa photo) ; à défaut,
+ * son premier produit. Toujours un produit présenté par la page.
+ */
+export function illustrations(
+  site: SiteData,
+  pages: readonly Page[],
+  market: string,
+): (Product | undefined)[] {
+  const used = new Set<string>()
+  return pages.map((page) => {
+    const candidates = illustrators(site, page, market)
+    const chosen = candidates.find((product) => !used.has(product.reference)) ?? candidates[0]
+    if (chosen) used.add(chosen.reference)
+    return chosen
+  })
+}
+
+/** Produits d'une page qui peuvent l'illustrer, dans l'ordre de préférence. */
+function illustrators(site: SiteData, page: Page, market: string): Product[] {
   const candidates =
     page.type === 'product'
       ? [page.product]
@@ -16,11 +40,12 @@ export function illustration(site: SiteData, page: Page, market: string): Produc
           : page.type === 'category'
             ? (site.categories.get(page.category)?.products ?? [])
             : []
-  for (const reference of candidates) {
+  const products: Product[] = []
+  for (const reference of new Set(candidates)) {
     const product = site.products.get(reference)
-    if (product && (product.offers[market]?.length ?? 0) > 0) return product
+    if (product && (product.offers[market]?.length ?? 0) > 0) products.push(product)
   }
-  return undefined
+  return products
 }
 
 /** Produits cités par les blocs d'un contenu (cartes, grilles, tableaux, boutons), dans l'ordre. */

@@ -11,6 +11,7 @@ import { pick } from '../../lib/locale'
 import CategoryFilters from '../CategoryFilters.astro'
 import RichContent from '../RichContent.astro'
 import PageCard from '../PageCard.astro'
+import { illustrations } from '../../lib/teaser'
 
 /**
  * Catégorie : introduction puis tous ses produits disponibles sur le marché, triés au build (rang du
@@ -74,6 +75,12 @@ const reviewOf = (reference: string) =>
   site.pages.find(
     (p) => p.page.type === 'product' && p.page.product === reference && p.page.locale === locale,
   )
+// Photos variées dans la liste : un même produit n° 1 ne revient pas sur chaque carte.
+const editorialImages = illustrations(
+  site,
+  editorial.map((routed) => routed.page),
+  market,
+)
 ---
 
 <PageHead ctx={ctx} trail={trail} affiliate />
@@ -121,8 +128,8 @@ const reviewOf = (reference: string) =>
         </h2>
       </div>
       <ul class="rl-pages">
-        {editorial.map((routed) => (
-          <PageCard ctx={ctx} routed={routed} />
+        {editorial.map((routed, index) => (
+          <PageCard ctx={ctx} routed={routed} product={editorialImages[index]} />
         ))}
       </ul>
     </section>
