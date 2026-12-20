@@ -1,6 +1,6 @@
 {
   "name": "@rillova/theme-sceau",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Thème officiel Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -25,7 +25,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
-    "@rillova/theme-core": "0.2.5"
+    "@rillova/theme-core": "0.2.6"
   },
   "peerDependencies": {
     "astro": "^7.4.13"
