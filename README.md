@@ -74,7 +74,7 @@ npm run typecheck     # TypeScript + astro check (composants)
 npm test              # schémas, chargement du site, rendu sûr, CSP
 npm run build         # export des JSON Schema + construction du site de démo
 DEMO_THEME=labo npm run lighthouse   # Lighthouse d'un thème sur les cinq modèles (seuils de lighthouserc.cjs)
-npm run release:check # essai de publication : ce qui serait publié, sans rien publier
+npm run release:check # paquets (.tgz) des versions absentes de npm, préparés dans .release-check/ sans rien publier
 DEMO_THEME=cocon DEMO_MODEL=niche npm run dev -w rillova-demo-site   # démo d'un thème et d'un modèle (après npm run build)
 ```
 
@@ -96,7 +96,8 @@ publishing). Pas de provenance : npm ne l'accepte que pour un dépôt public.
 **Première publication** (une seule fois, les paquets n'existant pas encore sur npm) :
 
 1. `npm login` (compte membre de l'organisation `rillova`, double authentification active).
-2. `npm run release:check` (essai), puis `npm run build && npm run release`.
+2. `npm run release:check`, puis `npm publish --access public <fichier>` pour chaque paquet de
+   `.release-check/`, dans l'ordre de leur numéro (le core d'abord).
 3. Sur npmjs.com, pour chacun des quatre paquets : Settings → Trusted Publisher → GitHub Actions,
    organisation `rillova`, dépôt `rillova-themes`, workflow `publish.yml`, « Allow npm publish » coché. Puis, dans Settings →
    Publishing access, exiger la double authentification et interdire les jetons.
