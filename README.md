@@ -74,6 +74,7 @@ npm run typecheck     # TypeScript + astro check (composants)
 npm test              # schémas, chargement du site, rendu sûr, CSP
 npm run build         # export des JSON Schema + construction du site de démo
 DEMO_THEME=labo npm run lighthouse   # Lighthouse d'un thème sur les cinq modèles (seuils de lighthouserc.cjs)
+npm run screenshots   # captures des thèmes (dernière version, montrées dans Rillova), après npm run build
 npm run release:check # paquets (.tgz) des versions absentes de npm, préparés dans .release-check/ sans rien publier
 DEMO_THEME=cocon DEMO_MODEL=niche npm run dev -w rillova-demo-site   # démo d'un thème et d'un modèle (après npm run build)
 ```

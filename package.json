@@ -18,10 +18,12 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && npm run build -w @rillova/theme-cocon && npm run build -w @rillova/theme-verdict && npm run build -w @rillova/theme-sceau && npm run build -w rillova-demo-site",
     "lighthouse": "npm run build -w @rillova/theme-core && npm run build -w @rillova/theme-folio && npm run build -w @rillova/theme-labo && npm run build -w @rillova/theme-cocon && npm run build -w @rillova/theme-verdict && npm run build -w @rillova/theme-sceau && node scripts/lighthouse.mjs",
-    "release:check": "npm run build && rm -rf .release-check && node scripts/publish.mjs .release-check"
+    "release:check": "npm run build && rm -rf .release-check && node scripts/publish.mjs .release-check",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
+    "playwright": "1.58.2",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~5.9.3"
