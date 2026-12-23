@@ -197,7 +197,14 @@ export function initConsent() {
     apply(merged)
     banner.hidden = true
     if (status) status.textContent = status.dataset.saved ?? ''
-    open?.focus()
+    returnFocus()
+  }
+  // Le focus revient au bouton « Gérer les cookies » (pied de page) ; au premier choix, sans faire
+  // défiler la page : le visiteur reste où il lisait.
+  let reopened = false
+  function returnFocus() {
+    open?.focus({ preventScroll: !reopened })
+    reopened = false
   }
   // Bannière fixe en bas : la page réserve sa hauteur au défilement, pour que l'élément qui reçoit le
   // focus au clavier ne passe jamais dessous (WCAG 2.4.11).
@@ -215,7 +222,7 @@ export function initConsent() {
     )
       return
     banner.hidden = true
-    open?.focus()
+    returnFocus()
   })
   const all = (value: boolean) =>
     Object.fromEntries(configured.map((tool) => [tool, value])) as Partial<Record<Tool, boolean>>
@@ -227,6 +234,7 @@ export function initConsent() {
   if (open) {
     open.hidden = false
     open.addEventListener('click', () => {
+      reopened = true
       banner.hidden = false
       banner.querySelector<HTMLButtonElement>('[data-rl-consent-choice]')?.focus()
     })

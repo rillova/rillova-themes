@@ -109,6 +109,23 @@
         "--rl-cta-bg": "#c2410c",
         "--rl-cta-text": "#ffffff"
       }
+    },
+    {
+      "id": "signal",
+      "label": {
+        "fr": "Signal",
+        "en": "Signal"
+      },
+      "tokens": {
+        "--rl-primary": "#b13d0a",
+        "--rl-accent": "#1f4fd1",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f6f5f3",
+        "--rl-text": "#161514",
+        "--rl-border": "#85807a",
+        "--rl-cta-bg": "#b13d0a",
+        "--rl-cta-text": "#ffffff"
+      }
     }
   ],
   "settings": "./theme.settings.json",
