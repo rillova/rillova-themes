@@ -109,6 +109,23 @@
         "--rl-cta-bg": "#efc56f",
         "--rl-cta-text": "#13151c"
       }
+    },
+    {
+      "id": "lavande",
+      "label": {
+        "fr": "Lavande",
+        "en": "Lavender"
+      },
+      "tokens": {
+        "--rl-primary": "#5b3fa0",
+        "--rl-accent": "#9a4a00",
+        "--rl-bg": "#fcfbfe",
+        "--rl-surface": "#f2eff8",
+        "--rl-text": "#1d1a24",
+        "--rl-border": "#827d8c",
+        "--rl-cta-bg": "#5b3fa0",
+        "--rl-cta-text": "#ffffff"
+      }
     }
   ],
   "settings": "./theme.settings.json",

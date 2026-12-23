@@ -2241,8 +2241,9 @@ table {
   background: var(--rl-surface);
 }
 @media (min-width: 48rem) {
+  /* Colonnes compressibles : la ligne tient à côté d'un sommaire et avec un espacement aéré. */
   .rl-winner {
-    grid-template-columns: 14rem 14rem 1fr;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 14rem) minmax(0, 1fr);
     align-items: center;
   }
 }

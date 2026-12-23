@@ -109,6 +109,23 @@
         "--rl-cta-bg": "#ffb36b",
         "--rl-cta-text": "#0e1116"
       }
+    },
+    {
+      "id": "piste",
+      "label": {
+        "fr": "Piste",
+        "en": "Track"
+      },
+      "tokens": {
+        "--rl-primary": "#b3261e",
+        "--rl-accent": "#1d4ed8",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f3f3f1",
+        "--rl-text": "#121212",
+        "--rl-border": "#7d7d7a",
+        "--rl-cta-bg": "#b3261e",
+        "--rl-cta-text": "#ffffff"
+      }
     }
   ],
   "settings": "./theme.settings.json",

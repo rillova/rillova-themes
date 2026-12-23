@@ -1,8 +1,14 @@
 /*
- * Verdict : banc d'essai qui tranche (tech, électroménager, bricolage, auto-moto). Verdict, note et
- * « notre choix » lisibles d'un coup d'œil, le détail ensuite. Une seule famille, Archivo variable
- * (graisse et largeur) : titres étroits et très gras, texte en largeur normale. Uniquement les
- * jetons --rl-* et --verdict-* et des propriétés logiques (RTL) ; palettes dans rillova.theme.json.
+ * Verdict 0.2 : « la décision ». Le thème qui conclut : en trois secondes, on sait quoi acheter.
+ * Une seule famille, Archivo variable : titres étroits et très gras (axe largeur), texte en
+ * largeur normale. Trois repères, toujours les mêmes, pour que la décision se lise d'un coup d'œil :
+ *   1. le « fanion » : une étiquette en flèche (couleur principale) pour « notre choix », en encre
+ *      pour les numéros de classement, en triangle devant les titres et surtitres ;
+ *   2. le « tableau d'affichage » : la note en chiffres étroits sur un pavé d'encre, même forme
+ *      dans une carte, sur la fiche et dans le classement ;
+ *   3. le contraste : en-tête et pied de page en encre, verdict final en couleur pleine.
+ * Uniquement les jetons --rl-* et --verdict-* ; propriétés logiques (RTL) ; aucun texte en dur ;
+ * [hidden] l'emporte toujours : aucun display n'est posé sur un élément qui peut le porter.
  */
 @import '@fontsource-variable/archivo/standard.css';
 
@@ -15,6 +21,27 @@
   line-gap-override: 0%;
   size-adjust: 98.6988%;
 }
+/*
+ * Secours des titres étroits (Archivo à 78 % de largeur) : Arial ou Roboto réduits à la même largeur
+ * (rapport mesuré 0,84), métriques verticales recalculées. Sans eux, le titre s'affiche plus large,
+ * prend une ligne de plus puis se resserre à l'arrivée d'Archivo : la page saute (CLS 0,17 mesuré).
+ */
+@font-face {
+  font-family: 'Archivo Condensed Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  ascent-override: 104.45%;
+  descent-override: 24.98%;
+  line-gap-override: 0%;
+  size-adjust: 84.06%;
+}
+@font-face {
+  font-family: 'Archivo Condensed Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 104.2%;
+  descent-override: 24.93%;
+  line-gap-override: 0%;
+  size-adjust: 84.24%;
+}
 @font-face {
   font-family: 'Archivo Fallback Roboto';
   src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
@@ -24,135 +51,196 @@
   size-adjust: 98.9155%;
 }
 
+/* ==========================================================================
+   0. Réglages
+   ========================================================================== */
 :root {
   --rl-font-body:
     'Archivo Variable', 'Archivo Fallback', 'Archivo Fallback Roboto', system-ui, sans-serif;
   --rl-font-heading: var(--rl-font-body);
   --rl-text-size: 1.0625rem;
+  --rl-radius: 4px;
+  --rl-space: 1rem;
+  --rl-container: 80rem;
+
+  /* Propres à Verdict */
+  /* Encre : en-tête, pied de page, note, numéros, en-têtes de tableau */
+  --verdict-ink: var(--rl-text);
+  --verdict-on-ink: var(--rl-bg);
+  /* Texte secondaire sur l'encre (≥ 4,5:1 avec les cinq palettes) */
+  --verdict-on-ink-muted: color-mix(in oklab, var(--rl-bg) 76%, var(--rl-text));
+  /* Couleur du choix : fanions « notre choix », liseré des cartes choisies */
+  --verdict-choice: var(--rl-primary);
+  --verdict-on-choice: var(--rl-on-primary);
+  /* Titres : graisse et largeur (axe wdth d'Archivo) */
   --verdict-heading-weight: 820;
-  --verdict-heading-stretch: 84%;
+  --verdict-heading-stretch: 78%;
+  /* Filets fins (décoratifs) ; les contours d'interface gardent --rl-border */
+  --verdict-line: color-mix(in oklab, var(--rl-border) 42%, var(--rl-bg));
+  /* Arrondi des cartes et encadrés, plafonné : l'aplomb passe par des angles nets */
+  --verdict-r: min(var(--rl-radius), 8px);
+  /* Forme du fanion (pointe de flèche côté fin de ligne) */
+  --verdict-flag: polygon(0 0, calc(100% - 0.6em) 0, 100% 50%, calc(100% - 0.6em) 100%, 0 100%);
+  --verdict-flag-rtl: polygon(0.6em 0, 100% 0, 100% 100%, 0.6em 100%, 0 50%);
 }
 
 /* ==========================================================================
-   3. Typographie
-   Une seule famille (Archivo variable, axes graisse + largeur) :
-   titres étroits et très gras pour un verdict qui se lit d'un coup d'œil,
-   texte en largeur normale pour le confort de lecture.
+   1. Typographie
    ========================================================================== */
 body {
   line-height: 1.6;
-  font-feature-settings: 'tnum' 1;
 }
 h1,
 h2,
 h3,
 h4 {
+  font-family:
+    'Archivo Variable', 'Archivo Condensed Fallback', 'Archivo Condensed Fallback Roboto',
+    system-ui, sans-serif;
   font-weight: var(--verdict-heading-weight);
   font-stretch: var(--verdict-heading-stretch);
-  letter-spacing: -0.012em;
-  line-height: 1.04;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 h3,
 h4 {
-  font-weight: 750;
-  font-stretch: 92%;
-  letter-spacing: -0.005em;
+  font-weight: 760;
+  font-stretch: 88%;
+  line-height: 1.12;
 }
-.rl-title {
-  font-size: clamp(calc(var(--rl-text-size) * 2.1), 5.2vw, calc(var(--rl-text-size) * 3.9));
-  max-inline-size: 24ch;
-}
-.rl-dek {
-  color: var(--rl-text-muted);
-  font-size: var(--fs-lg);
+p,
+li {
+  text-wrap: pretty;
 }
 
-/* Surtitre : petit carré de couleur + capitales étroites */
+/* Rubriques : capitales étroites, très grasses */
+.rl-kicker,
+.rl-summary__label,
+.rl-pagecard__type,
+.rl-footer__title,
+.rl-toc > summary,
+.rl-rank__verdict h4,
+.rl-winner__usage,
+.rl-fieldset legend,
+.rl-score__label,
+.rl-product__offers-title,
+.rl-maxprice__label,
+.rl-ctable thead th,
+.rl-table thead th,
+.rl-specs__k,
+.rl-dl dt {
+  font-stretch: 82%;
+  font-weight: 760;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Triangle « décision » devant les surtitres et les titres de section */
 .rl-kicker {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 0.5em;
+  padding: 0;
+  background: none;
   color: var(--rl-text);
-  font-stretch: 85%;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-xs);
 }
-.rl-kicker::before {
+.rl-kicker::before,
+.rl-section__title::before,
+.rl-content > section > h2:not([class])::before,
+.rl-content > section > .rl-section__title::before {
   content: '';
-  inline-size: 0.7em;
-  block-size: 0.7em;
-  background: var(--rl-primary);
+  flex: none;
+  inline-size: 0.62em;
+  block-size: 0.72em;
+  background: var(--verdict-choice);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+[dir='rtl'] .rl-kicker::before,
+[dir='rtl'] .rl-section__title::before,
+[dir='rtl'] .rl-content > section > h2::before {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
 }
 
-/* Intertitres de section : barre courte de la couleur principale au-dessus */
-.rl-section__title::before,
-.rl-content > section > h2.rl-section__title::before {
-  content: '';
-  display: block;
-  inline-size: 2.5rem;
-  block-size: 4px;
-  background: var(--rl-primary);
-  margin-block-end: var(--sp-3);
+.rl-main {
+  padding-block-end: var(--sp-7);
 }
-.rl-section__title {
-  font-size: clamp(calc(var(--rl-text-size) * 1.6), 2.8vw, calc(var(--rl-text-size) * 2.2));
+.rl-section {
+  margin-block-start: var(--sp-7);
+}
+.rl-content > * + * {
+  margin-block-start: var(--sp-7);
+}
+.rl-section__head {
+  margin-block-end: var(--sp-5);
+  padding-block-end: var(--sp-3);
+  border-block-end: 3px solid var(--verdict-ink);
+}
+.rl-section__title,
+.rl-content > section > h2:not([class]),
+.rl-content > section > .rl-section__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: clamp(calc(var(--rl-text-size) * 1.7), 3vw, calc(var(--rl-text-size) * 2.4));
+}
+.rl-section__title::before,
+.rl-content > section > h2::before {
+  inline-size: 0.5em;
+  block-size: 0.6em;
+}
+.rl-section__intro {
+  margin-block-start: var(--sp-2);
+  max-inline-size: 64ch;
 }
 
 /* ==========================================================================
-   4. En-tête (variante par défaut : .rl-header--bar)
-   Bandeau inversé (couleur du texte en fond) : le contraste texte/fond
-   de la palette garantit sa lisibilité, quelles que soient les couleurs.
-   Les variantes --classic et --masthead reçoivent le même traitement.
+   2. En-tête : barre d'encre, liseré de la couleur principale
    ========================================================================== */
 .rl-header {
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  border-block-end: 4px solid var(--rl-primary);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  border-block-end: 4px solid var(--verdict-choice);
 }
-.rl-header .rl-logo,
-.rl-header .rl-logo:hover {
-  color: var(--rl-bg);
-  font-family: var(--rl-font-heading);
+.rl-header .rl-logo {
+  color: var(--verdict-on-ink);
   font-weight: 850;
-  font-stretch: 80%;
+  font-stretch: 78%;
   letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.rl-header .rl-logo:hover {
+  color: var(--verdict-on-ink);
 }
 .rl-header .rl-logo__mark {
-  color: var(--rl-bg);
-}
-/* Logo importé (pensé pour un fond clair) : posé sur une pastille de la couleur du fond. */
-:is(.rl-header, .rl-footer) .rl-logo__img {
-  background: var(--rl-bg);
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--rl-radius-sm);
-  box-sizing: content-box;
+  color: var(--verdict-on-ink);
 }
 .rl-header .rl-nav__link {
-  color: var(--rl-bg);
-  font-weight: 600;
-  border-radius: var(--rl-radius-sm);
+  color: var(--verdict-on-ink);
+  border-radius: 0;
+  font-weight: 650;
+  font-stretch: 92%;
 }
 .rl-header .rl-nav__link:hover {
-  background: color-mix(in oklab, var(--rl-bg) 14%, var(--rl-text));
-  color: var(--rl-bg);
+  background: color-mix(in oklab, var(--verdict-on-ink) 12%, var(--verdict-ink));
+  color: var(--verdict-on-ink);
 }
 .rl-header .rl-nav__link[aria-current='page'] {
-  box-shadow: inset 0 -3px 0 var(--rl-bg);
+  color: var(--verdict-on-ink);
+  box-shadow: inset 0 -4px 0 var(--verdict-choice);
 }
 .rl-header .rl-pop > summary {
   background: transparent;
-  color: var(--rl-bg);
-  border-color: color-mix(in oklab, var(--rl-bg) 55%, var(--rl-text));
+  color: var(--verdict-on-ink);
+  border-color: var(--verdict-on-ink-muted);
 }
 .rl-header .rl-pop > summary:hover {
-  background: color-mix(in oklab, var(--rl-bg) 14%, var(--rl-text));
+  background: color-mix(in oklab, var(--verdict-on-ink) 12%, var(--verdict-ink));
 }
-.rl-header :focus-visible {
-  outline-color: var(--rl-bg);
-}
-/* Les panneaux déroulants reviennent aux couleurs normales */
 .rl-header .rl-pop__panel {
   color: var(--rl-text);
+  border-radius: var(--verdict-r);
 }
 .rl-header .rl-pop__panel .rl-nav__link {
   color: var(--rl-text);
@@ -161,609 +249,1254 @@ h4 {
   background: var(--rl-surface);
   color: var(--rl-text);
 }
-.rl-header .rl-pop__panel .rl-nav__link[aria-current='page'] {
-  box-shadow: none;
-  border-inline-start: 3px solid var(--rl-primary);
-  font-weight: 750;
-}
-.rl-header .rl-pop__panel :focus-visible {
-  outline-color: var(--rl-focus);
-}
 @media (min-width: 64rem) {
   .rl-header--masthead .rl-nav {
-    border-block-start-color: color-mix(in oklab, var(--rl-bg) 30%, var(--rl-text));
+    border-block-start-color: color-mix(in oklab, var(--verdict-on-ink) 22%, var(--verdict-ink));
   }
 }
 
 /* ==========================================================================
-   5. Confiance : méta, affiliation, sommaire, auteur
+   3. Haut de page
    ========================================================================== */
-.rl-breadcrumb a {
-  text-decoration: underline;
-  text-decoration-color: var(--rl-border-soft);
-}
-.rl-pagehead {
-  border-block-end: 1px solid var(--rl-border-soft);
-  margin-block-end: var(--sp-6);
-}
-.rl-meta {
-  font-size: var(--fs-sm);
-}
-.rl-author__img {
-  border-radius: var(--rl-radius-sm);
-}
-.rl-disclosure {
-  background: transparent;
-  border: 1px solid var(--rl-border);
-  border-radius: var(--rl-radius);
-}
-
-.rl-toc {
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius);
-}
-.rl-toc > summary {
-  font-stretch: 85%;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.rl-breadcrumb {
   font-size: var(--fs-xs);
 }
-.rl-toc ol {
-  border-inline-start: 2px solid var(--rl-border-soft);
-  margin-inline-start: var(--sp-4);
-  padding-inline-start: 0;
+.rl-pagehead {
+  padding-block: var(--sp-5) var(--sp-6);
 }
-.rl-toc a {
-  border-radius: 0;
-  margin-inline-start: -2px;
-  border-inline-start: 2px solid transparent;
+.rl-title {
+  font-size: clamp(calc(var(--rl-text-size) * 2.2), 5.4vw, calc(var(--rl-text-size) * 4.2));
+  font-weight: 860;
+  font-stretch: 74%;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  max-inline-size: 22ch;
 }
-.rl-toc a:hover {
-  border-inline-start-color: var(--rl-primary);
-  background: none;
+.rl-kicker + .rl-title {
+  margin-block-start: var(--sp-1);
 }
-.rl-toc a::before {
-  font-weight: 800;
-  color: var(--rl-text);
-}
-@media (min-width: 64rem) {
-  .rl-layout--toc > .rl-toc ol {
-    margin-inline-start: var(--sp-2);
-  }
-}
-
-.rl-authorbox {
-  background: transparent;
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius);
-}
-.rl-authorbox img {
-  border-radius: var(--rl-radius-sm);
-}
-.rl-share a {
-  border-radius: var(--rl-radius-sm);
-}
-
-/* ==========================================================================
-   6. « En bref » : le verdict d'abord, dans un cadre à onglet
-   ========================================================================== */
-.rl-summary {
-  position: relative;
-  margin-block-start: var(--sp-4);
-  background: var(--rl-bg);
-  border: 2px solid var(--rl-text);
-  border-radius: var(--rl-radius);
-  padding-block: var(--sp-6) var(--sp-5);
-  padding-inline: var(--sp-5);
-}
-.rl-summary__label {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: var(--sp-4);
-  translate: 0 -50%;
-  margin: 0;
-  padding: 0.35em 0.75em;
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  font-family: var(--rl-font-heading);
-  font-stretch: 85%;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  border-radius: var(--rl-radius-sm);
-}
-.rl-summary p {
+.rl-dek {
   font-size: var(--fs-lg);
-  font-weight: 500;
+  max-inline-size: 58ch;
 }
-.rl-summary strong {
-  font-weight: 800;
-  box-shadow: inset 0 -0.35em 0 var(--rl-primary-tint);
+.rl-meta {
+  font-size: var(--fs-xs);
+  gap: var(--sp-1) var(--sp-4);
 }
-
-/* ==========================================================================
-   7. Notes, badges, prix
-   ========================================================================== */
-/* Note de la rédaction : pavé plein, chiffre étroit et gras */
-.rl-score {
-  padding: 0.3em 0.55em;
-  border-radius: var(--rl-radius-sm);
-  background: var(--rl-primary);
-  color: var(--rl-on-primary);
-  font-family: var(--rl-font-heading);
-  font-stretch: 80%;
-}
-.rl-score__value {
-  font-weight: 850;
-}
-.rl-score .rl-score__max {
-  color: inherit;
-  font-weight: 600;
-}
-.rl-score--big .rl-score__value {
-  font-size: calc(var(--rl-text-size) * 2.6);
-}
-.rl-score__label {
-  font-weight: 600;
-}
-.rl-rating .rl-icon {
-  color: var(--rl-text);
-}
-
-/* Badge « Meilleur choix » : étiquette en capitales étroites */
-.rl-badge {
-  border-radius: var(--rl-radius-sm);
-  font-family: var(--rl-font-heading);
-  font-stretch: 85%;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.rl-price__value {
-  font-family: var(--rl-font-heading);
-  font-stretch: 88%;
-  font-weight: 800;
-  font-size: var(--fs-xl);
+.rl-disclosure {
+  padding: var(--sp-2) var(--sp-3);
+  background: none;
+  border-radius: 0;
+  border-inline-start: 3px solid var(--rl-border);
+  font-size: var(--fs-xs);
+  max-inline-size: 72ch;
 }
 
 /* ==========================================================================
-   8. Boutons
-   Achat : plein, sobre, nom du marchand + flèche sortante. Un liseré
-   (mélange du fond du bouton et du texte) garde la forme visible même
-   avec un bouton très clair. Navigation : contour, jamais plein.
+   4. Boutons : l'achat en premier plan, étiquette en capitales étroites
    ========================================================================== */
 .rl-cta {
-  border-radius: var(--rl-radius);
-  font-weight: 700;
-  min-block-size: 46px;
-  border: 1px solid color-mix(in oklab, var(--rl-cta-bg) 60%, var(--rl-text));
+  min-block-size: 48px;
+  padding-inline: var(--sp-4);
+  justify-content: space-between;
+  border-radius: var(--verdict-r);
+  font-weight: 760;
+  font-stretch: 86%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: var(--fs-sm);
 }
-.rl-cta:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.rl-cta__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-cta .rl-icon {
+    transition: transform 0.15s ease;
+  }
+  .rl-cta:hover .rl-icon {
+    transform: translateX(3px);
+  }
+  [dir='rtl'] .rl-cta:hover .rl-icon {
+    transform: translateX(-3px);
+  }
 }
 .rl-btn {
+  border-radius: var(--verdict-r);
   border-width: 2px;
-  border-color: var(--rl-text);
-  border-radius: var(--rl-radius);
+  border-color: var(--verdict-ink);
   font-weight: 700;
 }
-
-/* ==========================================================================
-   9. Images produit : toujours sur fond blanc, jamais recadrées
-   ========================================================================== */
-:is(
-  .rl-pcard__img,
-  .rl-pick__img,
-  .rl-rank__img,
-  .rl-vs__img,
-  .rl-alt img,
-  .rl-product__img,
-  .rl-ctable__product img,
-  .rl-verdict__winner img,
-  .rl-winner__product img,
-  .rl-usecase__products img,
-  .rl-cat img,
-  .rl-pagecard__img,
-  .rl-figure img
-) {
-  border-radius: var(--rl-radius-sm);
+.rl-btn:hover {
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
 }
 
 /* ==========================================================================
-   10. Carte produit (variante par défaut : .rl-pcard--row)
-   Colonne flexible : le bouton se cale en bas, alignés sur toute la rangée.
+   5. Photos : détourées sur blanc, jamais recadrées
    ========================================================================== */
-.rl-pcard,
-.rl-pick,
-.rl-alt,
-.rl-vs__col,
-.rl-usecase {
-  display: flex;
-  flex-direction: column;
-  block-size: 100%;
+.rl-pcard__img,
+.rl-pick__img,
+.rl-alt img,
+.rl-vs__img,
+.rl-rank__img,
+.rl-product__img,
+.rl-hero__img,
+.rl-cat img,
+.rl-pagecard__img,
+.rl-ctable__product img,
+.rl-winner__product img,
+.rl-usecase__products img,
+.rl-verdict__winner img {
+  background: var(--rl-media-bg);
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   6. Fanion, note, prix
+   ========================================================================== */
+/* Fanion « notre choix » : étiquette en flèche, capitales étroites */
+.rl-badge {
+  padding: 0.42em 1.1em 0.38em 0.7em;
+  border-radius: 0;
+  background: var(--verdict-choice);
+  color: var(--verdict-on-choice);
+  clip-path: var(--verdict-flag);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-stretch: 80%;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+[dir='rtl'] .rl-badge {
+  padding: 0.42em 0.7em 0.38em 1.1em;
+  clip-path: var(--verdict-flag-rtl);
+}
+.rl-badge--soft {
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+}
+
+/* Note : « tableau d'affichage », chiffres étroits sur un pavé d'encre */
+.rl-score {
+  align-items: baseline;
+  gap: 0.12em;
+  padding: 0.3em 0.5em 0.26em;
+  border-radius: var(--verdict-r);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  line-height: 1;
+}
+.rl-score__value {
+  font-size: var(--fs-xl);
+  font-weight: 860;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.rl-score__max {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--verdict-on-ink-muted);
+}
+.rl-score--big {
+  padding: 0.22em 0.4em 0.18em;
+}
+.rl-score--big .rl-score__value {
+  font-size: calc(var(--rl-text-size) * 3.4);
+  letter-spacing: -0.02em;
+}
+.rl-score--big .rl-score__max {
+  font-size: var(--fs-md);
+}
+.rl-score__label {
+  margin-block-start: var(--sp-1);
+  font-size: calc(var(--fs-xs) * 0.92);
+  color: var(--rl-text-muted);
+}
+
+.rl-price {
+  align-items: baseline;
+  gap: 0 var(--sp-2);
+}
+.rl-price__value {
+  font-size: var(--fs-xl);
+  font-weight: 820;
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
+}
+.rl-price__checked {
+  font-size: calc(var(--fs-xs) * 0.95);
+}
+
+/* ==========================================================================
+   7. Cartes produit
+   Variante par défaut : row. Photo, puis nom / caractéristiques / note, puis une colonne
+   « décision » (prix, bouton) séparée par un filet. Une carte choisie (avec fanion) prend
+   un liseré de la couleur principale.
+   ========================================================================== */
+.rl-pcard {
+  border: 1px solid var(--verdict-line);
+  border-radius: var(--verdict-r);
   background: var(--rl-bg);
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius);
 }
-.rl-pcard__foot,
-.rl-pick > .rl-cta,
-.rl-alt > .rl-ctas,
-.rl-vs__col > .rl-cta {
-  margin-block-start: auto;
+.rl-pcard:has(.rl-badge) {
+  border-color: var(--verdict-choice);
+  box-shadow: inset 0 0 0 1px var(--verdict-choice);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-pcard {
+    transition: border-color 0.15s ease;
+  }
+}
+.rl-pcard:hover {
+  border-color: var(--rl-border);
+}
+.rl-pcard__media {
+  border-radius: calc(var(--verdict-r) * 0.6);
+  overflow: hidden;
+  background: var(--rl-media-bg);
+}
+.rl-pcard__img {
+  aspect-ratio: 4 / 3;
+  padding: 6%;
+  border-radius: 0;
 }
 .rl-pcard__badge {
-  inset-block-start: 0;
+  inset-block-start: var(--sp-2);
   inset-inline-start: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  border-start-end-radius: 0;
-}
-.rl-pcard__brand {
-  font-weight: 700;
-  color: var(--rl-text-muted);
+  z-index: 2;
 }
 .rl-pcard__title {
   font-size: var(--fs-xl);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.05;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
-.rl-specs li {
-  background: transparent;
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius-sm);
+.rl-pcard--stacked .rl-pcard__title a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  aspect-ratio: 4 / 3;
 }
-.rl-pcard--compact .rl-pcard__badge {
-  position: static;
-  border-radius: var(--rl-radius-sm);
+.rl-pcard__foot {
+  position: relative;
+  z-index: 1;
+}
+/* Caractéristiques : lignes nettes, libellé étroit à gauche */
+.rl-pcard .rl-specs {
+  display: grid;
+  gap: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+.rl-pcard .rl-specs li {
+  padding: 0.45em 0 0;
+  margin-block-end: 0.45em;
+  overflow: hidden;
+  background: none;
+  border-radius: 0;
+  border-block-start: 1px solid var(--verdict-line);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.rl-pcard .rl-specs__k {
+  margin-inline-end: 0.45em;
+  font-size: 0.6875rem;
+  color: var(--rl-text-muted);
+}
+.rl-pcard__row {
+  justify-content: flex-start;
+}
+
+/* Stacked */
+.rl-pcard--stacked {
+  padding: var(--sp-3);
+}
+.rl-pcard--stacked .rl-pcard__foot {
+  padding-block-start: var(--sp-3);
+  border-block-start: 2px solid var(--verdict-ink);
+}
+.rl-list--stacked {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+.rl-catalog .rl-list--stacked {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+/* Row (par défaut) */
+.rl-list--row {
+  gap: var(--sp-3);
 }
 @media (min-width: 40rem) {
-  /* En liste, la variante « row » reprend sa grille horizontale */
   :is(.rl-list, .rl-prose) .rl-pcard--row {
-    display: grid;
-    block-size: auto;
+    grid-template-columns: 12rem minmax(0, 1fr) minmax(13rem, 15rem);
+    align-items: stretch;
+    gap: var(--sp-5);
+    padding: var(--sp-4);
   }
-  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__badge {
+  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__media {
+    align-self: center;
+  }
+  :is(.rl-list, .rl-prose) .rl-pcard--row .rl-pcard__foot {
+    align-content: center;
+    gap: var(--sp-3);
+    margin: 0;
+    padding-inline-start: var(--sp-5);
+    border-inline-start: 2px solid var(--verdict-ink);
+  }
+}
+
+/* Compact */
+.rl-pcard--compact {
+  padding: var(--sp-3);
+}
+.rl-pcard--compact .rl-pcard__img {
+  aspect-ratio: 1;
+  padding: 5%;
+}
+.rl-pcard--compact .rl-pcard__title {
+  font-size: var(--fs-lg);
+}
+
+/* Mobile : carte en ligne, deux fois moins haute (stacked et row) */
+@media (max-width: 34rem) {
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-3);
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__media {
+    grid-row: 1;
+    align-self: start;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__img {
+    aspect-ratio: 1;
+    padding: 6%;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__body {
+    gap: var(--sp-2);
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__title {
+    font-size: var(--fs-lg);
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__foot {
+    grid-column: 1 / -1;
+    gap: var(--sp-2);
+    padding-block-start: var(--sp-3);
+    border-block-start: 2px solid var(--verdict-ink);
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-specs li:nth-child(n + 3) {
+    display: none;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__title a::after {
+    content: '';
     position: absolute;
+    inset-inline: var(--sp-3) auto;
+    inset-block: var(--sp-3) auto;
+    inline-size: 6.5rem;
+    aspect-ratio: 1;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row) .rl-pcard__badge {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: start;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row):has(.rl-pcard__badge) .rl-pcard__body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .rl-pcard:is(.rl-pcard--stacked, .rl-pcard--row):has(.rl-pcard__badge) .rl-pcard__media {
+    grid-row: 1 / span 2;
+  }
+  .rl-list--stacked {
+    gap: var(--sp-3);
   }
 }
-/* « Notre choix » : le n° 1 étiqueté d'une liste est cerné de la couleur principale (jamais sans son étiquette) */
-.rl-list > li:first-child > .rl-pcard:has(.rl-pcard__badge),
-.rl-picks > .rl-pick:first-child {
-  border: 2px solid var(--rl-primary);
-}
-
-.rl-pick__top {
-  grid-template-columns: 5rem minmax(0, 1fr);
-}
-.rl-pick__img {
-  inline-size: 5rem;
-  block-size: 5rem;
-}
 
 /* ==========================================================================
-   11. Tableau comparatif : en-tête inversé, lignes alternées, chiffres alignés
+   8. Accueil
    ========================================================================== */
-.rl-ctable-wrap {
-  border: 1px solid var(--rl-border);
-  border-radius: var(--rl-radius);
+.rl-hero {
+  padding-block: var(--sp-7);
+  gap: var(--sp-6);
 }
-.rl-ctable thead th {
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  font-family: var(--rl-font-heading);
-  font-stretch: 85%;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+@media (min-width: 56rem) {
+  .rl-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
 }
-.rl-ctable tbody tr:nth-child(even) > * {
-  background: var(--rl-surface);
+.rl-hero__title,
+.rl-hero__title.rl-hero__title--long {
+  font-size: clamp(calc(var(--rl-text-size) * 2.4), 5.4vw, calc(var(--rl-text-size) * 4.5));
+  font-weight: 870;
+  font-stretch: 72%;
+  letter-spacing: -0.018em;
+  line-height: 0.96;
 }
-.rl-ctable th[scope='row'] {
-  font-weight: 750;
+.rl-hero__text {
+  margin-block-start: var(--sp-4);
+  font-size: var(--fs-lg);
+  max-inline-size: 50ch;
 }
-.rl-ctable__product a {
-  color: var(--rl-text);
-  text-decoration-thickness: 1px;
-}
-.rl-best {
-  font-weight: 850;
-}
-.rl-best .rl-icon {
-  color: var(--rl-primary);
-}
-.rl-table thead th {
-  background: var(--rl-text);
-  color: var(--rl-bg);
-}
-.rl-ctable-legend .rl-icon {
-  color: var(--rl-primary);
+.rl-hero__img {
+  aspect-ratio: 16 / 10;
+  padding: 7%;
+  border-radius: var(--verdict-r);
+  border: 1px solid var(--verdict-line);
 }
 
-/* ==========================================================================
-   12. Classement détaillé, avantages / inconvénients, verdict
-   ========================================================================== */
-.rl-rank {
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius);
-  padding: var(--sp-5);
+/* Catégories : grandes entrées avec flèche */
+.rl-cats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sp-4);
 }
-.rl-ranked > .rl-rank:first-child {
-  border: 2px solid var(--rl-primary);
+.rl-cat a {
+  border: 1px solid var(--verdict-line);
+  border-radius: var(--verdict-r);
+  padding: var(--sp-3);
+  background: var(--rl-bg);
 }
-.rl-rank__no {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 3rem;
-  block-size: 3rem;
-  padding-inline: var(--sp-2);
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  border-radius: var(--rl-radius-sm);
-  font-stretch: 80%;
-  font-weight: 850;
+.rl-cat a:hover {
+  border-color: var(--verdict-ink);
+  background: var(--rl-bg);
+}
+.rl-cat img {
+  aspect-ratio: 16 / 9;
+  padding: 5%;
+  border-radius: calc(var(--verdict-r) * 0.6);
+}
+.rl-cat__name {
   font-size: var(--fs-xl);
+  font-weight: 820;
+  font-stretch: 80%;
+  line-height: 1.05;
 }
-.rl-rank__title {
-  font-size: clamp(calc(var(--rl-text-size) * 1.6), 3vw, calc(var(--rl-text-size) * 2.3));
+.rl-cat__count {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--rl-text-muted);
 }
-.rl-rank__verdict {
-  background: transparent;
-  border-block-start: 3px solid var(--rl-text);
-  border-radius: 0;
-  padding-inline: 0;
-}
-.rl-rank__verdict h4 {
-  font-family: var(--rl-font-heading);
-  font-stretch: 85%;
-  font-weight: 800;
+@media (max-width: 34rem) {
+  .rl-cats {
+    gap: var(--sp-2);
+  }
+  .rl-cat a {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--sp-3);
+    row-gap: 0;
+    padding: var(--sp-2);
+  }
+  .rl-cat img {
+    grid-row: 1 / span 2;
+    aspect-ratio: 1;
+  }
+  .rl-cat__name {
+    align-self: end;
+    font-size: var(--fs-lg);
+  }
+  .rl-cat__count {
+    align-self: start;
+  }
 }
 
-.rl-proscons__col {
-  background: transparent;
-  border-radius: 0;
-  padding-inline: 0;
-  border-block-start: 3px solid var(--rl-text);
+/* Articles */
+.rl-pagecard {
+  gap: var(--sp-2);
 }
-.rl-proscons__title {
-  font-family: var(--rl-font-heading);
-  font-stretch: 85%;
+.rl-pagecard__img {
+  aspect-ratio: 16 / 10;
+  padding: 6%;
+  margin: 0;
+  margin-block-end: var(--sp-1);
+  border-radius: var(--verdict-r);
+  border: 1px solid var(--verdict-line);
+}
+.rl-pagecard__type {
+  font-size: var(--fs-xs);
+  color: var(--rl-text);
+}
+.rl-pagecard__title {
+  font-size: var(--fs-lg);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-stretch: 82%;
+  line-height: 1.08;
+}
+.rl-pagecard__title a {
+  color: var(--rl-text);
+}
+.rl-pagecard__excerpt {
   font-size: var(--fs-sm);
+  color: var(--rl-text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.rl-pagecard__date {
+  font-size: calc(var(--fs-xs) * 0.95);
+}
+.rl-pages {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+@media (max-width: 34rem) {
+  .rl-pages {
+    gap: 0;
+  }
+  .rl-pagecard {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    row-gap: var(--sp-1);
+    align-content: start;
+    padding-block: var(--sp-3);
+  }
+  .rl-pagecard + .rl-pagecard {
+    border-block-start: 1px solid var(--verdict-line);
+  }
+  .rl-pagecard__img {
+    grid-row: 1 / span 4;
+    aspect-ratio: 1;
+    margin: 0;
+  }
+  .rl-pagecard__excerpt {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: var(--fs-xs);
+  }
+}
+
+/* ==========================================================================
+   9. Catégorie : filtres et tri
+   ========================================================================== */
+@media (min-width: 64rem) {
+  html.rl-js .rl-catalog {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+  .rl-filters {
+    position: sticky;
+    inset-block-start: calc(var(--rl-header-h) + var(--sp-4));
+  }
+}
+.rl-filters {
+  border: 0;
+  border-block-start: 3px solid var(--verdict-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.rl-filters > summary {
+  font-weight: 820;
+  font-stretch: 82%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rl-fieldset {
+  border-block-start: 1px solid var(--verdict-line);
+}
+.rl-fieldset legend {
+  font-size: var(--fs-xs);
+}
+.rl-select {
+  inline-size: 100%;
+  border-radius: var(--verdict-r);
+  border-width: 2px;
+  border-color: var(--rl-border);
+  font-weight: 600;
+}
+.rl-sortbar__sort .rl-select {
+  inline-size: auto;
+}
+.rl-sortbar {
+  padding-block: var(--sp-2);
+  border-block-end: 1px solid var(--verdict-line);
+}
+.rl-sortbar__count {
+  font-weight: 760;
+  font-stretch: 86%;
+}
+
+/* ==========================================================================
+   10. Encadrés : chacun son rôle, chacun sa forme
+   - En bref : le « verdict express », cadre d'encre, onglet, produits surlignés.
+   - Verdict final : couleur pleine, la conclusion qu'on ne peut pas manquer.
+   - Points forts : fond teinté, coches ; points faibles : cadre fin, tirets.
+   - Profils : cartes « pour qui », produits en pastilles.
+   ========================================================================== */
+.rl-summary {
+  position: relative;
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  margin-block-start: var(--sp-5);
+  background: var(--rl-bg);
+  border: 2px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+  border-start-start-radius: 0;
+}
+.rl-summary .rl-summary__label {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-start: -2px;
+  margin: 0;
+  padding: 0.5em 1.4em 0.45em 0.9em;
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  clip-path: var(--verdict-flag);
+  transform: translateY(-50%);
+}
+[dir='rtl'] .rl-summary .rl-summary__label {
+  padding: 0.5em 0.9em 0.45em 1.4em;
+  clip-path: var(--verdict-flag-rtl);
+}
+.rl-summary p {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  max-inline-size: 72ch;
+}
+.rl-summary strong {
+  font-weight: 800;
+  background: linear-gradient(transparent 58%, var(--rl-primary-tint) 58%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rl-verdict {
+  padding: var(--sp-6);
+  border-radius: var(--verdict-r);
+  background: var(--verdict-choice);
+  color: var(--verdict-on-choice);
+}
+.rl-verdict__title {
+  font-size: clamp(calc(var(--rl-text-size) * 2), 4vw, calc(var(--rl-text-size) * 3.2));
+  font-weight: 870;
+  font-stretch: 72%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.rl-verdict p {
+  font-size: var(--fs-lg);
+}
+.rl-verdict a:not(.rl-cta) {
+  color: inherit;
+}
+.rl-verdict__winner {
+  padding: var(--sp-3);
+  border: 0;
+  border-radius: var(--verdict-r);
+  background: var(--rl-bg);
+  color: var(--rl-text);
+}
+.rl-verdict__winner strong {
+  font-weight: 820;
+  font-stretch: 84%;
+  font-size: var(--fs-lg);
+}
+
+.rl-proscons {
+  gap: var(--sp-3);
+}
+.rl-proscons__col {
+  padding: var(--sp-4);
+  border-radius: var(--verdict-r);
+  background: none;
+  border: 1px solid var(--verdict-line);
+}
+.rl-proscons__col--pros {
+  background: var(--rl-primary-tint);
+  border-color: transparent;
+  border-block-start: 4px solid var(--rl-primary);
+}
+.rl-proscons__col--cons {
+  border-block-start: 4px solid var(--verdict-ink);
 }
 .rl-proscons__col--pros .rl-icon {
   color: var(--rl-primary);
 }
-
-.rl-verdict {
-  background: var(--rl-surface);
-  border-block-start: 6px solid var(--rl-primary);
-  border-radius: var(--rl-radius);
-}
-.rl-verdict__winner {
-  border-block-start-color: var(--rl-border-soft);
-}
-
-.rl-usecase {
-  padding: var(--sp-5);
-}
-.rl-usecase__products a {
-  border: 1px solid var(--rl-border-soft);
-  border-radius: var(--rl-radius-sm);
-  background: var(--rl-bg);
-}
-.rl-criterion h3::before {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 1.9rem;
-  block-size: 1.9rem;
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  border-radius: var(--rl-radius-sm);
-  font-weight: 800;
-}
-
-/* FAQ : questions en gras étroit, signe « + » dans un carré */
-.rl-faq {
-  border-block-start: 2px solid var(--rl-text);
-}
-.rl-faq summary h3 {
-  font-size: var(--fs-lg);
-}
-.rl-faq summary .rl-icon {
-  inline-size: 2rem;
-  block-size: 2rem;
-  padding: 0.35rem;
-  border: 2px solid var(--rl-text);
-  border-radius: var(--rl-radius-sm);
-  color: var(--rl-text);
-}
-.rl-faq__answer {
-  color: var(--rl-text);
-}
-
-/* Méthode de test : encadré à onglet, comme « En bref » */
-.rl-method {
-  border: 2px solid var(--rl-text);
-  border-radius: var(--rl-radius);
-}
-.rl-callout {
-  border-radius: var(--rl-radius);
-  background: var(--rl-surface);
-}
-.rl-callout--warning {
-  box-shadow: inset 0 0 0 2px var(--rl-accent);
-  background: var(--rl-bg);
-}
-
-/* ==========================================================================
-   13. Pages
-   ========================================================================== */
-/* Accueil */
-.rl-hero__title {
-  font-size: clamp(calc(var(--rl-text-size) * 2.4), 5.8vw, calc(var(--rl-text-size) * 4.6));
-}
-.rl-hero__title em {
-  font-style: normal;
-  box-shadow: inset 0 -0.18em 0 var(--rl-primary);
-}
-.rl-hero__img {
-  border-radius: var(--rl-radius);
-}
-.rl-cat a {
-  background: var(--rl-bg);
-  border: 1px solid var(--rl-border-soft);
-}
-.rl-cat a:hover {
-  background: var(--rl-bg);
-  border-color: var(--rl-text);
-}
-.rl-cat__name {
-  font-stretch: 88%;
-  font-weight: 800;
-}
-.rl-pagecard {
-  border-block-start: 3px solid var(--rl-text);
-  padding-block-start: var(--sp-3);
-}
-.rl-pagecard__type {
-  color: var(--rl-text);
-  font-stretch: 85%;
-  font-weight: 800;
-}
-.rl-pagecard__title {
-  font-size: var(--fs-xl);
-}
-
-/* Fiche produit */
-.rl-product__name {
-  font-size: var(--fs-2xl);
-}
-.rl-offer {
-  border-color: var(--rl-border-soft);
-}
-.rl-offers > .rl-offer:first-child {
-  border: 2px solid var(--rl-primary);
-}
-
-/* Comparatif */
-.rl-vs__mark {
-  border-radius: var(--rl-radius-sm);
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  font-stretch: 80%;
-  font-weight: 850;
-}
-.rl-winner {
-  background: var(--rl-bg);
-  border: 1px solid var(--rl-border-soft);
-}
-.rl-winner__usage {
-  font-stretch: 85%;
-  font-weight: 800;
+.rl-proscons__title {
+  font-weight: 820;
+  font-stretch: 82%;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: var(--fs-sm);
 }
 
-/* Budget */
+.rl-callout {
+  border-radius: var(--verdict-r);
+  background: var(--rl-surface);
+  border-inline-start: 4px solid var(--rl-primary);
+}
+.rl-callout--warning {
+  border-inline-start-color: var(--rl-accent);
+}
+
+/* ==========================================================================
+   11. Sélections : choix rapides, tableau, classement, profils, critères, FAQ
+   ========================================================================== */
+.rl-picks {
+  gap: var(--sp-4);
+}
+.rl-pick,
+.rl-alt,
+.rl-vs__col {
+  position: relative;
+  padding: var(--sp-4);
+  border: 1px solid var(--verdict-line);
+  border-radius: var(--verdict-r);
+  background: var(--rl-bg);
+  box-shadow: none;
+}
+.rl-pick:has(.rl-badge) {
+  border-color: var(--verdict-choice);
+  box-shadow: inset 0 0 0 1px var(--verdict-choice);
+}
+.rl-pick .rl-badge,
+.rl-alt .rl-badge {
+  margin-inline-start: calc(var(--sp-4) * -1);
+}
+.rl-pick__img,
+.rl-alt img {
+  border-radius: calc(var(--verdict-r) * 0.6);
+  border: 1px solid var(--verdict-line);
+  padding: 4%;
+}
+.rl-pick__name,
+.rl-alt__name,
+.rl-vs__name {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1.08;
+}
+.rl-pick__name a,
+.rl-alt__name a {
+  color: var(--rl-text);
+}
+.rl-pick__reason {
+  font-size: var(--fs-sm);
+}
+.rl-alts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sp-4);
+}
+
+/* Tableau comparatif : en-tête d'encre, lignes alternées, meilleure valeur en pastille + icône */
+.rl-ctable-wrap {
+  border: 2px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+  background: var(--rl-bg);
+  box-shadow: none;
+}
+.rl-ctable thead th {
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  font-size: 0.6875rem;
+  border-block-end: 0;
+  vertical-align: bottom;
+}
+.rl-ctable td,
+.rl-ctable th[scope='row'] {
+  border-block-end-color: var(--verdict-line);
+}
+.rl-ctable tbody tr:nth-child(even) > * {
+  background: var(--rl-surface);
+}
+.rl-ctable tbody tr:hover > * {
+  background: var(--rl-primary-tint);
+}
+.rl-ctable td:not(.rl-ctable__num) {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.rl-ctable td.rl-ctable__num {
+  font-weight: 760;
+  font-stretch: 88%;
+  white-space: nowrap;
+}
+.rl-ctable__product,
+.rl-ctable__product a {
+  font-weight: 800;
+  font-stretch: 84%;
+  line-height: 1.1;
+  color: var(--rl-text);
+}
+.rl-ctable__product img {
+  border-radius: 2px;
+  padding: 2px;
+  border: 1px solid var(--verdict-line);
+}
+.rl-best {
+  padding: 0.25em 0.55em;
+  border-radius: var(--verdict-r);
+  background: var(--rl-accent-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--rl-accent) 45%, var(--rl-bg));
+  font-weight: 800;
+}
+.rl-best .rl-icon,
+.rl-yes .rl-icon {
+  color: var(--rl-accent);
+}
+@media (min-width: 64rem) {
+  .rl-ctable th[scope='row'] {
+    min-inline-size: 10.5rem;
+  }
+}
+@media (max-width: 40rem) {
+  .rl-ctable td:not(.rl-ctable__num) {
+    min-inline-size: 12rem;
+  }
+}
+
+/* Classement détaillé : un chapitre par produit, numéro en fanion d'encre */
+.rl-ranked {
+  gap: var(--sp-6);
+}
+.rl-rank {
+  padding: var(--sp-5);
+  border: 1px solid var(--verdict-line);
+  border-block-start: 6px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  background: var(--rl-bg);
+  box-shadow: none;
+}
+.rl-rank:first-child {
+  border-block-start-color: var(--verdict-choice);
+}
+@media (max-width: 34rem) {
+  .rl-rank {
+    padding: var(--sp-4) var(--sp-3);
+  }
+  .rl-rank__img {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (min-width: 52rem) {
+  .rl-rank__aside {
+    position: sticky;
+    inset-block-start: calc(var(--rl-header-h) + var(--sp-4));
+    align-self: start;
+  }
+}
+.rl-rank__img {
+  border-radius: calc(var(--verdict-r) * 0.6);
+  border: 1px solid var(--verdict-line);
+  padding: 6%;
+  aspect-ratio: 4 / 3;
+}
+.rl-rank__head {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-3);
+}
+.rl-rank__head > :not(.rl-rank__no) {
+  grid-column: 1 / -1;
+}
+.rl-rank__head > .rl-badge {
+  grid-column: 2;
+  grid-row: 1;
+}
+.rl-rank__no {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0.12em 0.75em 0.08em 0.4em;
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  clip-path: var(--verdict-flag);
+  font-size: calc(var(--rl-text-size) * 2.4);
+  font-weight: 900;
+  font-stretch: 70%;
+  line-height: 1;
+}
+[dir='rtl'] .rl-rank__no {
+  padding: 0.12em 0.4em 0.08em 0.75em;
+  clip-path: var(--verdict-flag-rtl);
+}
+.rl-rank:first-child .rl-rank__no {
+  background: var(--verdict-choice);
+  color: var(--verdict-on-choice);
+}
+.rl-rank__title {
+  font-size: clamp(calc(var(--rl-text-size) * 1.7), 3vw, calc(var(--rl-text-size) * 2.4));
+  font-weight: 860;
+  font-stretch: 74%;
+}
+.rl-rank__who {
+  font-size: var(--fs-md);
+}
+.rl-rank__body {
+  max-inline-size: var(--rl-measure);
+}
+.rl-rank__body > h4 {
+  font-size: var(--fs-lg);
+}
+.rl-rank__verdict {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--rl-surface);
+  border-radius: 0;
+  border-inline-start: 4px solid var(--verdict-ink);
+}
+.rl-rank__verdict h4 {
+  font-size: var(--fs-xs);
+}
+.rl-rank__verdict p {
+  font-weight: 560;
+}
+.rl-rank__ctas .rl-cta {
+  inline-size: 100%;
+}
+
+/* Profils : « pour qui », produits en pastilles */
+.rl-usecases {
+  gap: var(--sp-4);
+}
+.rl-usecase {
+  padding: var(--sp-4);
+  background: var(--rl-surface);
+  border-radius: var(--verdict-r);
+  border-block-start: 4px solid var(--verdict-ink);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.rl-usecase__title {
+  font-size: var(--fs-lg);
+  font-weight: 820;
+  font-stretch: 82%;
+}
+.rl-usecase__products a {
+  border-radius: var(--verdict-r);
+  box-shadow: inset 0 0 0 1px var(--verdict-line);
+  font-weight: 700;
+}
+.rl-usecase__products a:hover {
+  box-shadow: inset 0 0 0 2px var(--verdict-ink);
+  color: var(--rl-text);
+}
+
+/* Critères : numéro dans un pavé d'encre */
+.rl-criteria {
+  gap: var(--sp-4) var(--sp-6);
+}
+.rl-criterion {
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--verdict-line);
+}
+.rl-criterion h3 {
+  align-items: center;
+}
+.rl-criterion h3::before {
+  content: counter(crit);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.7em;
+  block-size: 1.7em;
+  border-radius: var(--verdict-r);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  font-size: var(--fs-sm);
+  font-weight: 860;
+  font-stretch: 76%;
+}
+
+/* FAQ */
+.rl-faq {
+  border-block-start: 3px solid var(--verdict-ink);
+}
+.rl-faq details {
+  border-block-end-color: var(--verdict-line);
+}
+.rl-faq summary h3 {
+  font-size: var(--fs-lg);
+  font-weight: 760;
+  font-stretch: 90%;
+}
+.rl-faq summary .rl-icon {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  padding: 0.25rem;
+  border-radius: var(--verdict-r);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+}
+.rl-faq details[open] summary .rl-icon {
+  background: var(--verdict-choice);
+  color: var(--verdict-on-choice);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-faq summary .rl-icon {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   12. Fiche produit, comparatif, budget
+   ========================================================================== */
+.rl-product__img {
+  padding: 8%;
+  border-radius: var(--verdict-r);
+  border: 1px solid var(--verdict-line);
+}
+.rl-product__name {
+  font-size: clamp(calc(var(--rl-text-size) * 2), 4vw, calc(var(--rl-text-size) * 3.2));
+  font-weight: 860;
+  font-stretch: 74%;
+  line-height: 1;
+}
+.rl-product__brand {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rl-text-muted);
+}
+.rl-dl dt {
+  font-size: var(--fs-xs);
+  color: var(--rl-text-muted);
+  align-self: center;
+}
+.rl-dl dd {
+  font-weight: 600;
+}
+.rl-dl dt,
+.rl-dl dd {
+  border-block-end-color: var(--verdict-line);
+}
+@media (max-width: 34rem) {
+  .rl-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rl-dl dt {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+  .rl-dl dd {
+    padding-block-start: 0.15em;
+  }
+  .rl-product__img {
+    aspect-ratio: 16 / 10;
+    padding: 5%;
+  }
+}
+.rl-product__offers-title {
+  font-size: var(--fs-xs);
+}
+.rl-offer {
+  border: 2px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+}
+.rl-offer__merchant {
+  font-weight: 800;
+  font-stretch: 86%;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.rl-method {
+  border-radius: var(--verdict-r);
+  border: 1px dashed var(--rl-border);
+  background: none;
+}
+
+.rl-vs__img {
+  border-radius: calc(var(--verdict-r) * 0.6);
+  border: 1px solid var(--verdict-line);
+  padding: 5%;
+}
+.rl-vs__mark {
+  border-radius: var(--verdict-r);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  font-weight: 900;
+  font-stretch: 70%;
+  text-transform: uppercase;
+  box-shadow: 0 0 0 5px var(--rl-bg);
+}
+
+.rl-winners {
+  gap: var(--sp-2);
+}
+.rl-winner {
+  border-radius: var(--verdict-r);
+  background: var(--rl-surface);
+  border-inline-start: 4px solid var(--verdict-choice);
+}
+.rl-winner__usage {
+  font-size: var(--fs-xs);
+}
+.rl-winner__product {
+  font-weight: 820;
+  font-stretch: 84%;
+}
+
+/* Plafond de prix (budget) : texte d'encre sur un fond clair teinté, chiffre étroit */
 .rl-maxprice {
-  background: var(--rl-text);
-  color: var(--rl-bg);
-  border-radius: var(--rl-radius);
+  border-radius: var(--verdict-r);
+  background: var(--rl-primary-tint);
+  color: var(--rl-text);
+  border-inline-start: 6px solid var(--verdict-choice);
+}
+.rl-maxprice__label {
+  font-size: var(--fs-xs);
+  color: var(--rl-text);
 }
 .rl-maxprice__value {
-  font-stretch: 80%;
-  font-weight: 850;
+  color: var(--rl-text);
+  font-weight: 900;
+  font-stretch: 70%;
+  letter-spacing: -0.02em;
 }
 
-/* Catégorie */
-.rl-filters {
-  border-radius: var(--rl-radius);
+/* ==========================================================================
+   13. Lecture longue
+   ========================================================================== */
+.rl-toc {
+  border: 0;
+  border-block-start: 3px solid var(--verdict-ink);
+  border-radius: 0;
+  background: none;
 }
-.rl-check input {
-  accent-color: var(--rl-primary);
+.rl-toc > summary {
+  font-size: var(--fs-xs);
+}
+.rl-toc a::before {
+  content: counter(toc);
+  font-weight: 820;
+  font-stretch: 76%;
+  font-size: var(--fs-sm);
+  color: var(--rl-text);
+}
+.rl-toc a[aria-current='location'] {
+  border-inline-start-color: var(--verdict-choice);
+}
+.rl-prose h2 {
+  font-size: clamp(calc(var(--rl-text-size) * 1.6), 2.6vw, calc(var(--rl-text-size) * 2.2));
+}
+.rl-prose h3 {
+  font-size: var(--fs-lg);
+}
+.rl-prose blockquote {
+  font-weight: 760;
+  font-stretch: 86%;
+}
+.rl-prose blockquote::before {
+  inline-size: 4px;
+  border-radius: 0;
+  background: var(--verdict-choice);
+}
+.rl-table-wrap {
+  border: 2px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+}
+.rl-table thead th {
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink);
+  font-size: 0.6875rem;
+}
+.rl-table tbody tr:nth-child(even) > * {
+  background: var(--rl-surface);
+}
+.rl-table th,
+.rl-table td {
+  border-block-end-color: var(--verdict-line);
+}
+.rl-share a {
+  border-radius: var(--verdict-r);
+}
+.rl-authorbox {
+  border-radius: var(--verdict-r);
 }
 
-/* Page légale, 404 */
+/* ==========================================================================
+   14. Pied de page : encre, nom du site en capitales étroites
+   ========================================================================== */
+.rl-footer {
+  margin-block-start: var(--sp-8);
+  background: var(--verdict-ink);
+  color: var(--verdict-on-ink-muted);
+  border-block-start: 6px solid var(--verdict-choice);
+}
+.rl-footer .rl-logo {
+  color: var(--verdict-on-ink);
+  font-size: clamp(calc(var(--rl-text-size) * 1.7), 3vw, calc(var(--rl-text-size) * 2.4));
+  font-weight: 880;
+  font-stretch: 70%;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+.rl-footer .rl-logo__mark {
+  color: var(--verdict-on-ink);
+}
+.rl-footer__title {
+  color: var(--verdict-on-ink);
+  font-size: var(--fs-xs);
+}
+.rl-footer p,
+.rl-footer__disclosure {
+  color: var(--verdict-on-ink-muted);
+}
+.rl-footer a,
+.rl-footer li a {
+  color: var(--verdict-on-ink);
+}
+.rl-footer a:hover,
+.rl-footer li a:hover {
+  color: var(--verdict-on-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.rl-footer__bottom {
+  border-block-start-color: color-mix(in oklab, var(--verdict-on-ink) 22%, var(--verdict-ink));
+  color: var(--verdict-on-ink-muted);
+}
+.rl-footer :focus-visible {
+  outline-color: var(--verdict-on-ink);
+}
+.rl-header :focus-visible {
+  outline-color: var(--verdict-on-ink);
+}
+.rl-header .rl-pop__panel :focus-visible {
+  outline-color: var(--rl-focus);
+}
+@media (min-width: 64rem) {
+  .rl-footer__grid--3 {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   15. Pages simples, bandeau cookies
+   ========================================================================== */
+.rl-404__code {
+  font-weight: 900;
+  font-stretch: 66%;
+  color: var(--verdict-choice);
+}
 .rl-legal h2 {
   font-size: var(--fs-xl);
 }
-.rl-404__code {
-  font-stretch: 70%;
-  font-weight: 900;
-  color: var(--rl-text);
-}
-
-/* ==========================================================================
-   14. Pied de page : inversé, comme l'en-tête
-   ========================================================================== */
-.rl-footer {
-  background: var(--rl-text);
-  color: var(--rl-bg);
-}
-.rl-footer .rl-logo {
-  color: var(--rl-bg);
-  font-weight: 850;
-  font-stretch: 80%;
-}
-.rl-footer .rl-logo__mark {
-  color: var(--rl-bg);
-}
-.rl-footer li a {
-  color: var(--rl-bg);
-}
-.rl-footer li a:hover {
-  color: var(--rl-bg);
-}
-/* Texte du pied de page : couleur du fond de la palette, pleine (contraste garanti par la paire
-   texte / fond, quelles que soient les couleurs choisies). */
-.rl-footer__title,
-.rl-footer__disclosure,
-.rl-footer__bottom {
-  color: var(--rl-bg);
-}
-.rl-footer .rl-btn {
-  color: var(--rl-bg);
-  border-color: var(--rl-bg);
-}
-.rl-footer .rl-btn:hover {
-  background: color-mix(in oklab, var(--rl-bg) 14%, var(--rl-text));
-}
-.rl-footer__bottom {
-  border-block-start-color: color-mix(in oklab, var(--rl-bg) 25%, var(--rl-text));
-}
-.rl-footer :focus-visible {
-  outline-color: var(--rl-bg);
-}
-.rl-footer .rl-pop > summary {
-  background: transparent;
-  color: var(--rl-bg);
-  border-color: color-mix(in oklab, var(--rl-bg) 55%, var(--rl-text));
-}
-.rl-footer .rl-pop__panel,
-.rl-footer .rl-pop__panel a {
-  color: var(--rl-text);
-}
-.rl-footer .rl-pop__panel :focus-visible {
-  outline-color: var(--rl-focus);
-}
-
-/* ==========================================================================
-   15. Bandeau cookies
-   ========================================================================== */
 .rl-consent {
-  border: 2px solid var(--rl-text);
-  border-radius: var(--rl-radius);
-  box-shadow: 0 16px 40px -24px color-mix(in oklab, var(--rl-text) 60%, transparent);
+  border: 2px solid var(--verdict-ink);
+  border-radius: var(--verdict-r);
+  box-shadow: 8px 8px 0 color-mix(in oklab, var(--verdict-ink) 18%, transparent);
 }
 .rl-consent__title {
-  font-size: var(--fs-xl);
+  font-weight: 820;
+  font-stretch: 82%;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
-
-/* Les en-têtes du tableau passent à la ligne : tout le tableau tient sur ordinateur */
-.rl-ctable thead th {
-  white-space: normal;
-  vertical-align: bottom;
+.rl-btn--equal {
+  border-radius: var(--verdict-r);
 }
