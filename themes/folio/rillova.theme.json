@@ -109,6 +109,23 @@
         "--rl-cta-bg": "#6b3f1d",
         "--rl-cta-text": "#ffffff"
       }
+    },
+    {
+      "id": "rotative",
+      "label": {
+        "fr": "Rotative",
+        "en": "Press"
+      },
+      "tokens": {
+        "--rl-primary": "#a3221b",
+        "--rl-accent": "#1e4d8c",
+        "--rl-bg": "#f7f5f0",
+        "--rl-surface": "#ebe7de",
+        "--rl-text": "#141414",
+        "--rl-border": "#85817a",
+        "--rl-cta-bg": "#141414",
+        "--rl-cta-text": "#f7f5f0"
+      }
     }
   ],
   "settings": "./theme.settings.json",
