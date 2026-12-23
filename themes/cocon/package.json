@@ -1,6 +1,6 @@
 {
   "name": "@rillova/theme-cocon",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Thème officiel Rillova.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -25,7 +25,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
-    "@rillova/theme-core": "0.2.6"
+    "@rillova/theme-core": "0.2.7"
   },
   "peerDependencies": {
     "astro": "^7.4.13"
