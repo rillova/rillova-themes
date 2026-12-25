@@ -18,7 +18,16 @@ if (!dir) {
 }
 const report = await verifyTheme(resolve(dir), { build: !args.includes('--static') })
 if (args.includes('--json')) {
-  console.log(JSON.stringify(report, null, 2))
+  // Chaque problème porte la correction de sa règle (affichée telle quelle par Rillova).
+  const withFix = (issues: typeof report.errors) =>
+    issues.map((issue) => ({ ...issue, fix: rule(issue.rule).fix }))
+  console.log(
+    JSON.stringify(
+      { ...report, errors: withFix(report.errors), warnings: withFix(report.warnings) },
+      null,
+      2,
+    ),
+  )
 } else {
   const where = (file?: string, line?: number) =>
     file ? ` (${file}${line ? `:${line}` : ''})` : ''
