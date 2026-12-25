@@ -1,0 +1,45 @@
+/*
+ * Mon thème : point de départ d'un thème Rillova. Toute la structure des pages vient de
+ * @rillova/theme-core ; ce fichier n'en change que l'apparence, avec les jetons --rl-* (posés par
+ * les palettes et les réglages) et, si besoin, des jetons propres au thème (--mon-theme-*).
+ * Règles : GUIDE.md. Pour l'IA : AGENTS.md.
+ */
+
+:root {
+  /* Polices du système : rapides, sans téléchargement. Pour une police Fontsource :
+     @import '@fontsource-variable/inter'; puis --rl-font-body: 'Inter Variable', sans-serif; */
+  --rl-font-heading: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --rl-font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mon-theme-shadow: 0 1px 2px color-mix(in oklab, var(--rl-text) 8%, transparent);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Cartes : une ombre légère, l'arrondi réglable (--rl-radius). */
+.rl-pcard,
+.rl-pagecard,
+.rl-pick,
+.rl-rank {
+  box-shadow: var(--mon-theme-shadow);
+}
+
+/* Liens du contenu : soulignement discret, plus marqué au survol. */
+.rl-content a:not(.rl-cta) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.rl-content a:not(.rl-cta):hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Longs noms de produits : jamais de débordement sur mobile. */
+.rl-pcard__title,
+.rl-rank__title {
+  overflow-wrap: anywhere;
+}

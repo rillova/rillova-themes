@@ -37,6 +37,13 @@ function theme(edit?: (dir: string) => void, from = 'labo'): string {
 const ids = (report: ReturnType<typeof checkTheme>) => report.errors.map((issue) => issue.rule)
 
 describe('vérification d’un thème importé', () => {
+  it('accepte le squelette tel quel (starter/)', () => {
+    const report = checkTheme(new URL('../../../starter/', import.meta.url).pathname)
+    expect(report.errors).toEqual([])
+    expect(report.warnings).toEqual([])
+    expect(report.theme).toEqual({ id: 'mon-theme', name: 'Mon thème' })
+  })
+
   it('chaque règle a un identifiant unique, une explication et une correction', () => {
     expect(new Set(RULES.map((r) => r.id)).size).toBe(RULES.length)
     for (const r of RULES) expect(r.why.length > 10 && r.fix.length > 10).toBe(true)

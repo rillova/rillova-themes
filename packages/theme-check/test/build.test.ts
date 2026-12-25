@@ -39,6 +39,12 @@ describe.runIf(process.env.THEME_CHECK_BUILD === '1')(
       expect(report.pages).toBeGreaterThanOrEqual(5)
     })
 
+    it('construit et inspecte le squelette sans défaut', { timeout: 300_000 }, async () => {
+      const starter = new URL('../../../starter/', import.meta.url).pathname
+      const report = await verifyTheme(starter, { models: ['budget'] })
+      expect(report.errors).toEqual([])
+    })
+
     it('refuse un thème illisible ou qui déborde sur mobile', { timeout: 300_000 }, async () => {
       copy()
       appendFileSync(

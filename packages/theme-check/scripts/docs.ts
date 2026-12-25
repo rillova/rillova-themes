@@ -1,9 +1,10 @@
-/** Régénère docs/GUIDE.md et docs/AGENTS.md depuis le registre des règles (mis en forme par Prettier). */
+/** Régénère GUIDE.md et AGENTS.md depuis le registre des règles (mis en forme par Prettier). */
 import { writeFileSync } from 'node:fs'
 import { documents } from '../src/docs'
 
-const dir = new URL('../docs/', import.meta.url)
+// Dans la documentation du vérificateur et dans le squelette de thème (starter/).
+const dirs = [new URL('../docs/', import.meta.url), new URL('../../../starter/', import.meta.url)]
 for (const [name, content] of Object.entries(await documents())) {
-  writeFileSync(new URL(name, dir), content)
+  for (const dir of dirs) writeFileSync(new URL(name, dir), content)
 }
-console.log('docs/GUIDE.md et docs/AGENTS.md régénérés')
+console.log('GUIDE.md et AGENTS.md régénérés (docs/ et starter/)')

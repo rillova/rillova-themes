@@ -1,0 +1,45 @@
+{
+  "id": "mon-theme",
+  "name": "Mon thème",
+  "contractVersion": 1,
+  "layout": {
+    "header": "bar",
+    "card": "stacked"
+  },
+  "presets": [
+    {
+      "id": "encre",
+      "label": {
+        "fr": "Encre",
+        "en": "Ink"
+      },
+      "tokens": {
+        "--rl-primary": "#2148e0",
+        "--rl-accent": "#0b6e4a",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f4f6fa",
+        "--rl-text": "#0b1220",
+        "--rl-border": "#7d889b",
+        "--rl-cta-bg": "#2148e0",
+        "--rl-cta-text": "#ffffff"
+      }
+    },
+    {
+      "id": "sauge",
+      "label": {
+        "fr": "Sauge",
+        "en": "Sage"
+      },
+      "tokens": {
+        "--rl-primary": "#0d6b6b",
+        "--rl-accent": "#9a4a12",
+        "--rl-bg": "#ffffff",
+        "--rl-surface": "#f2f6f6",
+        "--rl-text": "#0a1515",
+        "--rl-border": "#778b8c",
+        "--rl-cta-bg": "#0d6b6b",
+        "--rl-cta-text": "#ffffff"
+      }
+    }
+  ]
+}
