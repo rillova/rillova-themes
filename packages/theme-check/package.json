@@ -15,7 +15,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "check": "tsx src/cli.ts",
-    "test:build": "THEME_CHECK_BUILD=1 vitest run test/build.test.ts"
+    "test:build": "THEME_CHECK_BUILD=1 vitest run test/build.test.ts",
+    "docs": "tsx scripts/docs.ts"
   },
   "dependencies": {
     "@rillova/theme-core": "0.2.7",
@@ -27,6 +28,7 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "prettier": "^3.10.1"
   }
 }

@@ -1,0 +1,227 @@
+import { format, resolveConfig } from 'prettier'
+import { RULES, type Rule } from './rules'
+
+/**
+ * Guide des bonnes pratiques (humain) et fichier pour l'IA (AGENTS.md), tirés du registre des règles :
+ * le vérificateur, le guide et l'IA disent toujours la même chose. Régénérés par `npm run docs` ; un
+ * test échoue s'ils ne sont plus à jour.
+ */
+
+const CATEGORIES: { title: string; matches: (id: string) => boolean }[] = [
+  { title: 'Structure du thème', matches: (id) => id.startsWith('structure-') },
+  { title: 'Manifeste', matches: (id) => id.startsWith('manifest-') },
+  {
+    title: 'Réglages et couleurs',
+    matches: (id) => ['settings-schema', 'tokens-namespace', 'contrast'].includes(id),
+  },
+  { title: 'Feuille de styles', matches: (id) => id.startsWith('css-') },
+  {
+    title: 'Rendu des pages (après construction)',
+    matches: (id) =>
+      ['build', 'pages-rendered', 'csp-violation', 'a11y-axe', 'mobile-overflow'].includes(id),
+  },
+]
+
+/** Jetons communs posés par les palettes et les réglages, lus par theme-core. */
+const TOKENS: [string, string][] = [
+  ['--rl-bg', 'fond des pages'],
+  ['--rl-surface', 'fond des cartes et encadrés'],
+  ['--rl-text', 'texte principal'],
+  ['--rl-text-muted', 'texte secondaire'],
+  ['--rl-primary', 'couleur principale (liens, accents)'],
+  ['--rl-accent', 'couleur d’accent (badges, repères)'],
+  ['--rl-border', 'bordures'],
+  ['--rl-cta-bg', 'fond des boutons d’achat'],
+  ['--rl-cta-text', 'texte des boutons d’achat'],
+  ['--rl-font-heading', 'police des titres'],
+  ['--rl-font-body', 'police du texte'],
+  ['--rl-radius', 'arrondi des cartes'],
+]
+
+function byCategory(): { title: string; rules: Rule[] }[] {
+  return CATEGORIES.map((category) => ({
+    title: category.title,
+    rules: RULES.filter((rule) => category.matches(rule.id)),
+  }))
+}
+
+export function guide(): string {
+  const lines: string[] = [
+    '<!-- Généré par `npm run docs` (packages/theme-check) depuis le registre des règles : ne pas modifier à la main. -->',
+    '',
+    '# Créer un thème Rillova',
+    '',
+    'Un thème Rillova change l’apparence de vos sites d’affiliation : couleurs, polices, formes, mise en',
+    'page des cartes et de l’en-tête. Il est **déclaratif** : un manifeste, des réglages, une feuille de',
+    'styles et, si besoin, des polices. Il ne contient **aucun code** : toute la structure des pages, le',
+    'référencement, l’accessibilité et les scripts viennent de `@rillova/theme-core`, le socle commun à',
+    'tous les thèmes.',
+    '',
+    'Rillova vérifie chaque thème avant de vous le proposer : il construit des sites de démonstration',
+    'avec votre thème et contrôle chaque page. Ce guide liste toutes les règles vérifiées.',
+    '',
+    '## Les fichiers',
+    '',
+    '```',
+    'mon-theme/',
+    '├─ rillova.theme.json     manifeste : identifiant, nom, palettes, mise en page',
+    '├─ theme.settings.json    réglages proposés dans Rillova (couleurs, arrondis…)',
+    '├─ theme.css              feuille de styles',
+    '└─ fonts/                 polices du thème (facultatif : .woff2, .woff)',
+    '```',
+    '',
+    'Seuls ces fichiers, des captures (`screenshots/*.png`, `.jpg`, `.webp`) et des textes (`.md`,',
+    '`.txt`, `LICENSE`) sont acceptés.',
+    '',
+    '## Le manifeste (`rillova.theme.json`)',
+    '',
+    '```json',
+    '{',
+    '  "id": "mon-theme",',
+    '  "name": "Mon thème",',
+    '  "contractVersion": 1,',
+    '  "layout": { "header": "bar", "card": "stacked" },',
+    '  "presets": [',
+    '    {',
+    '      "id": "classique",',
+    '      "label": { "fr": "Classique", "en": "Classic" },',
+    '      "tokens": { "--rl-primary": "#2148e0", "--rl-bg": "#ffffff", "--rl-text": "#0b1220" }',
+    '    }',
+    '  ]',
+    '}',
+    '```',
+    '',
+    '- `layout.header` : `masthead`, `bar` ou `classic` ; `layout.card` : `stacked`, `row` ou `compact`.',
+    '- Chaque palette (`presets`) fixe des jetons CSS ; la première est celle par défaut.',
+    '',
+    '## Les réglages (`theme.settings.json`)',
+    '',
+    'Chaque réglage pilote un jeton CSS et apparaît dans l’écran de personnalisation de Rillova :',
+    '',
+    '```json',
+    '{',
+    '  "groups": [',
+    '    {',
+    '      "id": "colors",',
+    '      "label": { "fr": "Couleurs", "en": "Colors" },',
+    '      "settings": [',
+    '        { "id": "primary", "type": "color", "token": "--rl-primary", "default": "#2148e0", "contrastWith": "--rl-bg", "minContrast": 4.5 },',
+    '        { "id": "radius", "type": "range", "token": "--rl-radius", "default": 12, "min": 0, "max": 24, "unit": "px" }',
+    '      ]',
+    '    }',
+    '  ]',
+    '}',
+    '```',
+    '',
+    'Types : `color` (couleur `#rrggbb`), `range` (nombre borné avec une unité), `select` (liste de',
+    'valeurs CSS).',
+    '',
+    '## Les jetons CSS',
+    '',
+    'Votre feuille de styles utilise les jetons communs `--rl-*`, posés par les palettes et les',
+    'réglages, et peut définir ses propres jetons `--<id du thème>-*`. Principaux jetons communs :',
+    '',
+    '| Jeton | Rôle |',
+    '|---|---|',
+    ...TOKENS.map(([token, role]) => `| \`${token}\` | ${role} |`),
+    '',
+    '## Les polices',
+    '',
+    "- Une police [Fontsource](https://fontsource.org) : `@import '@fontsource-variable/inter';` —",
+    '  Rillova l’installe avec le site, sans rien charger depuis un autre domaine.',
+    "- Ou vos fichiers dans `fonts/`, déclarés par `@font-face` avec `url('./fonts/ma-police.woff2')`.",
+    '',
+    '## Vérifier votre thème',
+    '',
+    'Importez votre thème dans Rillova (page « Thèmes ») : une archive ZIP ou l’adresse d’un dépôt',
+    'GitHub. Rillova vérifie toutes les règles et affiche le rapport (règle, fichier, ligne) ; corrigez',
+    'puis cliquez sur « Revérifier ».',
+    '',
+    'Pour vérifier avant l’import, depuis une copie du dépôt public',
+    '[rillova-themes](https://github.com/rillova/rillova-themes) (`npm ci`, Node 22 ou plus) :',
+    '',
+    '```sh',
+    'npx tsx packages/theme-check/src/cli.ts chemin/vers/mon-theme',
+    '```',
+    '',
+    'La commande signale chaque règle non respectée avec la correction à faire (`--static` : seulement',
+    'les contrôles sans construction, plus rapides).',
+    '',
+    '## Les règles',
+    '',
+    'Une règle **bloquante** empêche d’utiliser le thème tant qu’elle n’est pas corrigée ; un **conseil**',
+    'est signalé sans bloquer.',
+  ]
+  for (const category of byCategory()) {
+    lines.push('', `### ${category.title}`)
+    for (const rule of category.rules) {
+      lines.push(
+        '',
+        `#### ${rule.title} — \`${rule.id}\``,
+        '',
+        `${rule.severity === 'error' ? 'Bloquante' : 'Conseil'}. ${rule.why}`,
+        '',
+        `**Correction** : ${rule.fix}`,
+      )
+    }
+  }
+  lines.push('')
+  return lines.join('\n')
+}
+
+export function agents(): string {
+  const blocking = RULES.filter((rule) => rule.severity === 'error')
+  const advice = RULES.filter((rule) => rule.severity === 'warning')
+  return [
+    '<!-- Généré par `npm run docs` (packages/theme-check) depuis le registre des règles : ne pas modifier à la main. -->',
+    '',
+    '# Thème Rillova : consignes pour l’IA',
+    '',
+    'Tu modifies un thème Rillova : un manifeste (`rillova.theme.json`), des réglages',
+    '(`theme.settings.json`), une feuille de styles (`theme.css`) et des polices (`fonts/`). Le détail',
+    'du format est dans GUIDE.md.',
+    '',
+    '## Interdits',
+    '',
+    '- Aucun code : pas de JavaScript, TypeScript, composant Astro ou HTML. Seulement JSON, CSS et polices.',
+    '- Aucune ressource externe : pas d’`@import` ni d’`url()` vers un autre domaine (Google Fonts,',
+    '  CDN, images distantes). Polices : un paquet Fontsource (`@fontsource/…`) ou `./fonts/…`.',
+    '- Pas d’`expression()`, `behavior`, `-moz-binding` ni `javascript:`.',
+    '- N’utilise que les jetons `--rl-*` et ceux du thème (`--<id>-*`) ; ne modifie jamais theme-core.',
+    '- N’utilise pas les identifiants réservés : folio, labo, cocon, verdict, sceau, core, rillova.',
+    '',
+    '## À respecter',
+    '',
+    '- Contraste d’au moins 4,5:1 entre chaque texte et son fond, dans **chaque** palette.',
+    '- Aucune page plus large que l’écran à 390 px : largeurs fluides, `minmax(0, 1fr)`,',
+    '  `overflow-wrap: anywhere` pour les longs mots.',
+    '- Propriétés logiques (langues de droite à gauche) : `margin-inline-start`, `padding-inline-end`,',
+    '  `inset-inline-start`, `text-align: start`.',
+    '- Ne masque aucune section principale (`display: none` sur le contenu).',
+    '',
+    '## Méthode',
+    '',
+    'Après chaque modification, lance la vérification (depuis une copie du dépôt rillova-themes) et',
+    'corrige jusqu’à ce que tout passe ; sinon, l’utilisateur importe le thème dans Rillova, qui affiche',
+    'le même rapport :',
+    '',
+    '```sh',
+    'npx tsx packages/theme-check/src/cli.ts chemin/vers/le-theme',
+    '```',
+    '',
+    `Règles bloquantes : ${blocking.map((rule) => `\`${rule.id}\``).join(', ')}.`,
+    `Conseils : ${advice.map((rule) => `\`${rule.id}\``).join(', ')}.`,
+    'Chaque message d’échec cite l’identifiant de la règle ; sa correction est dans GUIDE.md.',
+    '',
+  ].join('\n')
+}
+
+/** Les deux documents, mis en forme comme le reste du dépôt (Prettier). */
+export async function documents(): Promise<Record<'GUIDE.md' | 'AGENTS.md', string>> {
+  const path = new URL('../docs/GUIDE.md', import.meta.url).pathname
+  const options = { ...(await resolveConfig(path)), parser: 'markdown' }
+  return {
+    'GUIDE.md': await format(guide(), options),
+    'AGENTS.md': await format(agents(), options),
+  }
+}
