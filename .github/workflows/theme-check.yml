@@ -1,0 +1,56 @@
+name: Vérification de thème
+
+# Vérification d'un thème importé par un utilisateur, lancée par Rillova (App GitHub des thèmes).
+# Le thème est déclaratif (JSON, CSS, polices) : aucun code de l'utilisateur ne s'exécute. Le
+# workflow ne reçoit aucun secret : seulement un lien de téléchargement temporaire de l'archive du
+# thème (fourni par GitHub, limité à un commit, valable quelques minutes), masqué dans les journaux.
+# Le rapport est joint au run (fichier report.json), lu par Rillova ; rien n'est conservé ici.
+run-name: Thème ${{ inputs.request }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: 'Lien temporaire de l’archive du thème (rempli par Rillova)'
+        required: true
+      request:
+        description: 'Identifiant de la demande (rempli par Rillova)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Vérification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Lien masqué
+        run: echo "::add-mask::$ARCHIVE"
+        env:
+          ARCHIVE: ${{ inputs.archive }}
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      # Outils de Rillova seulement (paquets publics figés par le lockfile, scripts désactivés).
+      - run: npm ci --ignore-scripts
+      - run: npm run build -w @rillova/theme-core
+      - run: npx playwright install --with-deps chromium
+      - name: Thème
+        run: |
+          mkdir -p "$RUNNER_TEMP/theme"
+          # Archive plafonnée à 8 Mo ; seuls les fichiers ordinaires sont extraits (liens refusés).
+          curl --fail --silent --show-error --location --max-filesize 8388608 -o "$RUNNER_TEMP/theme.tgz" "$ARCHIVE"
+          tar -xzf "$RUNNER_TEMP/theme.tgz" -C "$RUNNER_TEMP/theme" --strip-components=1 --no-same-owner --no-same-permissions
+        env:
+          ARCHIVE: ${{ inputs.archive }}
+      - name: Vérification
+        run: npx tsx packages/theme-check/src/cli.ts "$RUNNER_TEMP/theme" --json > "$RUNNER_TEMP/report.json" || true
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: report
+          path: ${{ runner.temp }}/report.json
+          retention-days: 1
+          if-no-files-found: error

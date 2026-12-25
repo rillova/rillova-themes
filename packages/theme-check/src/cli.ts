@@ -29,7 +29,7 @@ if (args.includes('--json')) {
   }
   console.log(
     report.ok
-      ? `✓ Thème ${report.theme?.name ?? ''} conforme : ${report.pages} page(s) construites et inspectées, ${report.warnings.length} avertissement(s).`
+      ? `✓ Thème ${report.theme?.name ?? ''} conforme (${report.pages > 0 ? `${report.pages} page(s) construites et inspectées` : 'contrôles sans construction'}), ${report.warnings.length} avertissement(s).`
       : `✗ ${report.errors.length} erreur(s) bloquante(s), ${report.warnings.length} avertissement(s).`,
   )
 }
