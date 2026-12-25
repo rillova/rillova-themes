@@ -124,6 +124,41 @@ export const RULES = [
     why: 'Les sites existent en arabe ou en hébreu : left/right ne s’inversent pas, inline-start/end si.',
     fix: 'Préférez margin-inline-start, padding-inline-end, inset-inline-start, text-align: start…',
   },
+  {
+    id: 'build',
+    severity: 'error',
+    title: 'Le site se construit',
+    why: 'Rillova construit chaque site avec le thème : une erreur bloque la mise en ligne.',
+    fix: 'Corrigez l’erreur de construction indiquée (souvent une police Fontsource introuvable ou un fichier de police absent).',
+  },
+  {
+    id: 'pages-rendered',
+    severity: 'error',
+    title: 'Toutes les pages sont rendues',
+    why: 'Chaque modèle de site doit produire ses pages (accueil, catégories, fiches, comparatifs, guides, pages légales).',
+    fix: 'Le thème ne doit masquer aucun contenu : vérifiez qu’aucune règle CSS ne cache les sections principales (display: none).',
+  },
+  {
+    id: 'csp-violation',
+    severity: 'error',
+    title: 'Aucune ressource bloquée par la CSP',
+    why: 'Le site applique une politique de sécurité stricte : ce qu’elle bloque ne s’affiche pas chez les visiteurs.',
+    fix: 'Retirez la ressource signalée ou servez-la depuis le thème (polices dans fonts/).',
+  },
+  {
+    id: 'a11y-axe',
+    severity: 'error',
+    title: 'Accessibilité (WCAG A et AA)',
+    why: 'Chaque visiteur, y compris avec un lecteur d’écran ou une vue réduite, doit pouvoir lire et utiliser le site.',
+    fix: 'Corrigez le défaut signalé (contraste, élément masqué, focus invisible…) dans theme.css ou les couleurs de la palette.',
+  },
+  {
+    id: 'mobile-overflow',
+    severity: 'error',
+    title: 'Aucun débordement sur mobile',
+    why: 'Une page plus large que l’écran oblige à faire défiler de côté : le contenu devient difficile à lire.',
+    fix: 'Utilisez des largeurs fluides (max-inline-size: 100 %, minmax(0, 1fr)) et laissez les longs mots se couper (overflow-wrap: anywhere).',
+  },
 ] as const satisfies readonly Rule[]
 
 export type RuleId = (typeof RULES)[number]['id']

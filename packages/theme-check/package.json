@@ -2,7 +2,7 @@
   "name": "@rillova/theme-check",
   "version": "0.1.0",
   "private": true,
-  "description": "Vérification d'un thème Rillova importé : structure, manifeste, réglages, contrastes et CSS.",
+  "description": "Vérification d'un thème Rillova importé : structure, manifeste, réglages, contrastes, CSS, construction et rendu.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "exports": {
@@ -14,13 +14,17 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "check": "tsx src/cli.ts"
+    "check": "tsx src/cli.ts",
+    "test:build": "THEME_CHECK_BUILD=1 vitest run test/build.test.ts"
   },
   "dependencies": {
     "@rillova/theme-core": "0.2.7",
     "postcss": "^8.5.6",
     "zod": "^4.6.7",
-    "tsx": "^4.23.0"
+    "tsx": "^4.23.0",
+    "@axe-core/playwright": "4.11.0",
+    "playwright": "1.58.2",
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "vitest": "^5.1.1"

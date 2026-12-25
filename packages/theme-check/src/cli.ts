@@ -1,20 +1,22 @@
 #!/usr/bin/env -S npx tsx
 /**
  * Vérification d'un thème importé, en local ou par le vérificateur de Rillova :
- *   rillova-theme-check <dossier du thème> [--json]
- * Code de sortie 0 si le thème passe toutes les règles bloquantes, 1 sinon.
+ *   rillova-theme-check <dossier du thème> [--static] [--json]
+ * Par défaut : contrôles sans exécution, puis construction de chaque modèle de site et inspection des
+ * pages (--static : seulement les premiers). Code de sortie 0 si le thème passe toutes les règles
+ * bloquantes, 1 sinon.
  */
 import { resolve } from 'node:path'
-import { checkTheme } from './check'
 import { rule } from './rules'
+import { verifyTheme } from './verify'
 
 const args = process.argv.slice(2)
 const dir = args.find((arg) => !arg.startsWith('--'))
 if (!dir) {
-  console.error('Usage : rillova-theme-check <dossier du thème> [--json]')
+  console.error('Usage : rillova-theme-check <dossier du thème> [--static] [--json]')
   process.exit(2)
 }
-const report = checkTheme(resolve(dir))
+const report = await verifyTheme(resolve(dir), { build: !args.includes('--static') })
 if (args.includes('--json')) {
   console.log(JSON.stringify(report, null, 2))
 } else {
@@ -27,7 +29,7 @@ if (args.includes('--json')) {
   }
   console.log(
     report.ok
-      ? `✓ Thème ${report.theme?.name ?? ''} conforme (${report.warnings.length} avertissement(s)).`
+      ? `✓ Thème ${report.theme?.name ?? ''} conforme : ${report.pages} page(s) construites et inspectées, ${report.warnings.length} avertissement(s).`
       : `✗ ${report.errors.length} erreur(s) bloquante(s), ${report.warnings.length} avertissement(s).`,
   )
 }
