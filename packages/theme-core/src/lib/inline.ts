@@ -14,10 +14,23 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char)
 }
 
+function unescapeHtml(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+}
+
 /** Cibles autorisées : https:// ou chemin interne (jamais javascript:, data:, //…). */
 const SAFE_LINK = /^(https:\/\/\S+|\/(?![\/\\])[^\s\\]*)$/
 
-export function renderInline(text: string): string {
+/**
+ * {@code anchors} : nom de produit (en minuscules) → ancre de sa fiche sur la page. Un nom en gras qui
+ * y figure devient un lien vers la fiche (sinon, un gras qui ressemble à un lien sans en être un).
+ */
+export function renderInline(text: string, anchors?: ReadonlyMap<string, string>): string {
   const escaped = escapeHtml(text)
   return escaped
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, label: string, target: string) => {
@@ -27,7 +40,15 @@ export function renderInline(text: string): string {
       const external = raw.startsWith('https://')
       return `<a href="${target}"${external ? ' rel="noopener"' : ''}>${label}</a>`
     })
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*\*([^*]+)\*\*/g, (_match, label: string, offset: number, whole: string) => {
+      // Déjà dans un lien ([**nom**](cible)) : jamais de lien dans un lien.
+      const before = whole.slice(0, offset)
+      const inLink = before.lastIndexOf('<a ') > before.lastIndexOf('</a>')
+      const target = inLink ? undefined : anchors?.get(unescapeHtml(label).trim().toLowerCase())
+      return target
+        ? `<a href="#${escapeHtml(target)}"><strong>${label}</strong></a>`
+        : `<strong>${label}</strong>`
+    })
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
 }
 

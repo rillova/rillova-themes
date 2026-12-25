@@ -43,6 +43,23 @@ describe('rendu du texte en ligne', () => {
     expect(renderInline('[e](/\\evil.example)')).not.toContain('href')
     expect(renderInline('[f](/a\\b)')).not.toContain('href')
   })
+  it('lie un nom de produit en gras à sa fiche sur la page, et lui seul', () => {
+    const anchors = new Map([
+      ['mucar 632', 'mucar-632'],
+      ['topdon one 10,1"', 'topdon-one-10-1'],
+    ])
+    expect(renderInline('la **Mucar 632** et **rien**', anchors)).toBe(
+      'la <a href="#mucar-632"><strong>Mucar 632</strong></a> et <strong>rien</strong>',
+    )
+    expect(renderInline('la **Topdon One 10,1"**', anchors)).toBe(
+      'la <a href="#topdon-one-10-1"><strong>Topdon One 10,1&quot;</strong></a>',
+    )
+    // Déjà dans un lien : pas de lien imbriqué.
+    expect(renderInline('[**Mucar 632**](/guides/mucar)', anchors)).toBe(
+      '<a href="/guides/mucar"><strong>Mucar 632</strong></a>',
+    )
+    expect(renderInline('**Mucar 632**')).toBe('<strong>Mucar 632</strong>')
+  })
 })
 
 describe('chargement du site', () => {

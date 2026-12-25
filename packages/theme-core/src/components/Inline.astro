@@ -2,8 +2,9 @@
 import { renderInline } from '../lib/inline'
 
 /** Texte en ligne sûr : tout est échappé, seules les marques du contrat deviennent du HTML. */
-type Props = { text: string }
-const { text } = Astro.props
+/** {@code anchors} : noms de produits de la page → ancre de leur fiche (noms en gras liés). */
+type Props = { text: string; anchors?: ReadonlyMap<string, string> }
+const { text, anchors } = Astro.props
 ---
 
-<Fragment set:html={renderInline(text)} />
+<Fragment set:html={renderInline(text, anchors)} />

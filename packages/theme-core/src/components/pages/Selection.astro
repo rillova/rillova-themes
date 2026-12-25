@@ -58,6 +58,10 @@ const winners =
     : []
 const versus = page.type === 'comparison' ? items : []
 const winner = items[0]
+// Noms de produits cités en gras dans « En bref » et le verdict : liens vers leur fiche détaillée.
+const anchors = new Map(
+  items.map((item) => [nameOf(item.data).trim().toLowerCase(), idOf(item.data)]),
+)
 const currency = winner ? (bestOffer(winner.data)?.currency ?? 'EUR') : 'EUR'
 const sections = [
   { id: 'en-bref', label: t.summary, show: true },
@@ -92,7 +96,7 @@ const sections = [
         {t.summary}
       </h2>
       <p>
-        <Inline text={page.summary} />
+        <Inline text={page.summary} anchors={anchors} />
       </p>
     </section>
 
@@ -349,7 +353,7 @@ const sections = [
         {t.ourVerdict}
       </h2>
       <p>
-        <Inline text={page.verdict} />
+        <Inline text={page.verdict} anchors={anchors} />
       </p>
       {winner && (
         <div class="rl-verdict__winner">
