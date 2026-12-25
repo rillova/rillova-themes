@@ -37,7 +37,16 @@ jobs:
       # Outils de Rillova seulement (paquets publics figés par le lockfile, scripts désactivés).
       - run: npm ci --ignore-scripts
       - run: npm run build -w @rillova/theme-core
-      - run: npx playwright install --with-deps chromium
+      # Navigateur : le Google Chrome déjà présent sur les machines de GitHub ; sinon Chromium de
+      # Playwright (sans paquets système).
+      - name: Navigateur
+        run: |
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || true)
+          if [ -n "$CHROME" ]; then
+            echo "PLAYWRIGHT_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
       - name: Thème
         run: |
           mkdir -p "$RUNNER_TEMP/theme"
