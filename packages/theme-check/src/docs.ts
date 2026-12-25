@@ -219,12 +219,54 @@ export function agents(): string {
   ].join('\n')
 }
 
-/** Les deux documents, mis en forme comme le reste du dépôt (Prettier). */
-export async function documents(): Promise<Record<'GUIDE.md' | 'AGENTS.md', string>> {
+/** Fichiers publics du squelette (dépôt public des thèmes, branche principale). */
+const STARTER_RAW = 'https://raw.githubusercontent.com/rillova/rillova-themes/main/starter/'
+const STARTER_FILES = ['rillova.theme.json', 'theme.settings.json', 'theme.css']
+
+/**
+ * Page unique à donner à n'importe quelle IA (solution retenue plutôt qu'un serveur MCP) : les
+ * consignes, les fichiers du squelette (adresses directes) et le guide complet, en un seul document.
+ */
+export function ai(): string {
+  const body = (text: string) => text.split('\n').slice(2).join('\n').trim()
+  return [
+    '<!-- Généré par `npm run docs` (packages/theme-check) depuis le registre des règles : ne pas modifier à la main. -->',
+    '',
+    '# Créer un thème Rillova : page à donner à votre IA',
+    '',
+    'Donnez l’adresse de cette page à votre IA (Claude, ChatGPT, Cursor, Copilot…) avec votre demande,',
+    'par exemple : « Crée-moi un thème Rillova élégant pour un site de montres, en suivant cette page. »',
+    'Elle contient les consignes, le point de départ et toutes les règles vérifiées par Rillova.',
+    '',
+    '## Point de départ',
+    '',
+    'Pars de ces fichiers du squelette, puis **change l’identifiant (`mon-theme`), le nom et',
+    'l’apparence** : le squelette tel quel est refusé à l’import.',
+    '',
+    ...STARTER_FILES.map((file) => `- [${file}](${STARTER_RAW}${file})`),
+    '',
+    'Livre le thème en archive ZIP (ou dans un dépôt GitHub), à importer dans Rillova, page « Thèmes ».',
+    '',
+    body(agents())
+      .replace(/^## /gm, '### ')
+      .replace(/^# .*\n/, '## Consignes\n')
+      .replaceAll('GUIDE.md', 'le guide complet ci-dessous'),
+    '',
+    // Titres du guide abaissés d'un niveau sous « Guide complet ».
+    body(guide())
+      .replace(/^(#{1,5}) /gm, '#$1 ')
+      .replace(/^## .*\n/, '## Guide complet\n'),
+    '',
+  ].join('\n')
+}
+
+/** Les documents, mis en forme comme le reste du dépôt (Prettier). */
+export async function documents(): Promise<Record<'GUIDE.md' | 'AGENTS.md' | 'IA.md', string>> {
   const path = new URL('../docs/GUIDE.md', import.meta.url).pathname
   const options = { ...(await resolveConfig(path)), parser: 'markdown' }
   return {
     'GUIDE.md': await format(guide(), options),
     'AGENTS.md': await format(agents(), options),
+    'IA.md': await format(ai(), options),
   }
 }
