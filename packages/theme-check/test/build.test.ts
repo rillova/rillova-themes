@@ -1,4 +1,4 @@
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,9 +13,9 @@ const dir = mkdtempSync(join(tmpdir(), 'rl-theme-build-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
 function copy() {
-  const rename = (text: string) => text.replaceAll('--labo-', '--mon-theme-')
+  const rename = (text: string) => text.replaceAll('--labo-', '--essai-')
   const manifest = JSON.parse(rename(readFileSync(join(OFFICIAL, 'rillova.theme.json'), 'utf8')))
-  manifest.id = 'mon-theme'
+  manifest.id = 'essai'
   manifest.name = 'Mon thème'
   manifest.layout = { header: 'bar' }
   writeFileSync(join(dir, 'rillova.theme.json'), JSON.stringify(manifest))
@@ -39,11 +39,21 @@ describe.runIf(process.env.THEME_CHECK_BUILD === '1')(
       expect(report.pages).toBeGreaterThanOrEqual(5)
     })
 
-    it('construit et inspecte le squelette sans défaut', { timeout: 300_000 }, async () => {
-      const starter = new URL('../../../starter/', import.meta.url).pathname
-      const report = await verifyTheme(starter, { models: ['budget'] })
-      expect(report.errors).toEqual([])
-    })
+    it(
+      'construit et inspecte le squelette transformé sans défaut',
+      { timeout: 300_000 },
+      async () => {
+        const starter = new URL('../../../starter/', import.meta.url).pathname
+        const work = mkdtempSync(join(tmpdir(), 'rl-starter-build-'))
+        cpSync(starter, work, { recursive: true })
+        const manifest = join(work, 'rillova.theme.json')
+        writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('"mon-theme"', '"atelier"'))
+        appendFileSync(join(work, 'theme.css'), '\nh1 { font-weight: 800; }\n')
+        const report = await verifyTheme(work, { models: ['budget'] })
+        rmSync(work, { recursive: true, force: true })
+        expect(report.errors).toEqual([])
+      },
+    )
 
     it('refuse un thème illisible ou qui déborde sur mobile', { timeout: 300_000 }, async () => {
       copy()

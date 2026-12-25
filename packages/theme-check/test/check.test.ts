@@ -16,10 +16,10 @@ function theme(edit?: (dir: string) => void, from = 'labo'): string {
   const dir = mkdtempSync(join(tmpdir(), 'rl-theme-'))
   dirs.push(dir)
   const manifest = JSON.parse(readFileSync(join(OFFICIAL, from, 'rillova.theme.json'), 'utf8'))
-  manifest.id = 'mon-theme'
+  manifest.id = 'essai'
   manifest.name = 'Mon thème'
   // Jetons propres au thème officiel renommés vers l'espace du thème importé.
-  const rename = (text: string) => text.replaceAll(`--${from}-`, '--mon-theme-')
+  const rename = (text: string) => text.replaceAll(`--${from}-`, '--essai-')
   writeFileSync(join(dir, 'rillova.theme.json'), rename(JSON.stringify(manifest)))
   cpSync(join(OFFICIAL, from, 'theme.settings.json'), join(dir, 'theme.settings.json'))
   writeFileSync(
@@ -37,11 +37,28 @@ function theme(edit?: (dir: string) => void, from = 'labo'): string {
 const ids = (report: ReturnType<typeof checkTheme>) => report.errors.map((issue) => issue.rule)
 
 describe('vérification d’un thème importé', () => {
-  it('accepte le squelette tel quel (starter/)', () => {
-    const report = checkTheme(new URL('../../../starter/', import.meta.url).pathname)
-    expect(report.errors).toEqual([])
-    expect(report.warnings).toEqual([])
-    expect(report.theme).toEqual({ id: 'mon-theme', name: 'Mon thème' })
+  it('refuse le squelette tel quel, même renommé, et accepte un squelette transformé', () => {
+    const starter = new URL('../../../starter/', import.meta.url).pathname
+    const asIs = checkTheme(starter)
+    expect(asIs.errors.map((issue) => issue.rule)).toEqual(['starter-unchanged'])
+    expect(asIs.warnings).toEqual([])
+    const renamed = (css: string) => {
+      const dir = mkdtempSync(join(tmpdir(), 'rl-starter-'))
+      dirs.push(dir)
+      cpSync(starter, dir, { recursive: true })
+      const path = join(dir, 'rillova.theme.json')
+      writeFileSync(path, readFileSync(path, 'utf8').replace('"mon-theme"', '"atelier"'))
+      writeFileSync(join(dir, 'theme.css'), css)
+      return checkTheme(dir)
+    }
+    const original = readFileSync(join(starter, 'theme.css'), 'utf8')
+    expect(
+      renamed(original.replaceAll('--mon-theme-', '--atelier-')).errors.map((i) => i.rule),
+    ).toEqual(['starter-unchanged'])
+    expect(
+      renamed(`${original.replaceAll('--mon-theme-', '--atelier-')}\nh1 { font-weight: 800; }\n`)
+        .errors,
+    ).toEqual([])
   })
 
   it('chaque règle a un identifiant unique, une explication et une correction', () => {
@@ -55,7 +72,7 @@ describe('vérification d’un thème importé', () => {
       const report = checkTheme(theme(undefined, from))
       expect(report.errors).toEqual([])
       expect(report.ok).toBe(true)
-      expect(report.theme).toEqual({ id: 'mon-theme', name: 'Mon thème' })
+      expect(report.theme).toEqual({ id: 'essai', name: 'Mon thème' })
     },
   )
 

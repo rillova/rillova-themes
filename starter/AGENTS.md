@@ -34,6 +34,6 @@ le même rapport :
 npx tsx packages/theme-check/src/cli.ts chemin/vers/le-theme
 ```
 
-Règles bloquantes : `structure-required`, `structure-allowed-files`, `structure-size`, `manifest-schema`, `manifest-id`, `manifest-name`, `manifest-layout`, `settings-schema`, `tokens-namespace`, `contrast`, `css-syntax`, `css-import`, `css-url`, `css-dangerous`, `build`, `pages-rendered`, `csp-violation`, `a11y-axe`, `mobile-overflow`.
+Règles bloquantes : `structure-required`, `structure-allowed-files`, `structure-size`, `manifest-schema`, `manifest-id`, `starter-unchanged`, `manifest-name`, `manifest-layout`, `settings-schema`, `tokens-namespace`, `contrast`, `css-syntax`, `css-import`, `css-url`, `css-dangerous`, `build`, `pages-rendered`, `csp-violation`, `a11y-axe`, `mobile-overflow`.
 Conseils : `css-logical`.
 Chaque message d’échec cite l’identifiant de la règle ; sa correction est dans GUIDE.md.

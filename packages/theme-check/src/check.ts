@@ -102,6 +102,8 @@ export function checkTheme(dir: string): Report {
     checkContrast(manifest, settings, add)
   }
 
+  checkStarter(dir, files, manifest, add)
+
   const fonts = new Set<string>()
   for (const name of [...files.keys()].filter((f) => f.endsWith('.css'))) {
     const css = checkCss(readFileSync(join(dir, name), 'utf8'), name)
@@ -120,6 +122,45 @@ export function checkTheme(dir: string): Report {
 }
 
 type Add = (id: RuleId, message: string, file?: string, line?: number) => void
+
+/** Squelette de thème (dossier starter/ du dépôt) : point de départ, jamais importable tel quel. */
+const STARTER = new URL('../../../starter/', import.meta.url).pathname
+
+function checkStarter(
+  dir: string,
+  files: Map<string, number>,
+  manifest: ThemeManifest | null,
+  add: Add,
+) {
+  if (manifest?.id === 'mon-theme') {
+    add(
+      'starter-unchanged',
+      'Identifiant « mon-theme » du squelette : donnez au thème le sien.',
+      'rillova.theme.json',
+    )
+    return
+  }
+  if (!files.has('theme.css') || !manifest) return
+  try {
+    // Comparaison sans commentaires, espaces ni nom des jetons propres au thème (--<id>-…).
+    const normalize = (css: string, id: string) =>
+      css
+        .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+        .replaceAll(`--${id}-`, '--theme-')
+        .replaceAll(/\s+/g, '')
+    const css = normalize(readFileSync(join(dir, 'theme.css'), 'utf8'), manifest.id)
+    const starter = normalize(readFileSync(join(STARTER, 'theme.css'), 'utf8'), 'mon-theme')
+    if (css === starter) {
+      add(
+        'starter-unchanged',
+        'theme.css est celle du squelette : donnez au thème sa propre apparence.',
+        'theme.css',
+      )
+    }
+  } catch {
+    // Squelette absent (vérificateur hors du dépôt des thèmes) : seul l'identifiant est contrôlé.
+  }
+}
 
 /** Fichiers du thème (chemins relatifs, séparateur /) et leur taille ; liens symboliques refusés. */
 function listFiles(dir: string, add: Add): Map<string, number> {

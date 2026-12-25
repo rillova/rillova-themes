@@ -8,7 +8,10 @@ import { RULES, type Rule } from './rules'
  */
 
 const CATEGORIES: { title: string; matches: (id: string) => boolean }[] = [
-  { title: 'Structure du thème', matches: (id) => id.startsWith('structure-') },
+  {
+    title: 'Structure du thème',
+    matches: (id) => id.startsWith('structure-') || id === 'starter-unchanged',
+  },
   { title: 'Manifeste', matches: (id) => id.startsWith('manifest-') },
   {
     title: 'Réglages et couleurs',

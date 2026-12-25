@@ -149,6 +149,12 @@ Bloquante. Un thème léger se vérifie vite et garde des pages rapides.
 
 **Correction** : Au plus 200 fichiers et 5 Mo au total ; theme.css au plus 300 Ko ; chaque police au plus 500 Ko.
 
+#### Un vrai thème, pas le squelette — `starter-unchanged`
+
+Bloquante. Le squelette n’est qu’un point de départ pour votre IA ou vous : il ne devient pas un thème tel quel.
+
+**Correction** : Donnez au thème son propre identifiant (pas mon-theme) et sa propre apparence dans theme.css.
+
 ### Manifeste
 
 #### Manifeste valide — `manifest-schema`

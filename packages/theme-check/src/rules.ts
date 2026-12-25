@@ -55,6 +55,13 @@ export const RULES = [
     fix: '2 à 40 caractères : lettres minuscules, chiffres et tirets ; pas folio, labo, cocon, verdict, sceau ni core.',
   },
   {
+    id: 'starter-unchanged',
+    severity: 'error',
+    title: 'Un vrai thème, pas le squelette',
+    why: 'Le squelette n’est qu’un point de départ pour votre IA ou vous : il ne devient pas un thème tel quel.',
+    fix: 'Donnez au thème son propre identifiant (pas mon-theme) et sa propre apparence dans theme.css.',
+  },
+  {
     id: 'manifest-name',
     severity: 'error',
     title: 'Nom affichable',
