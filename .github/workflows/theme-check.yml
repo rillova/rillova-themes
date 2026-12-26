@@ -4,7 +4,9 @@ name: Vérification de thème
 # Le thème est déclaratif (JSON, CSS, polices) : aucun code de l'utilisateur ne s'exécute. Le
 # workflow ne reçoit aucun secret : seulement un lien de téléchargement temporaire de l'archive du
 # thème (fourni par GitHub, limité à un commit, valable quelques minutes), masqué dans les journaux.
-# Le rapport est joint au run (fichier report.json), lu par Rillova ; rien n'est conservé ici.
+# Dépôt public : les artefacts sont lisibles par tout compte GitHub. Le rapport n'est donc joint au
+# run que chiffré (report.sealed.json) pour la clé publique éphémère fournie par Rillova, seul à
+# détenir la clé privée ; le rapport en clair ne quitte jamais la machine, détruite ensuite.
 run-name: Thème ${{ inputs.request }}
 
 on:
@@ -15,6 +17,9 @@ on:
         required: true
       request:
         description: 'Identifiant de la demande (rempli par Rillova)'
+        required: true
+      key:
+        description: 'Clé publique pour chiffrer le rapport (remplie par Rillova)'
         required: true
 
 permissions:
@@ -50,16 +55,21 @@ jobs:
       - name: Thème
         run: |
           mkdir -p "$RUNNER_TEMP/theme"
-          # Archive plafonnée à 8 Mo ; seuls les fichiers ordinaires sont extraits (liens refusés).
+          # Archive plafonnée à 8 Mo. Les liens symboliques sont refusés par le vérificateur (jamais
+          # suivis) ; une archive de GitHub ne peut pas écrire à travers un lien (arbre git).
           curl --fail --silent --show-error --location --max-filesize 8388608 -o "$RUNNER_TEMP/theme.tgz" "$ARCHIVE"
           tar -xzf "$RUNNER_TEMP/theme.tgz" -C "$RUNNER_TEMP/theme" --strip-components=1 --no-same-owner --no-same-permissions
         env:
           ARCHIVE: ${{ inputs.archive }}
       - name: Vérification
         run: npx tsx packages/theme-check/src/cli.ts "$RUNNER_TEMP/theme" --json > "$RUNNER_TEMP/report.json" || true
+      - name: Rapport chiffré
+        run: npx tsx packages/theme-check/src/seal.ts "$RUNNER_TEMP/report.json" > "$RUNNER_TEMP/report.sealed.json"
+        env:
+          REPORT_KEY: ${{ inputs.key }}
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: report
-          path: ${{ runner.temp }}/report.json
+          path: ${{ runner.temp }}/report.sealed.json
           retention-days: 1
           if-no-files-found: error
