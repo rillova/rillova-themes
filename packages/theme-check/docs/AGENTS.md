@@ -26,13 +26,23 @@ du format est dans GUIDE.md.
 
 ## Méthode
 
-Après chaque modification, lance la vérification (depuis une copie du dépôt rillova-themes) et
-corrige jusqu’à ce que tout passe ; sinon, l’utilisateur importe le thème dans Rillova, qui affiche
-le même rapport :
+Depuis une copie du dépôt rillova-themes (`git clone https://github.com/rillova/rillova-themes.git`,
+puis `npm ci` une fois, Node 22 ou plus) :
 
-```sh
-npx tsx packages/theme-check/src/cli.ts chemin/vers/le-theme
-```
+1. Lance l’aperçu local et laisse-le tourner ; montre l’adresse à l’utilisateur
+   (<http://localhost:4321>) : chaque enregistrement met la page à jour.
+
+   ```sh
+   npm run theme:dev -- chemin/vers/le-theme
+   ```
+
+2. Après chaque modification, lance la vérification et corrige jusqu’à ce que tout passe ; sinon,
+   l’utilisateur importe le thème dans Rillova, qui affiche le même rapport (première fois :
+   `npx playwright install chromium`).
+
+   ```sh
+   npm run theme:check -- chemin/vers/le-theme
+   ```
 
 Règles bloquantes : `structure-required`, `structure-allowed-files`, `structure-size`, `manifest-schema`, `manifest-id`, `starter-unchanged`, `manifest-name`, `manifest-layout`, `settings-schema`, `tokens-namespace`, `contrast`, `css-syntax`, `css-import`, `css-url`, `css-dangerous`, `build`, `pages-rendered`, `csp-violation`, `a11y-axe`, `mobile-overflow`.
 Conseils : `css-logical`.

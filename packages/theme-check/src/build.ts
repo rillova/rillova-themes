@@ -43,42 +43,17 @@ export async function buildAndInspect(
   const add = (id: RuleId, message: string, file?: string) =>
     issues.push({ rule: id, severity: rule(id).severity, message, file })
 
-  const manifest = JSON.parse(readFileSync(join(themeDir, 'rillova.theme.json'), 'utf8')) as {
-    id: string
-    presets: { id: string }[]
-    layout?: { header?: string; card?: string }
-  }
   // Sous node_modules du dépôt : theme-core et Astro s'y résolvent, comme dans le dépôt d'un site.
   const work = resolve(
     options.workDir ?? join(ROOT, 'node_modules', '.cache', 'theme-check', String(process.pid)),
   )
-  rmSync(work, { recursive: true, force: true })
-  mkdirSync(join(work, 'theme'), { recursive: true })
-  cpSync(themeDir, join(work, 'theme'), { recursive: true })
-  writeFileSync(join(work, 'theme', 'index.mjs'), entry(manifest.layout))
-  writeFileSync(join(work, 'package.json'), '{ "private": true, "type": "module" }\n')
-  writeFileSync(
-    join(work, 'astro.config.mjs'),
-    [
-      "import theme from './theme/index.mjs'",
-      "import { defineConfig } from 'astro/config'",
-      '',
-      'export default defineConfig({ integrations: [theme({ dataDir: process.env.THEME_CHECK_DATA })] })',
-      '',
-    ].join('\n'),
-  )
-  installFonts(themeDir, work, add)
+  const manifest = prepareWorkspace(themeDir, work, add)
 
   let pages = 0
   const models = options.models ?? MODELS
   const sites: { model: string; dist: string }[] = []
   for (const model of models) {
-    const data = assembleFixtures(model, join(work, 'data', model))
-    const configFile = join(data, 'site.config.json')
-    const config = JSON.parse(readFileSync(configFile, 'utf8'))
-    const preset = manifest.presets[0]?.id
-    config.theme = { id: manifest.id, ...(preset ? { preset } : {}), settings: {} }
-    writeFileSync(configFile, JSON.stringify(config, null, 2))
+    const data = siteData(model, work, manifest)
     const run = spawnSync('npx', ['astro', 'build', '--root', work], {
       cwd: work,
       env: { ...process.env, THEME_CHECK_DATA: data, ASTRO_TELEMETRY_DISABLED: '1' },
@@ -107,8 +82,62 @@ export async function buildAndInspect(
   return { issues, pages }
 }
 
+export type Manifest = {
+  id: string
+  presets: { id: string }[]
+  layout?: { header?: string; card?: string }
+}
+
+/** Dépôt du site d'essai depuis la racine du dépôt des thèmes (vérification et aperçu local). */
+export const REPO_ROOT = ROOT
+
+/**
+ * Site d'essai dans {@code work} : fichiers du thème, point d'entrée écrit ici (le thème ne fournit
+ * aucun code), configuration Astro et polices Fontsource. Renvoie le manifeste du thème.
+ */
+export function prepareWorkspace(
+  themeDir: string,
+  work: string,
+  add: (id: RuleId, message: string) => void,
+): Manifest {
+  const manifest = JSON.parse(
+    readFileSync(join(themeDir, 'rillova.theme.json'), 'utf8'),
+  ) as Manifest
+  rmSync(work, { recursive: true, force: true })
+  mkdirSync(join(work, 'theme'), { recursive: true })
+  cpSync(themeDir, join(work, 'theme'), { recursive: true })
+  writeFileSync(join(work, 'theme', 'index.mjs'), entry(manifest.layout))
+  writeFileSync(join(work, 'package.json'), '{ "private": true, "type": "module" }\n')
+  writeFileSync(
+    join(work, 'astro.config.mjs'),
+    [
+      "import theme from './theme/index.mjs'",
+      "import { defineConfig } from 'astro/config'",
+      '',
+      'export default defineConfig({ integrations: [theme({ dataDir: process.env.THEME_CHECK_DATA })] })',
+      '',
+    ].join('\n'),
+  )
+  installFonts(themeDir, work, add)
+  return manifest
+}
+
+/**
+ * Données de démonstration d'un modèle de site (tous les types de pages, catalogue, deux langues),
+ * avec le thème et l'une de ses palettes (la première par défaut). Renvoie le dossier des données.
+ */
+export function siteData(model: string, work: string, manifest: Manifest, preset?: string): string {
+  const data = assembleFixtures(model, join(work, 'data', model))
+  const configFile = join(data, 'site.config.json')
+  const config = JSON.parse(readFileSync(configFile, 'utf8'))
+  const chosen = preset ?? manifest.presets[0]?.id
+  config.theme = { id: manifest.id, ...(chosen ? { preset: chosen } : {}), settings: {} }
+  writeFileSync(configFile, JSON.stringify(config, null, 2))
+  return data
+}
+
 /** Point d'entrée du thème, écrit par Rillova : le thème importé ne fournit aucun code. */
-function entry(layout: { header?: string; card?: string } | undefined): string {
+export function entry(layout: { header?: string; card?: string } | undefined): string {
   const variants: Record<string, string> = {}
   if (layout?.header) variants.header = layout.header
   if (layout?.card) variants.card = layout.card
@@ -132,7 +161,11 @@ function entry(layout: { header?: string; card?: string } | undefined): string {
 }
 
 /** Polices Fontsource absentes du dépôt : installées dans le dossier de travail, sans scripts. */
-function installFonts(themeDir: string, work: string, add: (id: RuleId, message: string) => void) {
+export function installFonts(
+  themeDir: string,
+  work: string,
+  add: (id: RuleId, message: string) => void,
+) {
   const css = readdirSync(themeDir)
     .filter((name) => name.endsWith('.css'))
     .map((name) => readFileSync(join(themeDir, name), 'utf8'))

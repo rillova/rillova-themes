@@ -10,3 +10,4 @@ dist/
 .demo-out
 dist-npm
 .release-check/
+.theme-dev/
