@@ -20,7 +20,8 @@ const PORT = 4611
 const QUALITY = 72
 
 const VIEWS = [
-  { name: 'accueil', page: 'home', viewport: { width: 1280, height: 800 }, scale: 1 },
+  // Accueil sur toute sa hauteur (vignette : le haut ; « Aperçu » : la page entière).
+  { name: 'accueil', page: 'home', viewport: { width: 1280, height: 800 }, scale: 1, full: true },
   { name: 'fiche', page: 'product', viewport: { width: 1280, height: 800 }, scale: 1 },
   { name: 'mobile', page: 'home', viewport: { width: 390, height: 844 }, scale: 2 },
 ]
@@ -104,6 +105,7 @@ try {
             path: join(out, `${preset}-${view.name}.jpg`),
             type: 'jpeg',
             quality: QUALITY,
+            fullPage: view.full === true,
           })
           await page.close()
         }

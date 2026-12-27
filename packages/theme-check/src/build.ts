@@ -88,7 +88,8 @@ export async function buildAndInspect(
 }
 
 /**
- * Capture de l'accueil d'un site construit (1280 × 800, JPEG), images des produits de démonstration
+ * Capture de l'accueil d'un site construit, sur toute sa hauteur (1280 px de large, JPEG dont la
+ * qualité baisse par paliers pour tenir dans la limite), images des produits de démonstration
  * comprises (copiées après l'inspection, qui reste inchangée) : Rillova l'affiche sur la carte du
  * thème. Absente si le navigateur échoue : la capture n'est jamais une condition de la vérification.
  */
@@ -103,8 +104,11 @@ async function capture(dist: string): Promise<string | undefined> {
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, {
       waitUntil: 'networkidle',
     })
-    const image = await page.screenshot({ type: 'jpeg', quality: 75 })
-    return image.length <= MAX_SCREENSHOT ? image.toString('base64') : undefined
+    for (const quality of [75, 60, 45, 30]) {
+      const image = await page.screenshot({ type: 'jpeg', quality, fullPage: true })
+      if (image.length <= MAX_SCREENSHOT) return image.toString('base64')
+    }
+    return undefined
   } catch {
     return undefined
   } finally {

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S npx tsx
 /**
- * Captures d'un thème importé : l'accueil du site de démonstration, dans chaque palette, en
- * 1280 × 800, enregistré dans le dossier du thème (`screenshots/<palette>-accueil.jpg`, comme les
+ * Captures d'un thème importé : l'accueil du site de démonstration, dans chaque palette, sur toute
+ * sa hauteur (1280 px de large), enregistré dans le dossier du thème (`screenshots/<palette>-accueil.jpg`, comme les
  * thèmes officiels). Rillova affiche celle de la première palette sur la carte du thème.
  *
  *   npm run theme:screenshots -- chemin/vers/mon-theme [--model budget]
@@ -60,7 +60,7 @@ try {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
       await page.goto(`http://127.0.0.1:${server.address.port}/`, { waitUntil: 'networkidle' })
       const file = join(themeDir, 'screenshots', `${preset}-accueil.jpg`)
-      await page.screenshot({ path: file, type: 'jpeg', quality: 80 })
+      await page.screenshot({ path: file, type: 'jpeg', quality: 70, fullPage: true })
       await page.close()
       console.log(`✓ ${join('screenshots', `${preset}-accueil.jpg`)}`)
     } finally {
