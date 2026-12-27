@@ -8,16 +8,16 @@ import { execSync } from 'node:child_process'
 const PAGES = {
   budget: [
     '/',
-    '/montres-running/',
-    '/montres-running/altura-run-55/',
-    '/meilleur/montres-running-moins-200-euros/',
-    '/comparatif/velox-pace-3-vs-nordik-ignite-2/',
-    '/guides/comment-choisir-sa-montre-de-running/',
+    '/categorie-exemple/',
+    '/categorie-exemple/produit-alpha/',
+    '/meilleur/selection-moins-200-euros/',
+    '/comparatif/produit-beta-vs-produit-gamma/',
+    '/guides/comment-bien-choisir/',
   ],
-  comparator: ['/', '/comparatif/velox-pace-3-vs-nordik-ignite-2/'],
-  roundups: ['/', '/meilleur/meilleures-montres-trail/'],
-  reviews: ['/', '/montres-running/velox-pace-3/'],
-  niche: ['/', '/montres-running/velox-pace-3/'],
+  comparator: ['/', '/comparatif/produit-beta-vs-produit-gamma/'],
+  roundups: ['/', '/meilleur/meilleurs-produits/'],
+  reviews: ['/', '/categorie-exemple/produit-beta/'],
+  niche: ['/', '/categorie-exemple/produit-beta/'],
 }
 
 const only = process.argv[2]

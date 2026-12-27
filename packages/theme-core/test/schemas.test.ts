@@ -34,7 +34,7 @@ describe('les données de démonstration respectent le contrat', () => {
 })
 
 describe('le contrat refuse ce qui est dangereux ou incohérent', () => {
-  const budget = () => read('pages/fr-FR/montres-moins-200.json')
+  const budget = () => read('pages/fr-FR/selection-moins-200.json')
 
   it('refuse le HTML dans un texte', () => {
     const page = budget()
@@ -60,7 +60,7 @@ describe('le contrat refuse ce qui est dangereux ou incohérent', () => {
   })
 
   it('refuse un chemin d’image qui sort du dossier', () => {
-    const watch = read('products/altura-run-55.json')
+    const watch = read('products/produit-alpha.json')
     watch.images[0].url = '/demo/../../secret.png'
     expect(product.safeParse(watch).success).toBe(false)
   })
@@ -78,13 +78,13 @@ describe('le contrat refuse ce qui est dangereux ou incohérent', () => {
   })
 
   it('refuse un lien qui n’est pas en https', () => {
-    const watch = read('products/altura-run-55.json')
+    const watch = read('products/produit-alpha.json')
     watch.offers.FR[0].url = 'javascript:alert(1)'
     expect(product.safeParse(watch).success).toBe(false)
   })
 
   it('refuse un prix à virgule', () => {
-    const watch = read('products/altura-run-55.json')
+    const watch = read('products/produit-alpha.json')
     watch.offers.FR[0].priceMinor = 149.9
     expect(product.safeParse(watch).success).toBe(false)
   })

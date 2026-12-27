@@ -1,0 +1,81 @@
+{
+  "reference": "produit-zeta",
+  "brand": "Exemple",
+  "model": "Zêta",
+  "category": "categorie-exemple",
+  "images": [
+    {
+      "url": "/demo/produit-zeta.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Produit Zêta, image d’illustration"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie",
+      "type": "number",
+      "value": 60,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie"
+      }
+    },
+    {
+      "key": "option-premium",
+      "type": "boolean",
+      "value": false,
+      "label": {
+        "fr": "Option premium"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 52,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Produit Zêta",
+      "slug": "produit-zeta",
+      "description": "Produit haut de gamme, données fictives.",
+      "highlights": ["Autonomie record"],
+      "pros": ["Autonomie record", "Robuste"],
+      "cons": ["Lourd", "Cher"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/produit-zeta",
+        "priceMinor": 27900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 9.0,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 10
+      }
+    ]
+  }
+}

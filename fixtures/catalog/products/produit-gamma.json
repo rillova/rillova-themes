@@ -1,0 +1,81 @@
+{
+  "reference": "produit-gamma",
+  "brand": "Exemple",
+  "model": "Gamma",
+  "category": "categorie-exemple",
+  "images": [
+    {
+      "url": "/demo/produit-gamma.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Produit Gamma, image d’illustration"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie",
+      "type": "number",
+      "value": 20,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie"
+      }
+    },
+    {
+      "key": "option-premium",
+      "type": "boolean",
+      "value": true,
+      "label": {
+        "fr": "Option premium"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 35,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Produit Gamma",
+      "slug": "produit-gamma",
+      "description": "Produit de démonstration, données fictives.",
+      "highlights": ["Très complet"],
+      "pros": ["Bonne autonomie", "Interface simple"],
+      "cons": ["Accessoires basiques"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/produit-gamma",
+        "priceMinor": 17900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 8.5,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 9
+      }
+    ]
+  }
+}

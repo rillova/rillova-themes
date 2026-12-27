@@ -1,42 +1,42 @@
 {
-  "reference": "pulse-air-2",
-  "brand": "Pulse",
-  "model": "Air 2",
-  "category": "montres-running",
+  "reference": "produit-delta",
+  "brand": "Exemple",
+  "model": "Delta",
+  "category": "categorie-exemple",
   "images": [
     {
-      "url": "/demo/pulse-air-2.svg",
+      "url": "/demo/produit-delta.svg",
       "mode": "copy",
       "width": 800,
       "height": 800,
       "alt": {
-        "fr": "Montre de running Pulse Air 2, vue de face"
+        "fr": "Produit Delta, image d’illustration"
       }
     }
   ],
   "attributes": [
     {
-      "key": "autonomie-gps",
+      "key": "autonomie",
       "type": "number",
-      "value": 18,
+      "value": 14,
       "unit": "h",
       "higherIsBetter": true,
       "label": {
-        "fr": "Autonomie GPS"
+        "fr": "Autonomie"
       }
     },
     {
-      "key": "ecran-amoled",
+      "key": "option-premium",
       "type": "boolean",
-      "value": true,
+      "value": false,
       "label": {
-        "fr": "Écran AMOLED"
+        "fr": "Option premium"
       }
     },
     {
       "key": "poids",
       "type": "number",
-      "value": 34,
+      "value": 32,
       "unit": "g",
       "higherIsBetter": false,
       "label": {
@@ -46,12 +46,12 @@
   ],
   "localizations": {
     "fr": {
-      "name": "Pulse Air 2",
-      "slug": "pulse-air-2",
-      "description": "Montre GPS polyvalente, données fictives.",
-      "highlights": ["Écran AMOLED à ce prix"],
-      "pros": ["Écran AMOLED à ce prix", "Confortable"],
-      "cons": ["Application perfectible"]
+      "name": "Produit Delta",
+      "slug": "produit-delta",
+      "description": "Produit d’entrée de gamme, données fictives.",
+      "highlights": ["Prix imbattable"],
+      "pros": ["Prix imbattable", "Très léger"],
+      "cons": ["Autonomie juste"]
     }
   },
   "offers": {
@@ -59,8 +59,8 @@
       {
         "merchant": "Boutique Démo",
         "program": "boutique-demo",
-        "url": "https://boutique.example.com/pulse-air-2",
-        "priceMinor": 12900,
+        "url": "https://boutique.example.com/produit-delta",
+        "priceMinor": 9900,
         "currency": "EUR",
         "availability": "IN_STOCK",
         "priceCheckedAt": "2026-11-29"
@@ -68,13 +68,13 @@
     ]
   },
   "rating": {
-    "overall": 8.0,
+    "overall": 7.5,
     "criteria": [
       {
         "name": {
           "fr": "Autonomie"
         },
-        "score": 4.5
+        "score": 3.5
       }
     ]
   }

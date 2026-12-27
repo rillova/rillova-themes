@@ -67,15 +67,15 @@ describe('chargement du site', () => {
     const site = loadSite(FIXTURES)
     expect(site.pages.map((p) => p.path).sort()).toEqual([
       '/',
-      '/comparatif/velox-pace-3-vs-nordik-ignite-2/',
-      '/guides/comment-choisir-sa-montre-de-running/',
-      '/meilleur/meilleures-montres-trail/',
-      '/meilleur/montres-running-moins-150-euros/',
-      '/meilleur/montres-running-moins-200-euros/',
+      '/categorie-exemple/',
+      '/categorie-exemple/produit-alpha/',
+      '/categorie-exemple/produit-beta/',
+      '/comparatif/produit-beta-vs-produit-gamma/',
+      '/guides/comment-bien-choisir/',
+      '/meilleur/meilleurs-produits/',
+      '/meilleur/selection-moins-150-euros/',
+      '/meilleur/selection-moins-200-euros/',
       '/mentions-legales/',
-      '/montres-running/',
-      '/montres-running/altura-run-55/',
-      '/montres-running/velox-pace-3/',
     ])
   })
   it.each([...MODELS])('le site de démo %s se charge sans erreur', (model) => {
@@ -83,12 +83,12 @@ describe('chargement du site', () => {
   })
   it('refuse un produit au-dessus du plafond d’une page budget', () => {
     const dir = copyFixtures()
-    editJson(join(dir, 'products/velox-pace-3.json'), (p) => (p.offers.FR[0].priceMinor = 24900))
+    editJson(join(dir, 'products/produit-beta.json'), (p) => (p.offers.FR[0].priceMinor = 24900))
     expect(() => loadSite(dir)).toThrow(/dépasse le plafond/)
   })
   it('refuse une référence vers un produit inconnu et liste tous les problèmes', () => {
     const dir = copyFixtures()
-    editJson(join(dir, 'pages/fr-FR/montres-moins-200.json'), (p) => {
+    editJson(join(dir, 'pages/fr-FR/selection-moins-200.json'), (p) => {
       p.items[0].product = 'inconnu'
       p.author = 'personne'
     })
@@ -130,7 +130,7 @@ describe('sécurité de la sortie', () => {
   })
   it('la CSP n’autorise que les origines utilisées', () => {
     const dir = copyFixtures()
-    editJson(join(dir, 'products/altura-run-55.json'), (p) => {
+    editJson(join(dir, 'products/produit-alpha.json'), (p) => {
       p.images[0] = { ...p.images[0], url: 'https://images.marchand.example/a.jpg', mode: 'remote' }
     })
     const site = loadSite(dir)
@@ -254,20 +254,20 @@ describe('typographie française', () => {
 describe('anciennes adresses', () => {
   it('redirige un ancien slug en 301 directement vers l’adresse actuelle', () => {
     const dir = copyFixtures()
-    editJson(join(dir, 'pages/fr-FR/meilleures-montres-trail.json'), (page) => {
-      page.previousSlugs = ['montres-trail', 'montres-running-moins-150-euros']
+    editJson(join(dir, 'pages/fr-FR/meilleurs-produits.json'), (page) => {
+      page.previousSlugs = ['montres-trail', 'selection-moins-150-euros']
     })
     const rules = redirectRules(loadSite(dir))
-    expect(rules).toContain('/meilleur/montres-trail/ /meilleur/meilleures-montres-trail/ 301')
+    expect(rules).toContain('/meilleur/montres-trail/ /meilleur/meilleurs-produits/ 301')
     // Ancienne adresse reprise par une autre page : jamais redirigée.
-    expect(rules.join('\n')).not.toContain('/meilleur/montres-running-moins-150-euros/ /')
+    expect(rules.join('\n')).not.toContain('/meilleur/selection-moins-150-euros/ /')
   })
 
   it('mène le dossier parent d’une fiche produit à la page de sa catégorie', () => {
     // Page catégorie publiée sous une autre adresse que le dossier de ses fiches (cas réel).
     const dir = copyFixtures()
-    editJson(join(dir, 'pages/fr-FR/montres-running.json'), (page) => {
-      page.slug = 'toutes-les-montres-running'
+    editJson(join(dir, 'pages/fr-FR/categorie-exemple.json'), (page) => {
+      page.slug = 'toutes-les-categorie-exemple'
     })
     const site = loadSite(dir)
     const rules = redirectRules(site)

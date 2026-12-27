@@ -1,0 +1,53 @@
+{
+  "id": "produit-beta",
+  "type": "product",
+  "locale": "fr-FR",
+  "translationKey": "produit-beta",
+  "slug": "produit-beta",
+  "title": "Avis sur le Produit Bêta : l'endurance à petit prix",
+  "metaTitle": "Produit Bêta : avis, caractéristiques et prix",
+  "metaDescription": "Notre avis complet sur le Produit Bêta : autonomie annoncée, confort, points forts et points faibles.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
+  "product": "produit-beta",
+  "intro": "38 heures d’autonomie pour moins de 200 € : le produit de l’usage prolongé.",
+  "review": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Prise en main"
+    },
+    {
+      "type": "paragraph",
+      "text": "Peu de réglages, des menus courts : il est prêt à servir en **moins de dix secondes**."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Au quotidien"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il fait ce qu'on attend de lui, sans surprise, avec une finition correcte pour son prix."
+    }
+  ],
+  "testMethod": "Avis rédigé à partir des caractéristiques annoncées et des retours publiés, comparés aux autres produits de la sélection.",
+  "alternatives": [
+    {
+      "product": "produit-zeta",
+      "reason": "Pour encore plus d'autonomie."
+    },
+    {
+      "product": "produit-alpha",
+      "reason": "Plus simple et moins cher."
+    }
+  ],
+  "verdict": "La meilleure autonomie sous 200 €.",
+  "faq": [
+    {
+      "question": "Est-il facile à entretenir ?",
+      "answer": "Oui, un simple chiffon suffit ; évitez seulement les produits abrasifs."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "reference": "produit-epsilon",
+  "brand": "Exemple",
+  "model": "Epsilon",
+  "category": "categorie-exemple",
+  "images": [
+    {
+      "url": "/demo/produit-epsilon.svg",
+      "mode": "copy",
+      "width": 800,
+      "height": 800,
+      "alt": {
+        "fr": "Produit Epsilon, image d’illustration"
+      }
+    }
+  ],
+  "attributes": [
+    {
+      "key": "autonomie",
+      "type": "number",
+      "value": 18,
+      "unit": "h",
+      "higherIsBetter": true,
+      "label": {
+        "fr": "Autonomie"
+      }
+    },
+    {
+      "key": "option-premium",
+      "type": "boolean",
+      "value": true,
+      "label": {
+        "fr": "Option premium"
+      }
+    },
+    {
+      "key": "poids",
+      "type": "number",
+      "value": 34,
+      "unit": "g",
+      "higherIsBetter": false,
+      "label": {
+        "fr": "Poids"
+      }
+    }
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Produit Epsilon",
+      "slug": "produit-epsilon",
+      "description": "Produit polyvalent, données fictives.",
+      "highlights": ["Option premium à ce prix"],
+      "pros": ["Option premium à ce prix", "Confortable"],
+      "cons": ["Application perfectible"]
+    }
+  },
+  "offers": {
+    "FR": [
+      {
+        "merchant": "Boutique Démo",
+        "program": "boutique-demo",
+        "url": "https://boutique.example.com/produit-epsilon",
+        "priceMinor": 12900,
+        "currency": "EUR",
+        "availability": "IN_STOCK",
+        "priceCheckedAt": "2026-11-29"
+      }
+    ]
+  },
+  "rating": {
+    "overall": 8.0,
+    "criteria": [
+      {
+        "name": {
+          "fr": "Autonomie"
+        },
+        "score": 4.5
+      }
+    ]
+  }
+}

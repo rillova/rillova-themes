@@ -1,42 +1,42 @@
 {
-  "reference": "kora-trail-x",
-  "brand": "Kora",
-  "model": "Trail X",
-  "category": "montres-running",
+  "reference": "produit-alpha",
+  "brand": "Exemple",
+  "model": "Alpha",
+  "category": "categorie-exemple",
   "images": [
     {
-      "url": "/demo/kora-trail-x.svg",
+      "url": "/demo/produit-alpha.svg",
       "mode": "copy",
       "width": 800,
       "height": 800,
       "alt": {
-        "fr": "Montre de running Kora Trail X, vue de face"
+        "fr": "Produit Alpha, image d’illustration"
       }
     }
   ],
   "attributes": [
     {
-      "key": "autonomie-gps",
+      "key": "autonomie",
       "type": "number",
-      "value": 60,
+      "value": 20,
       "unit": "h",
       "higherIsBetter": true,
       "label": {
-        "fr": "Autonomie GPS"
+        "fr": "Autonomie"
       }
     },
     {
-      "key": "ecran-amoled",
+      "key": "option-premium",
       "type": "boolean",
       "value": false,
       "label": {
-        "fr": "Écran AMOLED"
+        "fr": "Option premium"
       }
     },
     {
       "key": "poids",
       "type": "number",
-      "value": 52,
+      "value": 38,
       "unit": "g",
       "higherIsBetter": false,
       "label": {
@@ -46,12 +46,12 @@
   ],
   "localizations": {
     "fr": {
-      "name": "Kora Trail X",
-      "slug": "kora-trail-x",
-      "description": "Montre de trail haut de gamme, données fictives.",
-      "highlights": ["Autonomie record"],
-      "pros": ["Autonomie record", "Robuste"],
-      "cons": ["Lourde", "Chère"]
+      "name": "Produit Alpha",
+      "slug": "produit-alpha",
+      "description": "Produit de démonstration, données fictives.",
+      "highlights": ["Très complet"],
+      "pros": ["Bonne autonomie", "Interface simple"],
+      "cons": ["Accessoires basiques"]
     }
   },
   "offers": {
@@ -59,8 +59,8 @@
       {
         "merchant": "Boutique Démo",
         "program": "boutique-demo",
-        "url": "https://boutique.example.com/kora-trail-x",
-        "priceMinor": 27900,
+        "url": "https://boutique.example.com/produit-alpha",
+        "priceMinor": 14900,
         "currency": "EUR",
         "availability": "IN_STOCK",
         "priceCheckedAt": "2026-11-29"
@@ -68,13 +68,13 @@
     ]
   },
   "rating": {
-    "overall": 9.0,
+    "overall": 8.5,
     "criteria": [
       {
         "name": {
           "fr": "Autonomie"
         },
-        "score": 10
+        "score": 9
       }
     ]
   }

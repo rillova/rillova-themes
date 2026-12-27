@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "name": "Run Test",
+  "name": "Avis exemple",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
@@ -15,16 +15,16 @@
   "navigation": {
     "fr-FR": [
       {
-        "label": "Tests",
-        "page": "altura-run-55"
+        "label": "Avis",
+        "page": "produit-alpha"
       },
       {
-        "label": "Montres",
-        "page": "montres-running"
+        "label": "Produits",
+        "page": "categorie-exemple"
       },
       {
         "label": "Méthode",
-        "page": "choisir-sa-montre"
+        "page": "guide-achat"
       }
     ]
   },

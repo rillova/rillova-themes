@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "name": "Le Guide du Coureur",
+  "name": "Le Guide exemple",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
@@ -16,15 +16,15 @@
     "fr-FR": [
       {
         "label": "Sélections",
-        "page": "montres-moins-200"
+        "page": "selection-moins-200"
       },
       {
-        "label": "Trail",
-        "page": "meilleures-montres-trail"
+        "label": "Top",
+        "page": "meilleurs-produits"
       },
       {
         "label": "Guides",
-        "page": "choisir-sa-montre"
+        "page": "guide-achat"
       }
     ]
   },

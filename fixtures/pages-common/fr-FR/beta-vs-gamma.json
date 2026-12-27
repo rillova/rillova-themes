@@ -1,0 +1,74 @@
+{
+  "id": "beta-vs-gamma",
+  "type": "comparison",
+  "locale": "fr-FR",
+  "translationKey": "beta-vs-gamma",
+  "slug": "produit-beta-vs-produit-gamma",
+  "title": "Produit Bêta ou Produit Gamma : lequel choisir ?",
+  "metaTitle": "Produit Bêta vs Produit Gamma : le comparatif",
+  "metaDescription": "Autonomie, options, poids et prix : notre comparatif du Produit Bêta et du Produit Gamma pour bien choisir.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-22",
+  "updatedAt": "2026-11-29",
+  "summary": "Le **Produit Bêta** pour l'autonomie, le **Produit Gamma** pour l'option premium et le quotidien.",
+  "quickPicks": [],
+  "comparisonTable": {
+    "columns": [
+      {
+        "kind": "price"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "autonomie"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "option-premium"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "poids"
+      }
+    ]
+  },
+  "items": [
+    {
+      "product": "produit-beta",
+      "rank": 1,
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Imbattable sur l'autonomie."
+        }
+      ],
+      "verdict": "Pour un usage intensif et prolongé."
+    },
+    {
+      "product": "produit-gamma",
+      "rank": 2,
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Plus agréable à utiliser au quotidien."
+        }
+      ],
+      "verdict": "Pour un seul produit, à la maison comme en déplacement."
+    }
+  ],
+  "useCases": [],
+  "buyingCriteria": [],
+  "faq": [],
+  "verdict": "Choisissez le Bêta pour durer longtemps, le Gamma pour un usage de tous les jours.",
+  "winnerByUseCase": [
+    {
+      "useCase": "Usage intensif",
+      "product": "produit-beta",
+      "reason": "38 h d’autonomie."
+    },
+    {
+      "useCase": "Au quotidien",
+      "product": "produit-gamma",
+      "reason": "Option premium incluse."
+    }
+  ]
+}

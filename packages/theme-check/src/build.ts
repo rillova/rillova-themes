@@ -252,7 +252,7 @@ function lastError(output: string): string {
   return (error ?? lines.at(-1) ?? 'échec de la construction').slice(0, 300)
 }
 
-/** Adresses des pages HTML construites (« / », « /montres-running/ », « /404.html »…). */
+/** Adresses des pages HTML construites (« / », « /categorie-exemple/ », « /404.html »…). */
 function htmlPages(dist: string): string[] {
   const pages: string[] = []
   const walk = (dir: string) => {

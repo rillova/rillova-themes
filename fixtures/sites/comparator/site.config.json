@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "name": "Compare Run",
+  "name": "Comparateur exemple",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
@@ -15,16 +15,16 @@
   "navigation": {
     "fr-FR": [
       {
-        "label": "Montres",
-        "page": "montres-running"
+        "label": "Produits",
+        "page": "categorie-exemple"
       },
       {
         "label": "Comparatifs",
-        "page": "velox-vs-nordik"
+        "page": "beta-vs-gamma"
       },
       {
         "label": "Guide d'achat",
-        "page": "choisir-sa-montre"
+        "page": "guide-achat"
       }
     ]
   },

@@ -6,11 +6,14 @@
   "slug": "mentions-legales",
   "title": "Mentions légales",
   "metaTitle": "Mentions légales",
-  "metaDescription": "Éditeur, hébergeur et directeur de la publication du site Foulée Futée, site de démonstration de Rillova.",
+  "metaDescription": "Éditeur, hébergeur et directeur de la publication du site Mon site exemple, site de démonstration de Rillova.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-11-29",
   "legalType": "notice",
   "content": [
-    { "type": "paragraph", "text": "Site de démonstration édité par Démo SAS. Données fictives." }
+    {
+      "type": "paragraph",
+      "text": "Site de démonstration édité par Démo SAS. Données fictives."
+    }
   ]
 }

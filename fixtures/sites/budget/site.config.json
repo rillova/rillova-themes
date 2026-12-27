@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "name": "Foulée Futée",
+  "name": "Mon site exemple",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
@@ -16,15 +16,15 @@
     "fr-FR": [
       {
         "label": "Moins de 150 €",
-        "page": "montres-moins-150"
+        "page": "selection-moins-150"
       },
       {
         "label": "Moins de 200 €",
-        "page": "montres-moins-200"
+        "page": "selection-moins-200"
       },
       {
         "label": "Guide d'achat",
-        "page": "choisir-sa-montre"
+        "page": "guide-achat"
       }
     ]
   },

@@ -1,0 +1,108 @@
+{
+  "id": "selection-moins-200",
+  "type": "budget",
+  "locale": "fr-FR",
+  "translationKey": "selection-moins-200",
+  "slug": "selection-moins-200-euros",
+  "title": "Les meilleurs produits à moins de 200 €",
+  "metaTitle": "Meilleurs produits à moins de 200 € (2026)",
+  "metaDescription": "Notre sélection de produits à moins de 200 € : autonomie, options, poids et pour qui chacun est fait.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "category": "categorie-exemple",
+  "maxPrice": 20000,
+  "summary": "Pour commencer, le **Produit Alpha** suffit ; pour un usage prolongé, le **Produit Bêta** tient 38 h.",
+  "quickPicks": [
+    {
+      "product": "produit-alpha",
+      "badge": "Meilleur choix",
+      "reason": "Simple, léger et fiable."
+    },
+    {
+      "product": "produit-beta",
+      "badge": "Meilleure autonomie",
+      "reason": "38 h d’autonomie pour 199 €."
+    }
+  ],
+  "comparisonTable": {
+    "columns": [
+      {
+        "kind": "price"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "autonomie"
+      },
+      {
+        "kind": "attribute",
+        "attribute": "option-premium"
+      },
+      {
+        "kind": "field",
+        "field": "bestFor",
+        "label": "Pour qui ?"
+      }
+    ]
+  },
+  "items": [
+    {
+      "product": "produit-alpha",
+      "rank": 1,
+      "badge": "Meilleur choix",
+      "bestFor": "Commencer",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Un produit simple pour se lancer."
+        }
+      ],
+      "verdict": "Le meilleur point de départ."
+    },
+    {
+      "product": "produit-beta",
+      "rank": 2,
+      "badge": "Meilleure autonomie",
+      "bestFor": "Usage prolongé",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "Une autonomie hors norme à ce prix."
+        }
+      ],
+      "verdict": "Pour un usage prolongé ou intensif."
+    },
+    {
+      "product": "produit-gamma",
+      "rank": 3,
+      "bestFor": "Polyvalent",
+      "review": [
+        {
+          "type": "paragraph",
+          "text": "L’option premium pour le quotidien."
+        }
+      ],
+      "verdict": "Pour qui veut un seul produit pour tout."
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Pour commencer",
+      "products": ["produit-alpha"],
+      "text": "Peu de réglages, prise en main immédiate."
+    }
+  ],
+  "buyingCriteria": [
+    {
+      "title": "Autonomie",
+      "text": "Comptez au moins 20 h d’autonomie pour un usage régulier."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Faut-il l’option premium ?",
+      "answer": "Non, c'est un confort : elle consomme plus d’énergie."
+    }
+  ],
+  "verdict": "À moins de 200 €, le Produit Alpha est le meilleur choix pour la plupart des besoins."
+}

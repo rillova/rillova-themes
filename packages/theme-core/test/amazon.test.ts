@@ -19,7 +19,7 @@ function editJson(path: string, edit: (data: any) => void) {
 /** Démo budget dont le produit sous le plafond porte un ASIN. */
 function fixturesWithAsin(): string {
   const dir = assembleFixtures('budget', mkdtempSync(join(tmpdir(), 'rillova-amazon-')))
-  editJson(join(dir, 'products/velox-pace-3.json'), (p) => (p.offers.FR[0].asin = ASIN))
+  editJson(join(dir, 'products/produit-beta.json'), (p) => (p.offers.FR[0].asin = ASIN))
   return dir
 }
 
@@ -30,9 +30,9 @@ function writePrices(dir: string, prices: object) {
 describe('prix Amazon dans le thème', () => {
   it('garde le prix de la fiche sans fichier de prix', () => {
     const dir = fixturesWithAsin()
-    const entered = JSON.parse(readFileSync(join(dir, 'products/velox-pace-3.json'), 'utf8')).offers
+    const entered = JSON.parse(readFileSync(join(dir, 'products/produit-beta.json'), 'utf8')).offers
       .FR[0]
-    const offer = loadSite(dir).products.get('velox-pace-3')!.offers.FR![0]!
+    const offer = loadSite(dir).products.get('produit-beta')!.offers.FR![0]!
     expect(offer.priceMinor).toBe(entered.priceMinor)
     expect(offer.priceCheckedAt).toBe(entered.priceCheckedAt)
   })
@@ -46,7 +46,7 @@ describe('prix Amazon dans le thème', () => {
         checkedAt: '2026-12-20',
       },
     })
-    const offer = loadSite(dir).products.get('velox-pace-3')!.offers.FR![0]!
+    const offer = loadSite(dir).products.get('produit-beta')!.offers.FR![0]!
     expect(offer).toMatchObject({
       priceMinor: 99900,
       availability: 'OUT_OF_STOCK',

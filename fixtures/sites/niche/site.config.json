@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "name": "Velox Fan",
+  "name": "Spécialiste exemple",
   "domain": "https://demo.rillova.com",
   "locales": {
     "default": "fr-FR",
@@ -15,16 +15,16 @@
   "navigation": {
     "fr-FR": [
       {
-        "label": "Le test",
-        "page": "velox-pace-3"
+        "label": "L’avis",
+        "page": "produit-beta"
       },
       {
         "label": "Comparatif",
-        "page": "velox-vs-nordik"
+        "page": "beta-vs-gamma"
       },
       {
         "label": "Guide",
-        "page": "choisir-sa-montre"
+        "page": "guide-achat"
       }
     ]
   },

@@ -3,24 +3,24 @@
   "author": "camille-durand",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-11-29",
-  "id": "montres-moins-150",
+  "id": "selection-moins-150",
   "type": "budget",
-  "translationKey": "montres-moins-150",
-  "slug": "montres-running-moins-150-euros",
-  "title": "Les meilleures montres de running à moins de 150 €",
-  "metaTitle": "Meilleures montres de running à moins de 150 € (2026)",
-  "metaDescription": "Les montres GPS de running qui valent vraiment le coup sous 150 € : autonomie, écran, poids et notre verdict pour chacune.",
-  "category": "montres-running",
+  "translationKey": "selection-moins-150",
+  "slug": "selection-moins-150-euros",
+  "title": "Les meilleurs produits à moins de 150 €",
+  "metaTitle": "Meilleurs produits à moins de 150 € (2026)",
+  "metaDescription": "Les produits qui valent vraiment le coup sous 150 € : autonomie, options, poids et notre verdict pour chacun.",
+  "category": "categorie-exemple",
   "maxPrice": 15000,
-  "summary": "Sous 150 €, la **Pulse Air 2** offre un écran AMOLED ; la **Brisa Lite** est imbattable pour débuter.",
+  "summary": "Sous 150 €, le **Produit Epsilon** offre l’option premium ; le **Produit Delta** est imbattable pour commencer.",
   "quickPicks": [
     {
-      "product": "pulse-air-2",
+      "product": "produit-epsilon",
       "badge": "Meilleur choix",
-      "reason": "Un AMOLED à 129 €."
+      "reason": "L’option premium à 129 €."
     },
     {
-      "product": "brisa-lite",
+      "product": "produit-delta",
       "badge": "Petit prix",
       "reason": "99 € pour tout l'essentiel."
     }
@@ -32,11 +32,11 @@
       },
       {
         "kind": "attribute",
-        "attribute": "autonomie-gps"
+        "attribute": "autonomie"
       },
       {
         "kind": "attribute",
-        "attribute": "ecran-amoled"
+        "attribute": "option-premium"
       },
       {
         "kind": "attribute",
@@ -46,7 +46,7 @@
   },
   "items": [
     {
-      "product": "pulse-air-2",
+      "product": "produit-epsilon",
       "rank": 1,
       "badge": "Meilleur choix",
       "bestFor": "Polyvalence",
@@ -56,22 +56,22 @@
           "text": "Le meilleur rapport qualité-prix de la tranche."
         }
       ],
-      "verdict": "La plus complète sous 150 €."
+      "verdict": "Le plus complet sous 150 €."
     },
     {
-      "product": "altura-run-55",
+      "product": "produit-alpha",
       "rank": 2,
-      "bestFor": "Débuter",
+      "bestFor": "Commencer",
       "review": [
         {
           "type": "paragraph",
           "text": "Toujours une valeur sûre."
         }
       ],
-      "verdict": "Simple et précise."
+      "verdict": "Simple et fiable."
     },
     {
-      "product": "brisa-lite",
+      "product": "produit-delta",
       "rank": 3,
       "badge": "Petit prix",
       "bestFor": "Petit budget",
@@ -81,16 +81,16 @@
           "text": "L'essentiel, sans superflu."
         }
       ],
-      "verdict": "Pour débuter sans se ruiner."
+      "verdict": "Pour commencer sans se ruiner."
     }
   ],
   "useCases": [],
   "buyingCriteria": [
     {
-      "title": "Écran",
-      "text": "Un AMOLED se lit mieux en plein soleil, au prix d'un peu d'autonomie."
+      "title": "Option premium",
+      "text": "L’option premium apporte du confort, au prix d'un peu d'autonomie."
     }
   ],
   "faq": [],
-  "verdict": "Sous 150 €, la Pulse Air 2 est notre premier choix."
+  "verdict": "Sous 150 €, le Produit Epsilon est notre premier choix."
 }

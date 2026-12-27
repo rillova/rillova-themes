@@ -1,0 +1,18 @@
+{
+  "id": "categorie-exemple",
+  "products": [
+    "produit-alpha",
+    "produit-beta",
+    "produit-gamma",
+    "produit-delta",
+    "produit-epsilon",
+    "produit-zeta"
+  ],
+  "localizations": {
+    "fr": {
+      "name": "Catégorie exemple",
+      "slug": "categorie-exemple",
+      "description": "Produits de démonstration, données fictives."
+    }
+  }
+}

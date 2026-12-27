@@ -4,29 +4,24 @@
   "locale": "fr-FR",
   "translationKey": "accueil",
   "slug": "",
-  "title": "Le Guide du Coureur",
-  "metaTitle": "Le Guide du Coureur : le guide du coureur équipé",
-  "metaDescription": "Sélections et comparatifs de montres de running, avec nos critères de choix et des prix vérifiés régulièrement.",
+  "title": "Le Guide exemple",
+  "metaTitle": "Le Guide exemple : bien s’équiper",
+  "metaDescription": "Sélections et comparatifs de produits, avec nos critères de choix et des prix vérifiés régulièrement.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-11-29",
   "hero": {
-    "title": "Le guide du coureur équipé",
-    "text": "Nos sélections et guides d'achat, écrits par des coureurs."
+    "title": "Bien s’équiper, sans se tromper",
+    "text": "Nos sélections et guides d'achat, écrits par notre équipe."
   },
   "intro": [
     {
       "type": "paragraph",
-      "text": "Nous testons les montres de running sur route et sur sentier, et vérifions les prix régulièrement."
+      "text": "Nous comparons les produits sur les mêmes critères et vérifions les prix régulièrement."
     }
   ],
   "featured": {
-    "categories": ["montres-running"],
-    "pages": [
-      "meilleures-montres-trail",
-      "montres-moins-200",
-      "choisir-sa-montre",
-      "montres-moins-150"
-    ],
+    "categories": ["categorie-exemple"],
+    "pages": ["meilleurs-produits", "selection-moins-200", "guide-achat", "selection-moins-150"],
     "products": []
   }
 }

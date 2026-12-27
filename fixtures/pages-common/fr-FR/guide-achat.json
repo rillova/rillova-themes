@@ -1,0 +1,32 @@
+{
+  "id": "guide-achat",
+  "type": "guide",
+  "locale": "fr-FR",
+  "translationKey": "guide-achat",
+  "slug": "comment-bien-choisir",
+  "title": "Comment bien choisir",
+  "metaTitle": "Comment bien choisir : le guide d’achat",
+  "metaDescription": "Autonomie, poids, options, prix : les critères qui comptent vraiment pour choisir le produit adapté à vos besoins.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-23",
+  "updatedAt": "2026-11-29",
+  "content": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "L'autonomie avant tout"
+    },
+    {
+      "type": "paragraph",
+      "text": "Visez au moins 20 h d’autonomie. Voir [notre sélection à moins de 200 €](/meilleur/selection-moins-200-euros/)."
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "text": "L’option premium consomme plus : comptez une autonomie réduite."
+    }
+  ],
+  "relatedProducts": ["produit-alpha", "produit-beta"],
+  "relatedPages": ["selection-moins-200"],
+  "faq": []
+}

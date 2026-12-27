@@ -3,7 +3,7 @@
 # Créer un thème Rillova : page à donner à votre IA
 
 Donnez l’adresse de cette page à votre IA (Claude, ChatGPT, Cursor, Copilot…) avec votre demande,
-par exemple : « Crée-moi un thème Rillova élégant pour un site de montres, en suivant cette page. »
+par exemple : « Crée-moi un thème Rillova chaleureux pour un site de cuisine, en suivant cette page. »
 Elle contient les consignes, le point de départ et toutes les règles vérifiées par Rillova.
 
 ## Point de départ

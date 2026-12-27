@@ -1,0 +1,28 @@
+{
+  "id": "categorie-exemple",
+  "type": "category",
+  "locale": "fr-FR",
+  "translationKey": "categorie-exemple",
+  "slug": "categorie-exemple",
+  "title": "Catégorie exemple",
+  "metaTitle": "Catégorie exemple : notre sélection et nos avis",
+  "metaDescription": "Tous les produits de la catégorie : autonomie, options, poids et prix vérifiés pour bien choisir.",
+  "author": "camille-durand",
+  "publishedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
+  "category": "categorie-exemple",
+  "intro": [
+    {
+      "type": "paragraph",
+      "text": "Voici les produits de cette catégorie, du plus simple au plus complet, avec leurs caractéristiques et leurs prix."
+    }
+  ],
+  "sort": "rank",
+  "filters": ["autonomie", "option-premium"],
+  "faq": [
+    {
+      "question": "Quelle autonomie viser ?",
+      "answer": "Au moins 20 h pour un usage régulier, sans recharger chaque jour."
+    }
+  ]
+}
