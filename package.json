@@ -21,7 +21,8 @@
     "release:check": "npm run build && rm -rf .release-check && node scripts/publish.mjs .release-check",
     "screenshots": "node scripts/screenshots.mjs",
     "theme:dev": "tsx packages/theme-check/src/dev.ts",
-    "theme:check": "tsx packages/theme-check/src/cli.ts"
+    "theme:check": "tsx packages/theme-check/src/cli.ts",
+    "theme:screenshots": "tsx packages/theme-check/src/screenshots.ts"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",

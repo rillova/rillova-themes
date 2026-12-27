@@ -19,6 +19,7 @@ Puis, depuis ce dossier, à chaque séance de travail :
 ```sh
 npm run theme:dev -- chemin/vers/mon-theme    # aperçu sur http://localhost:4321, mis à jour à chaque enregistrement
 npm run theme:check -- chemin/vers/mon-theme  # les mêmes contrôles qu'à l'import dans Rillova
+npm run theme:screenshots -- chemin/vers/mon-theme  # captures (screenshots/), affichées par Rillova
 ```
 
 ## Documentation

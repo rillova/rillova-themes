@@ -93,12 +93,14 @@ export const REPO_ROOT = ROOT
 
 /**
  * Site d'essai dans {@code work} : fichiers du thème, point d'entrée écrit ici (le thème ne fournit
- * aucun code), configuration Astro et polices Fontsource. Renvoie le manifeste du thème.
+ * aucun code), configuration Astro et polices Fontsource. {@code demoImages} : images des produits de
+ * démonstration servies aussi (aperçu local, captures). Renvoie le manifeste du thème.
  */
 export function prepareWorkspace(
   themeDir: string,
   work: string,
   add: (id: RuleId, message: string) => void,
+  options: { demoImages?: boolean } = {},
 ): Manifest {
   const manifest = JSON.parse(
     readFileSync(join(themeDir, 'rillova.theme.json'), 'utf8'),
@@ -119,6 +121,11 @@ export function prepareWorkspace(
     ].join('\n'),
   )
   installFonts(themeDir, work, add)
+  if (options.demoImages) {
+    cpSync(join(ROOT, 'sites', 'demo', 'public', 'demo'), join(work, 'public', 'demo'), {
+      recursive: true,
+    })
+  }
   return manifest
 }
 

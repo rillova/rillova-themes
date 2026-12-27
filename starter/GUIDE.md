@@ -131,6 +131,19 @@ page à jour ; une modification de `rillova.theme.json` ou de `theme.settings.js
 l’aperçu. Options : `--model budget|comparator|roundups|reviews|niche` (modèle de site),
 `--preset <palette>` et `--port <port>`.
 
+## La capture de votre thème
+
+Rillova affiche la capture d’accueil de votre thème sur sa carte (page « Thèmes ») ; sans capture,
+une miniature dessinée à ses couleurs. Depuis la même copie du dépôt :
+
+```sh
+npm run theme:screenshots -- chemin/vers/mon-theme
+```
+
+La commande enregistre l’accueil du site de démonstration, dans chaque palette, en
+`screenshots/<palette>-accueil.jpg` (1280 × 800). Rillova affiche celle de la première palette :
+JPEG, PNG ou WebP, 600 Ko au plus. Relancez-la quand l’apparence change.
+
 ## Vérifier votre thème
 
 Importez votre thème dans Rillova (page « Thèmes ») : une archive ZIP ou l’adresse d’un dépôt

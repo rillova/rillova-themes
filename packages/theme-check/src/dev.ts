@@ -47,7 +47,7 @@ const work = join(REPO_ROOT, '.theme-dev', basename(themeDir).replace(/[^a-zA-Z0
 const warn = (id: Parameters<typeof rule>[0], message: string) =>
   console.warn(`⚠ ${rule(id).title} — ${message}`)
 
-let manifest: Manifest = prepareWorkspace(themeDir, work, warn)
+let manifest: Manifest = prepareWorkspace(themeDir, work, warn, { demoImages: true })
 const presets = () => manifest.presets.map((p) => p.id)
 let preset = option('preset')
 if (preset && !presets().includes(preset)) {
