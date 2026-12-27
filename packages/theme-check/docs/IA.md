@@ -61,12 +61,6 @@ puis `npm ci` une fois, Node 22 ou plus) :
    npm run theme:check -- chemin/vers/le-theme
    ```
 
-3. Quand tout passe, prends les captures (livrées avec le thème, dans `screenshots/`) :
-
-   ```sh
-   npm run theme:screenshots -- chemin/vers/le-theme
-   ```
-
 Règles bloquantes : `structure-required`, `structure-allowed-files`, `structure-size`, `manifest-schema`, `manifest-id`, `starter-unchanged`, `manifest-name`, `manifest-layout`, `settings-schema`, `tokens-namespace`, `contrast`, `css-syntax`, `css-import`, `css-url`, `css-dangerous`, `build`, `pages-rendered`, `csp-violation`, `a11y-axe`, `mobile-overflow`.
 Conseils : `css-logical`.
 Chaque message d’échec cite l’identifiant de la règle ; sa correction est dans le guide complet ci-dessous.
@@ -204,16 +198,11 @@ l’aperçu. Options : `--model budget|comparator|roundups|reviews|niche` (modè
 
 ### La capture de votre thème
 
-Rillova affiche la capture d’accueil de votre thème sur sa carte (page « Thèmes ») ; sans capture,
-une miniature dessinée à ses couleurs. Depuis la même copie du dépôt :
+Rien à faire : à chaque vérification, Rillova prend la capture de l’accueil du site de
+démonstration avec votre thème (première palette) et l’affiche sur sa carte (page « Thèmes »).
 
-```sh
-npm run theme:screenshots -- chemin/vers/mon-theme
-```
-
-La commande enregistre l’accueil du site de démonstration, dans chaque palette, en
-`screenshots/<palette>-accueil.jpg` (1280 × 800). Rillova affiche celle de la première palette :
-JPEG, PNG ou WebP, 600 Ko au plus. Relancez-la quand l’apparence change.
+Pour voir les captures de toutes vos palettes en local, depuis la même copie du dépôt :
+`npm run theme:screenshots -- chemin/vers/mon-theme` (fichiers `screenshots/<palette>-accueil.jpg`).
 
 ### Vérifier votre thème
 

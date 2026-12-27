@@ -133,16 +133,11 @@ l’aperçu. Options : `--model budget|comparator|roundups|reviews|niche` (modè
 
 ## La capture de votre thème
 
-Rillova affiche la capture d’accueil de votre thème sur sa carte (page « Thèmes ») ; sans capture,
-une miniature dessinée à ses couleurs. Depuis la même copie du dépôt :
+Rien à faire : à chaque vérification, Rillova prend la capture de l’accueil du site de
+démonstration avec votre thème (première palette) et l’affiche sur sa carte (page « Thèmes »).
 
-```sh
-npm run theme:screenshots -- chemin/vers/mon-theme
-```
-
-La commande enregistre l’accueil du site de démonstration, dans chaque palette, en
-`screenshots/<palette>-accueil.jpg` (1280 × 800). Rillova affiche celle de la première palette :
-JPEG, PNG ou WebP, 600 Ko au plus. Relancez-la quand l’apparence change.
+Pour voir les captures de toutes vos palettes en local, depuis la même copie du dépôt :
+`npm run theme:screenshots -- chemin/vers/mon-theme` (fichiers `screenshots/<palette>-accueil.jpg`).
 
 ## Vérifier votre thème
 

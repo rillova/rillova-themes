@@ -27,8 +27,12 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const MIN_PAGES = 5
 const MOBILE = { width: 390, height: 844 }
 const DESKTOP = { width: 1280, height: 900 }
+/** Capture d'un thème : format des thèmes officiels, 300 Ko au plus (gardée par Rillova). */
+const DESKTOP_SHOT = { width: 1280, height: 800 }
+const MAX_SCREENSHOT = 300 * 1024
 
-export type BuildResult = { issues: Issue[]; pages: number }
+/** {@code screenshot} : accueil du premier modèle construit, en JPEG (base64), pour la carte du thème. */
+export type BuildResult = { issues: Issue[]; pages: number; screenshot?: string }
 
 /**
  * Construit chaque modèle de site de démonstration avec le thème importé (fichiers du thème
@@ -78,8 +82,35 @@ export async function buildAndInspect(
     }
     sites.push({ model, dist })
   }
-  if (sites.length > 0) await inspect(sites, add)
-  return { issues, pages }
+  if (sites.length === 0) return { issues, pages }
+  await inspect(sites, add)
+  return { issues, pages, screenshot: await capture(sites[0]!.dist) }
+}
+
+/**
+ * Capture de l'accueil d'un site construit (1280 × 800, JPEG), images des produits de démonstration
+ * comprises (copiées après l'inspection, qui reste inchangée) : Rillova l'affiche sur la carte du
+ * thème. Absente si le navigateur échoue : la capture n'est jamais une condition de la vérification.
+ */
+async function capture(dist: string): Promise<string | undefined> {
+  cpSync(join(ROOT, 'sites', 'demo', 'public', 'demo'), join(dist, 'demo'), { recursive: true })
+  const server = await serve(dist)
+  const browser = await chromium.launch(
+    process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {},
+  )
+  try {
+    const page = await browser.newPage({ viewport: DESKTOP_SHOT })
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, {
+      waitUntil: 'networkidle',
+    })
+    const image = await page.screenshot({ type: 'jpeg', quality: 75 })
+    return image.length <= MAX_SCREENSHOT ? image.toString('base64') : undefined
+  } catch {
+    return undefined
+  } finally {
+    await browser.close()
+    server.close()
+  }
 }
 
 export type Manifest = {

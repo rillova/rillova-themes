@@ -8,7 +8,7 @@ import { checkTheme, type Report } from './check'
 export async function verifyTheme(
   dir: string,
   options: { build?: boolean; models?: string[] } = {},
-): Promise<Report & { pages: number }> {
+): Promise<Report & { pages: number; screenshot?: string }> {
   const report = checkTheme(dir)
   if (!report.ok || options.build === false) return { ...report, pages: 0 }
   const built = await buildAndInspect(dir, { models: options.models })
@@ -17,5 +17,13 @@ export async function verifyTheme(
     ...report.warnings,
     ...built.issues.filter((issue) => issue.severity === 'warning'),
   ]
-  return { ...report, ok: errors.length === 0, errors, warnings, pages: built.pages }
+  return {
+    ...report,
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    pages: built.pages,
+    // Capture de l'accueil (JPEG en base64), affichée par Rillova sur la carte du thème.
+    ...(built.screenshot ? { screenshot: built.screenshot } : {}),
+  }
 }
