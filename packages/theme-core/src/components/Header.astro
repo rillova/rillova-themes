@@ -3,10 +3,9 @@ import { variants, versions } from 'virtual:rillova/options'
 import { versioned } from '../lib/versioned'
 import type { PageContext } from '../lib/context'
 import Icon from './Icon.astro'
-import LanguageMenu from './LanguageMenu.astro'
 
 /**
- * En-tête commun aux thèmes : logo, navigation, langues ; sous 64rem, la navigation passe dans un
+ * En-tête commun aux thèmes : logo et navigation (le choix de la langue est dans le pied de page) ; sous 64rem, la navigation passe dans un
  * menu dépliant sans JavaScript (<details>). Variante du thème : magazine (logo centré), barre
  * collante ou classique.
  */
@@ -53,7 +52,6 @@ const current = Astro.url.pathname
         </ul>
       </nav>
     )}
-    <LanguageMenu ctx={ctx} />
     {items.length > 0 && (
       <details class="rl-pop rl-menu">
         <summary>

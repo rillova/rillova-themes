@@ -422,22 +422,17 @@ table {
     font-size: var(--fs-lg);
     min-inline-size: 0;
   }
-  .rl-header .rl-lang > summary > .rl-icon:first-child {
-    display: none;
-  }
   .rl-nav {
     display: none;
   }
+  /* Menu des langues du pied de page calé à droite. */
   .rl-lang {
     margin-inline-start: auto;
   }
-  /* Bouton « Menu » calé en fin de ligne, même sans menu des langues (site d'une seule langue). */
+  /* Bouton « Menu » calé en fin de ligne de l'en-tête. */
   .rl-menu {
     display: block;
     margin-inline-start: auto;
-  }
-  .rl-lang ~ .rl-menu {
-    margin-inline-start: 0;
   }
   .rl-menu .rl-pop__panel {
     position: fixed;
@@ -466,11 +461,6 @@ table {
   .rl-header--masthead .rl-logo {
     grid-column: 2;
     font-size: var(--fs-3xl);
-  }
-  .rl-header--masthead .rl-lang {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
   }
   .rl-header--masthead .rl-nav {
     grid-column: 1 / -1;
