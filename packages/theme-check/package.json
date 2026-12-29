@@ -19,7 +19,7 @@
     "docs": "tsx scripts/docs.ts"
   },
   "dependencies": {
-    "@rillova/theme-core": "0.2.8",
+    "@rillova/theme-core": "0.2.9",
     "postcss": "^8.5.6",
     "zod": "^4.6.7",
     "tsx": "^4.23.0",
