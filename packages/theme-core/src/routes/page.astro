@@ -9,6 +9,7 @@ import Selection from '../components/pages/Selection.astro'
 import { pageContext, site } from '../lib/context'
 import { absolute, pageJsonLd } from '../lib/jsonld'
 import { readingMinutes } from '../lib/reading'
+import { shareProduct } from '../lib/shareImage'
 import type { RoutedPage } from '../lib/site'
 import { versions } from 'virtual:rillova/options'
 import { versioned } from '../lib/versioned'
@@ -52,21 +53,19 @@ const trail = [
 const alternates = (data.translations.get(page.translationKey) ?? [])
   .filter((p) => !p.page.noindex)
   .map((p) => ({ hreflang: p.page.locale, href: absolute(data, p.path) }))
+// x-default : la version de la langue par défaut, seulement si elle est indexable.
 const defaultVersion = (data.translations.get(page.translationKey) ?? []).find(
-  (p) => p.page.locale === data.config.locales.default,
+  (p) => p.page.locale === data.config.locales.default && !p.page.noindex,
 )
 if (alternates.length > 1 && defaultVersion) {
   alternates.push({ hreflang: 'x-default', href: absolute(data, defaultVersion.path) })
 }
 const minutes = readingMinutes(page)
-// Image de partage : celle du produit testé, ou du premier produit d'une sélection.
-const shownProduct =
-  page.type === 'product'
-    ? page.product
-    : 'items' in page
-      ? [...page.items].sort((a, b) => a.rank - b.rank)[0]?.product
-      : undefined
-const productImage = shownProduct ? data.products.get(shownProduct)?.images[0] : undefined
+// Image de partage : celle du produit qui illustre la page (testé, sélection, guide, accueil, catégorie).
+const productImage = (() => {
+  const id = shareProduct(data, routed)
+  return id ? data.products.get(id)?.images[0] : undefined
+})()
 // Sinon, le logo du site s'il est en PNG (les réseaux sociaux ne prennent pas le SVG).
 const logo = data.config.brand?.logo
 const image = productImage

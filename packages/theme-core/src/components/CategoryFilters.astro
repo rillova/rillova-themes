@@ -140,9 +140,12 @@ const currency = products.flatMap((p) => p.offers[market] ?? [])[0]?.currency ??
         aria-live="polite"
         data-rl-filters-status={listId}
         data-template={t.resultsCount}
+        data-template-one={t.resultsCountOne}
         data-empty={t.noResults}
       >
-        {format(t.resultsCount, { count: products.length })}
+        {format(products.length === 1 ? t.resultsCountOne : t.resultsCount, {
+          count: products.length,
+        })}
       </p>
       <div class="rl-sortbar__sort">
         <label class="rl-label" for={`${listId}-sort`}>

@@ -47,7 +47,9 @@ export function initFilters() {
         status.textContent =
           visible.length === 0
             ? (status.dataset.empty ?? '')
-            : (status.dataset.template ?? '').replace('{count}', String(visible.length))
+            : (
+                (visible.length === 1 ? status.dataset.templateOne : status.dataset.template) ?? ''
+              ).replace('{count}', String(visible.length))
       }
     }
     form.addEventListener('change', apply)

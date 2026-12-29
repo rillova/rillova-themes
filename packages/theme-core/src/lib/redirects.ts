@@ -3,8 +3,8 @@ import { type SiteData, pagePath } from './site'
 
 /**
  * Redirections 301 des anciennes adresses d'une page (previousSlugs), directement vers l'adresse
- * actuelle (jamais de chaîne), et des dossiers parents des fiches produit vers la page de leur
- * catégorie. Une adresse reprise par une autre page n'est pas redirigée.
+ * actuelle (jamais de chaîne), des dossiers parents des fiches produit vers la page de leur
+ * catégorie, et des autres dossiers sans page vers l'accueil de la langue. Une adresse reprise par une autre page n'est pas redirigée.
  */
 export function redirectRules(site: SiteData): string[] {
   const current = new Set(site.pages.map((routed) => routed.path))
@@ -29,6 +29,18 @@ export function redirectRules(site: SiteData): string[] {
     if (!hub || parent === '/' || parent === hub.path) continue
     if (!current.has(parent) && !rules.has(parent)) rules.set(parent, hub.path)
   }
+  // Dossier de rubrique sans page (« /guides/ », « /meilleur/ », « /comparatif/ ») : il mène à
+  // l'accueil de la langue de la page, plutôt qu'à une erreur 404.
+  for (const { page, path } of site.pages) {
+    if (page.type === 'home') continue
+    const home = site.pages.find((p) => p.page.type === 'home' && p.page.locale === page.locale)
+    if (!home) continue
+    let parent = path.replace(/[^/]+\/$/, '')
+    while (parent.length > home.path.length && parent.startsWith(home.path)) {
+      if (!current.has(parent) && !rules.has(parent)) rules.set(parent, home.path)
+      parent = parent.replace(/[^/]+\/$/, '')
+    }
+  }
   return [...rules].map(([from, to]) => `${from} ${to} 301`)
 }
 
@@ -46,5 +58,5 @@ export function mergeRedirects(existing: string, rules: string[]): string {
   const added = rules.filter((rule) => !taken.has(rule.split(' ')[0] ?? ''))
   if (added.length === 0) return existing
   const head = existing.trimEnd()
-  return `${head ? `${head}\n\n` : ''}# Anciennes adresses des pages (previousSlugs)\n${added.join('\n')}\n`
+  return `${head ? `${head}\n\n` : ''}# Anciennes adresses des pages et dossiers sans page\n${added.join('\n')}\n`
 }

@@ -290,10 +290,24 @@ describe('anciennes adresses', () => {
     expect(checked).toBeGreaterThan(0)
   })
 
+  it('mène un dossier de rubrique sans page à l’accueil de la langue', () => {
+    const site = loadSite(FIXTURES)
+    const rules = redirectRules(site)
+    const current = new Set(site.pages.map((p) => p.path))
+    const sections = site.pages
+      .filter((p) => p.page.type === 'guide' || p.page.type === 'roundup')
+      .map((p) => p.path.replace(/[^/]+\/$/, ''))
+      .filter((parent) => parent !== '/' && !current.has(parent))
+    expect(sections.length).toBeGreaterThan(0)
+    for (const parent of sections) expect(rules.some((r) => r.startsWith(`${parent} `))).toBe(true)
+    // Jamais de redirection d'une adresse qui a une page.
+    for (const rule of rules) expect(current.has(rule.split(' ')[0] ?? '')).toBe(false)
+  })
+
   it('complète le fichier existant sans redoubler une adresse', () => {
     const merged = mergeRedirects('/ancienne/ / 301\n', ['/ancienne/ /x/ 301', '/autre/ /y/ 301'])
     expect(merged).toBe(
-      '/ancienne/ / 301\n\n# Anciennes adresses des pages (previousSlugs)\n/autre/ /y/ 301\n',
+      '/ancienne/ / 301\n\n# Anciennes adresses des pages et dossiers sans page\n/autre/ /y/ 301\n',
     )
     expect(mergeRedirects('', [])).toBe('')
   })

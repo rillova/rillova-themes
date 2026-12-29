@@ -1703,6 +1703,8 @@ table {
   border-radius: var(--rl-radius);
   background: var(--rl-surface);
   display: grid;
+  /* Colonne bornée : un long contenu (tableau, lien) ne déborde pas à 320 px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-4);
 }
 .rl-verdict__title {
