@@ -7,7 +7,7 @@ import { remoteImageOrigins, securityHeaders } from '../src/lib/headers'
 import { mergeRedirects, redirectRules } from '../src/lib/redirects'
 import { renderInline } from '../src/lib/inline'
 import { serializeJsonLd } from '../src/lib/jsonld'
-import { formatPrice, formatQuantity, readableQuantity } from '../src/lib/locale'
+import { flag, formatPrice, formatQuantity, localeName, readableQuantity } from '../src/lib/locale'
 import { SiteDataError, loadSite } from '../src/lib/site'
 import { frenchSpacing, typeset } from '../src/lib/typography'
 import { illustration, illustrations } from '../src/lib/teaser'
@@ -332,5 +332,21 @@ describe('unités lisibles', () => {
   it('met en forme la quantité, unité liée au nombre', () => {
     expect(formatQuantity(0.75, 'kg', 'fr-FR')).toBe('750\u00A0g')
     expect(formatQuantity(12, undefined, 'fr-FR')).toBe('12')
+  })
+})
+
+describe('menu des langues', () => {
+  it('donne le drapeau du pays', () => {
+    expect(flag('fr-BE')).toBe('🇧🇪')
+    expect(flag('en-GB')).toBe('🇬🇧')
+    expect(flag('fr')).toBe('')
+  })
+
+  it('ajoute le pays seulement quand une langue a plusieurs versions', () => {
+    const locales = ['fr-FR', 'en-GB', 'en-US', 'de-DE']
+    expect(localeName('en-GB', locales)).toBe('English (United Kingdom)')
+    expect(localeName('en-US', locales)).toBe('English (United States)')
+    expect(localeName('fr-FR', locales)).toBe('Français')
+    expect(localeName('de-DE', locales)).toBe('Deutsch')
   })
 })

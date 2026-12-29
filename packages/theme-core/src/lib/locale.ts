@@ -116,3 +116,28 @@ export function formatShortDate(date: string, locale: string): string {
     timeZone: 'UTC',
   }).format(new Date(date))
 }
+
+/** Drapeau d'un pays (« fr-BE » → 🇧🇪), en symboles d'indicateur régional ; vide sans pays. */
+export function flag(locale: string): string {
+  const region = locale.split('-')[1]
+  if (!region || !/^[A-Z]{2}$/.test(region)) return ''
+  return String.fromCodePoint(...[...region].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+}
+
+/**
+ * Nom d'une langue du site dans cette langue (« Deutsch »), avec le pays quand le site a plusieurs
+ * versions de la même langue (« English (United Kingdom) », « English (United States) »).
+ */
+export function localeName(locale: string, siteLocales: readonly string[]): string {
+  const [language = locale, region] = locale.split('-')
+  const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
+  try {
+    const name = new Intl.DisplayNames([locale], { type: 'language' }).of(language) ?? locale
+    const shared = siteLocales.filter((other) => other.split('-')[0] === language).length > 1
+    if (!shared || !region) return capital(name)
+    const country = new Intl.DisplayNames([locale], { type: 'region' }).of(region) ?? region
+    return `${capital(name)} (${country})`
+  } catch {
+    return locale
+  }
+}

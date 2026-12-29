@@ -387,6 +387,27 @@ table {
 .rl-pop__panel a[aria-current='true'] {
   font-weight: 650;
 }
+/* Menu des langues : drapeau devant le nom (police d'emoji du système ; lettres du pays sinon). */
+.rl-lang__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.rl-lang__flag {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 1.1em;
+  line-height: 1;
+}
+.rl-pop__panel .rl-lang__flag {
+  margin-inline-end: var(--sp-2);
+}
+.rl-lang .rl-pop__panel {
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 2 * var(--sp-3));
+}
+.rl-lang .rl-pop__panel a {
+  white-space: nowrap;
+}
 
 .rl-menu {
   display: none;
