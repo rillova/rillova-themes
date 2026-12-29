@@ -31,13 +31,16 @@ export function redirectRules(site: SiteData): string[] {
   }
   // Dossier de rubrique sans page (« /guides/ », « /meilleur/ », « /comparatif/ ») : il mène à
   // l'accueil de la langue de la page, plutôt qu'à une erreur 404.
+  const homes = new Map(
+    site.pages.filter((p) => p.page.type === 'home').map((p) => [p.page.locale, p.path]),
+  )
   for (const { page, path } of site.pages) {
     if (page.type === 'home') continue
-    const home = site.pages.find((p) => p.page.type === 'home' && p.page.locale === page.locale)
-    if (!home) continue
+    const homePath = homes.get(page.locale)
+    if (!homePath) continue
     let parent = path.replace(/[^/]+\/$/, '')
-    while (parent.length > home.path.length && parent.startsWith(home.path)) {
-      if (!current.has(parent) && !rules.has(parent)) rules.set(parent, home.path)
+    while (parent.length > homePath.length && parent.startsWith(homePath)) {
+      if (!current.has(parent) && !rules.has(parent)) rules.set(parent, homePath)
       parent = parent.replace(/[^/]+\/$/, '')
     }
   }

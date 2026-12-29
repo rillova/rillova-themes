@@ -27,9 +27,3 @@ export function shareProduct(site: SiteData, routed: RoutedPage): string | undef
         : undefined
   }
 }
-
-/** Adresse de l'image du produit qui illustre la page (relative au site), s'il y en a une. */
-export function shareImageUrl(site: SiteData, routed: RoutedPage): string | undefined {
-  const id = shareProduct(site, routed)
-  return id ? site.products.get(id)?.images[0]?.url : undefined
-}

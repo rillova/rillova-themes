@@ -28,11 +28,14 @@ const links = locales.flatMap((other) => {
   <details class="rl-pop rl-lang">
     <summary>
       <Icon name="globe" />
-      <span aria-hidden="true" class="rl-lang__current">
-        <span class="rl-lang__flag">{flag(locale)}</span>
+      {/* Code visible lu tel quel (« FR, Langue : Français ») : la commande vocale le retrouve. */}
+      <span class="rl-lang__current">
+        <span class="rl-lang__flag" aria-hidden="true">
+          {flag(locale)}
+        </span>
         {(locale.split('-')[0] ?? locale).toUpperCase()}
       </span>
-      <span class="rl-visually-hidden">{format(t.languageCurrent, { name: label(locale) })}</span>
+      <span class="rl-visually-hidden">, {format(t.languageCurrent, { name: label(locale) })}</span>
       <Icon name="chevron" />
     </summary>
     <div class="rl-pop__panel">

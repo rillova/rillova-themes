@@ -3,7 +3,7 @@ import type { Dictionary } from './fr'
 export const de: Dictionary = {
   skipLink: 'Zum Inhalt springen',
   home: 'Startseite',
-  breadcrumb: 'Brotkrumennavigation',
+  breadcrumb: 'Brotkrümelnavigation',
   mainNav: 'Hauptnavigation',
   menu: 'Menü',
   siteLinks: 'Links der Website',

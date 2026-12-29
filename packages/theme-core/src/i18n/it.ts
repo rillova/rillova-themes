@@ -31,7 +31,7 @@ export const it: Dictionary = {
     comparisons: 'Confronti in evidenza',
     topProducts: 'In cima alla classifica',
     byBudget: 'Per budget',
-    under: 'Sotto {price}',
+    under: 'Meno di {price}',
     bestInTier: 'La nostra scelta',
     seeSelection: 'Vedi la selezione',
     featured: 'In evidenza',

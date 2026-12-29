@@ -86,7 +86,7 @@ export const es: Dictionary = {
   availability: {
     IN_STOCK: 'En stock',
     OUT_OF_STOCK: 'Agotado',
-    PREORDER: 'Reserva',
+    PREORDER: 'Preventa',
     UNKNOWN: 'Consultar disponibilidad',
   },
   ratingOutOf: '{score} sobre 10',

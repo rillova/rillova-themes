@@ -95,8 +95,8 @@ const title = page.type !== 'home' && branded.length <= 65 ? branded : page.meta
   image={image}
   ogType={editorial ? 'article' : 'website'}
   canonical={absolute(data, routed.path)}
-  alternates={alternates.length > 1 ? alternates : []}
-  jsonLd={pageJsonLd(data, routed, trail)}
+  alternates={alternates.length > 1 && !page.noindex ? alternates : []}
+  jsonLd={pageJsonLd(data, routed, trail, image?.src)}
   noindex={page.noindex}
 >
   {page.type === 'roundup' || page.type === 'budget' || page.type === 'comparison' ? (

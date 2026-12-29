@@ -2,7 +2,6 @@ import type { Product } from '../schemas'
 import { plainText } from './inline'
 import { productName, type RoutedPage, type SiteData } from './site'
 import { minorToAmount, splitLocale } from './locale'
-import { shareImageUrl } from './shareImage'
 
 /**
  * JSON-LD sérialisé sans risque d'injection : `<` échappé, donc impossible de fermer la balise
@@ -123,10 +122,9 @@ function itemList(texts: string[]) {
 }
 
 /** Article éditorial (guide, sélection) : titre, dates, auteur s'il est renseigné, éditeur, page. */
-function articleLd(site: SiteData, routed: RoutedPage, url: string) {
+function articleLd(site: SiteData, routed: RoutedPage, url: string, image: string | undefined) {
   const { page } = routed
   const author = page.author ? site.authors.get(page.author) : undefined
-  const image = shareImageUrl(site, routed)
   return {
     '@type': 'Article',
     headline: page.title,
@@ -134,7 +132,7 @@ function articleLd(site: SiteData, routed: RoutedPage, url: string) {
     dateModified: page.updatedAt,
     inLanguage: page.locale,
     mainEntityOfPage: url,
-    ...(image ? { image: absolute(site, image) } : {}),
+    ...(image ? { image } : {}),
     publisher: organization(site),
     ...(author ? { author: { '@type': 'Person', name: author.name } } : {}),
   }
@@ -145,6 +143,8 @@ export function pageJsonLd(
   site: SiteData,
   routed: RoutedPage,
   trail: { name: string; path: string }[],
+  /** Image de partage de la page, adresse absolue (celle d'og:image : produit, sinon logo PNG). */
+  image?: string,
 ) {
   const { page } = routed
   const url = absolute(site, routed.path)
@@ -197,11 +197,11 @@ export function pageJsonLd(
             }
           }),
       })
-      if (page.type !== 'category') graph.push(articleLd(site, routed, url))
+      if (page.type !== 'category') graph.push(articleLd(site, routed, url, image))
       break
     }
     case 'guide':
-      graph.push(articleLd(site, routed, url))
+      graph.push(articleLd(site, routed, url, image))
       break
     default:
       graph.push({ '@type': 'WebPage', name: page.title, url, inLanguage: page.locale })
