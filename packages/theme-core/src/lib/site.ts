@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { applyAmazonPrices, readAmazonPrices } from './amazonPrices'
+import { applyAmazonPrices, pricesCheckedOn, readAmazonPrices } from './amazonPrices'
 import { join } from 'node:path'
 import type { z } from 'zod'
 import { dictionary } from '../i18n'
@@ -140,7 +140,10 @@ export function loadSite(dataDir: string): SiteData {
   }
   // Prix Amazon de l'API, appliqués après les contrôles (une hausse ne bloque jamais le build d'une
   // page budget) et seulement pour l'affichage ; sinon le prix de la fiche reste.
-  applyAmazonPrices(products.values(), readAmazonPrices(dataDir))
+  const amazonPrices = readAmazonPrices(dataDir)
+  // Date du pied de page : avancée par les prix du jour seulement s'ils couvrent toutes les offres.
+  config.pricesUpdatedAt = pricesCheckedOn(products.values(), amazonPrices, config.pricesUpdatedAt)
+  applyAmazonPrices(products.values(), amazonPrices)
   return { config, products, categories, authors, pages, translations, defaultLanguage }
 }
 

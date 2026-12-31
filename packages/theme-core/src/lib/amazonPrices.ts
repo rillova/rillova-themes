@@ -53,3 +53,27 @@ export function applyAmazonPrices(products: Iterable<Product>, prices: AmazonPri
   }
   return applied
 }
+
+/**
+ * Date des prix du site (« Prix vérifiés le … ») : la plus ancienne vérification parmi tous les prix
+ * affichés. Un prix retrouvé par l'API compte pour sa date ; un prix de fiche, pour la date du
+ * catalogue ({@code catalogDate}). Les prix Amazon du jour font donc avancer la date seulement quand
+ * ils couvrent toutes les offres : jamais une date plus récente que le plus vieux prix.
+ */
+export function pricesCheckedOn(
+  products: Iterable<Product>,
+  prices: AmazonPrices,
+  catalogDate: string,
+): string {
+  let oldest: string | null = null
+  for (const product of products) {
+    for (const [market, offers] of Object.entries(product.offers)) {
+      for (const offer of offers) {
+        const found = offer.asin ? prices[`${market}:${offer.asin}`] : undefined
+        const date = found ? found.checkedAt : catalogDate
+        if (oldest === null || date < oldest) oldest = date
+      }
+    }
+  }
+  return oldest ?? catalogDate
+}

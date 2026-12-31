@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -52,6 +52,35 @@ describe('prix Amazon dans le thème', () => {
       availability: 'OUT_OF_STOCK',
       priceCheckedAt: '2026-12-20',
     })
+  })
+  it('avance la date des prix du site seulement quand toutes les offres ont un prix du jour', () => {
+    const dir = fixturesWithAsin()
+    const catalogDate = loadSite(dir).config.pricesUpdatedAt
+    const price = (checkedAt: string) => ({
+      priceMinor: 1000,
+      currency: 'EUR',
+      availability: 'IN_STOCK',
+      checkedAt,
+    })
+    // Une seule offre retrouvée : les autres prix gardent la date du catalogue.
+    writePrices(dir, { [`FR:${ASIN}`]: price('2099-01-02') })
+    expect(loadSite(dir).config.pricesUpdatedAt).toBe(catalogDate)
+
+    // Toutes les offres retrouvées : la plus ancienne vérification.
+    const prices: Record<string, object> = {}
+    let n = 0
+    for (const file of readdirSync(join(dir, 'products'))) {
+      editJson(join(dir, 'products', file), (p) => {
+        for (const [market, offers] of Object.entries<any[]>(p.offers)) {
+          for (const offer of offers) {
+            offer.asin = `B0TEST${String(++n).padStart(4, '0')}`
+            prices[`${market}:${offer.asin}`] = price(n === 1 ? '2099-01-01' : '2099-01-03')
+          }
+        }
+      })
+    }
+    writePrices(dir, prices)
+    expect(loadSite(dir).config.pricesUpdatedAt).toBe('2099-01-01')
   })
   it('ignore un fichier de prix invalide', () => {
     const dir = fixturesWithAsin()
